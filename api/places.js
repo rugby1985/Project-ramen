@@ -56,7 +56,7 @@ export default async function handler(req, res) {
       method: "GET",
       headers: {
         "X-Goog-Api-Key": key,
-        "X-Goog-FieldMask": "id,displayName,formattedAddress,googleMapsUri,location,rating,primaryType,primaryTypeDisplayName,types,photos"
+        "X-Goog-FieldMask": "id,displayName,formattedAddress,googleMapsUri,location,rating,userRatingCount,primaryType,primaryTypeDisplayName,types,photos"
       }
     });
     if (menmusubiResponse.ok) {
