@@ -811,38 +811,7 @@ document.addEventListener("click",async function(ev){
  document.addEventListener('keydown',function(e){if(e.key==='Escape'){['memberModal','communityReviewModal','communityShopModal','adminModal'].forEach(closeModal);}});
 })();
 </script>
-<script>
-/* RAMEN_GOOGLE_REVIEWS_AUTOLOAD */
-(function(){
-  function observeReviewButtons(root){
-    if(!root)return;
-    const buttons=root.querySelectorAll('.google-review-toggle:not([data-auto-review-started])');
-    buttons.forEach(function(button){
-      button.dataset.autoReviewStarted='1';
-      if('IntersectionObserver' in window){
-        reviewObserver.observe(button);
-      }else{
-        setTimeout(function(){if(button.isConnected && !button.disabled)button.click();},250);
-      }
-    });
-  }
-  if(!('IntersectionObserver' in window)){
-    const root=document.getElementById('cards');
-    if(root){observeReviewButtons(root);new MutationObserver(function(){observeReviewButtons(root);}).observe(root,{childList:true,subtree:true});}
-    return;
-  }
-  const reviewObserver=new IntersectionObserver(function(entries){
-    entries.forEach(function(entry){
-      if(!entry.isIntersecting)return;
-      const button=entry.target;
-      reviewObserver.unobserve(button);
-      if(button.isConnected && !button.disabled && button.textContent.indexOf('กำลังโหลด')===-1)button.click();
-    });
-  },{rootMargin:'140px 0px',threshold:0.05});
-  const root=document.getElementById('cards');
-  if(root){observeReviewButtons(root);new MutationObserver(function(){observeReviewButtons(root);}).observe(root,{childList:true,subtree:true});}
-})();
-</script>
+
 
 <script>
 /* RAMEN_GOOGLE_RATING_ALL_SHOPS */
@@ -896,6 +865,36 @@ document.addEventListener("click",async function(ev){
  const observer=new MutationObserver(scan);
  roots.forEach(id=>{const root=document.getElementById(id);if(root)observer.observe(root,{childList:true,subtree:true});});
  document.addEventListener('ramen-google-results',scan);
+})();
+</script>
+<style id="RAMEN_EXPANDED_REVIEW_STYLE">
+/* Expanded shop detail inspired by the supplied reference */
+#cards .card.ramen-detail-open{grid-column:1/-1;border:2px solid #d8ad43;background:#191919;color:#f4f0e6;border-radius:5px;box-shadow:0 0 0 1px rgba(216,173,67,.12)}
+#cards .card.ramen-detail-open .body{padding:16px 18px}
+#cards .card.ramen-detail-open .muted,#cards .card.ramen-detail-open .desc{color:#aaa}
+#cards .card.ramen-detail-open .foot{border-color:#383838}
+#cards .card.ramen-detail-open .google-review-list{margin-top:14px;padding:12px;border:1px solid #383838;border-radius:5px;background:#111}
+#cards .card.ramen-detail-open .google-review-toggle{background:#292929;border:1px solid #555;color:#f5d36b}
+#cards .card.ramen-detail-open .google-review-content{display:block;margin-top:12px;color:#eee}
+#cards .card.ramen-detail-open .google-review-content .review-list{border-color:#383838!important;background:#1c1c1c;padding:12px!important;border-radius:5px;margin:9px 0;color:#eee}
+#cards .card.ramen-detail-open .google-review-content .muted{color:#999}
+#cards .card.ramen-detail-open .google-review-content p{line-height:1.65}
+#cards .card.ramen-detail-open .stars{color:#f2c94c}
+#cards .card.ramen-detail-open .photo{height:220px}
+@media(max-width:560px){#cards .card.ramen-detail-open{grid-column:1/-1}#cards .card.ramen-detail-open .photo{height:190px}}
+</style>
+<script>
+/* RAMEN_EXPANDED_REVIEW_PANEL */
+(function(){
+ document.addEventListener('click',function(ev){
+  var button=ev.target&&ev.target.closest?ev.target.closest('#cards .google-review-toggle'):null;
+  if(!button)return;
+  var card=button.closest('.card');
+  if(!card)return;
+  card.classList.add('ramen-detail-open');
+  var grid=card.parentElement;
+  if(grid&&grid.id==='cards')card.scrollIntoView({behavior:'smooth',block:'nearest'});
+ },false);
 })();
 </script>
 </body></html>
