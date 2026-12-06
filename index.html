@@ -410,9 +410,9 @@ function showFavorites(){
 async function searchGoogle(){
  const q=document.getElementById("q").value.trim(),status=document.getElementById("status"),btn=document.getElementById("searchBtn");
  if(!q){status.textContent="กรุณาพิมพ์จังหวัดหรือพื้นที่ที่ต้องการค้นหา";return}
- btn.disabled=true;btn.textContent="กำลังค้นหา...";status.textContent="กำลังค้นหาร้านราเมงจาก Google Maps";
+ btn.disabled=true;btn.textContent="กำลังค้นหา...";status.textContent="กำลังค้นหาร้านราเมงทั่วประเทศไทยจาก Google Maps (สูงสุด 60 ผลลัพธ์ต่อคำค้น)";
  try{
-  const res=await fetch("/api/places",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:q})});
+  const res=await fetch("/api/places",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:q,allPages:true})});
   const data=await res.json();
   if(!res.ok)throw new Error(data.error||"ค้นหาไม่สำเร็จ");
   googleResults=(data.places||[]).map(p=>({id:p.id,name:p.displayName?.text||"ร้านราเมง",city:p.formattedAddress||"ประเทศไทย",area:"",cat:p.primaryTypeDisplayName?.text||"ร้านราเมง",desc:"ผลการค้นหาจาก Google Maps",mapsUrl:p.googleMapsUri||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.displayName?.text||"ราเมง")+"&query_place_id="+encodeURIComponent(p.id)),lat:p.location?.latitude,lng:p.location?.longitude,photoUrl:p.photos?.[0]?.name?"/api/place-photo?name="+encodeURIComponent(p.photos[0].name):"",placeId:p.id,rating:p.rating,ratingCount:p.userRatingCount}));
@@ -479,7 +479,7 @@ function autoDiscoverNearVisitor(){
   {enableHighAccuracy:true,timeout:15000,maximumAge:300000}
  );
 }
-autoDiscoverNearVisitor();
+// เปิดหน้าแรกเป็นอันดับคะแนน Google Maps ทั่วประเทศไทย โดยไม่ขอตำแหน่งผู้เข้าชม\ndocument.getElementById("q").value="ประเทศไทย";\ndocument.getElementById("sort").value="2";\nsearchGoogle();
 </script>
 <script>
 (() => {
