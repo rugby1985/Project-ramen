@@ -520,7 +520,7 @@ autoDiscoverNearVisitor();
   $("communityStatus").textContent=communityShops.length?"แสดงเฉพาะร้านที่ผ่านการอนุมัติแล้ว":"ยังไม่มีร้านจากสมาชิกที่ผ่านการอนุมัติ";
   $("communityCards").innerHTML=communityShops.map(s=>{
    const rs=reviews.filter(r=>r.shop_id===s.id),avg=rs.length?(rs.reduce((a,b)=>a+b.rating,0)/rs.length).toFixed(1):"ยังไม่มีคะแนน";
-   return '<article class="community-card"><h3>'+escHtml(s.name)+'</h3><div class="muted">📍 '+escHtml([s.area,s.province].filter(Boolean).join(" · "))+'</div>'+photoGallery(s.image_urls)+'<p>'+escHtml(s.description||"")+'</p><div class="stars">★ '+avg+' <span class="muted">('+rs.length+' รีวิว)</span></div><div class="review-list">'+rs.slice(0,2).map(r=>'<p><span class="stars">'+('★'.repeat(Number(r.rating)))+'</span> — '+escHtml(r.comment)+'<br><span class="muted">'+escHtml(r.reviewer_name||"สมาชิก")+'</span></p>'+photoGallery(r.image_urls)).join("")+'</div><div class="pending-actions"><button class="btn" data-review="'+s.id+'" data-name="'+escHtml(s.name)+'">เขียนรีวิว</button>'+(s.google_maps_url?'<a class="secondary" target="_blank" rel="noopener" href="'+escHtml(s.google_maps_url)+'">แผนที่</a>':"")+'</div></article>';
+   return '<article class="community-card"><h3>'+escHtml(s.name)+'</h3><div class="muted">📍 '+escHtml([s.area,s.province].filter(Boolean).join(" · "))+'</div>'+photoGallery(s.image_urls)+'<p>'+escHtml(s.description||"")+'</p><div class="stars">★ '+avg+' <span class="muted">('+rs.length+' รีวิว)</span></div><div class="review-list">'+rs.slice(0,2).map(r=>'<p><span class="stars">'+('★'.repeat(Number(r.rating)))+'</span> — '+escHtml(r.comment)+'<br><span class="muted">'+escHtml(r.reviewer_name||"สมาชิก")+'</span></p>'+photoGallery(r.image_urls)).join("")+'</div><div class="google-review-list"><button type="button" class="secondary google-review-toggle" data-shop-google-review="1" data-shop-name="'+escHtml(s.name)+'" data-shop-address="'+escHtml([s.address,s.area,s.province].filter(Boolean).join(" "))+'" data-shop-maps-url="'+escHtml(s.google_maps_url||"")+'">ดูรีวิวจาก Google Maps</button></div><div class="pending-actions"><button class="btn" data-review="'+s.id+'" data-name="'+escHtml(s.name)+'">เขียนรีวิว</button>'+(s.google_maps_url?'<a class="secondary" target="_blank" rel="noopener" href="'+escHtml(s.google_maps_url)+'">แผนที่</a>':"")+'</div></article>';
   }).join("");
   $("communityCards").querySelectorAll("[data-review]").forEach(b=>b.addEventListener("click",()=>openReview(b.dataset.review,b.dataset.name)));
  }
@@ -631,7 +631,7 @@ autoDiscoverNearVisitor();
   const button=event.target.closest&&event.target.closest(".google-review-toggle");
   if(!button)return;
   const container=button.closest(".google-review-list"),placeId=button.dataset.placeId;
-  if(!container||!placeId)return;
+  if(!container)return;
   if(container.dataset.loaded==="1"){
    const body=container.querySelector(".google-review-content");
    if(body){body.hidden=!body.hidden;button.textContent=body.hidden?"ดูรีวิวจาก Google Maps":"ซ่อนรีวิว Google";}
@@ -639,7 +639,10 @@ autoDiscoverNearVisitor();
   }
   button.disabled=true;button.textContent="กำลังโหลดรีวิว...";
   try{
-   const response=await fetch("/api/place-reviews?placeId="+encodeURIComponent(placeId));
+   const params=new URLSearchParams();
+   if(placeId)params.set("placeId",placeId);
+   else {params.set("name",button.dataset.shopName||button.dataset.placeName||"");params.set("address",button.dataset.shopAddress||"");params.set("mapsUrl",button.dataset.shopMapsUrl||"");}
+   const response=await fetch("/api/place-reviews?"+params.toString());
    const result=await response.json();
    if(!response.ok)throw new Error(result.error||"โหลดรีวิว Google ไม่สำเร็จ");
    const reviews=Array.isArray(result.reviews)?result.reviews:[];
