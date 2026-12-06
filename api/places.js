@@ -10,7 +10,8 @@ export default async function handler(req, res) {
       : "https://places.googleapis.com/v1/places:searchText";
     const requestBody = nearby
       ? {
-          includedTypes: ["ramen_restaurant"],
+          // Include Japanese restaurants too: Google often misclassifies ramen specialists.
+          includedTypes: ["ramen_restaurant", "japanese_restaurant"],
           maxResultCount: 20,
           rankPreference: "DISTANCE",
           languageCode: "th",
@@ -44,10 +45,17 @@ export default async function handler(req, res) {
     });
     const data = await upstream.json();
     if (!upstream.ok) return res.status(upstream.status).json({ error: data.error?.message || "ค้นหาร้านราเมงบน Google Maps ไม่สำเร็จ" });
-    // Strict category gate: never show generic restaurants as ramen shops.
-    const places = (data.places || []).filter(place =>
-      place.primaryType === "ramen_restaurant" || (Array.isArray(place.types) && place.types.includes("ramen_restaurant"))
-    );
+    // Keep all explicitly classified ramen shops. Google also classifies many real
+    // ramen specialists as Japanese restaurants, so admit those only when the name
+    // clearly identifies ramen in common scripts/transliterations.
+    const ramenName = /ramen|ra[- ]?men|ราเมง|ราเมน|拉麺|ラーメン/i;
+    const places = (data.places || []).filter(place => {
+      const types = Array.isArray(place.types) ? place.types : [];
+      const isRamen = place.primaryType === "ramen_restaurant" || types.includes("ramen_restaurant");
+      const isJapanese = place.primaryType === "japanese_restaurant" || types.includes("japanese_restaurant");
+      const name = place.displayName?.text || "";
+      return isRamen || (isJapanese && ramenName.test(name));
+    });
     return res.status(200).json({ places });
   } catch (error) {
     return res.status(500).json({ error: "ระบบค้นหาร้านราเมงขัดข้อง" });
