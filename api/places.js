@@ -5,62 +5,71 @@ export default async function handler(req, res) {
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     const nearby = body.nearby === true;
-    const endpoint = nearby
-      ? "https://places.googleapis.com/v1/places:searchNearby"
-      : "https://places.googleapis.com/v1/places:searchText";
-    const requestBody = nearby
-      ? {
-          includedTypes: ["ramen_restaurant", "japanese_restaurant"],
-          maxResultCount: 20,
-          rankPreference: "DISTANCE",
-          languageCode: "th",
-          regionCode: "TH",
-          locationRestriction: {
-            circle: {
-              center: { latitude: Number(body.lat), longitude: Number(body.lng) },
-              radius: 20000
-            }
-          }
-        }
-      : {
-          textQuery: "ramen restaurant " + String(body.query || "").slice(0, 180),
-          includedType: "ramen_restaurant",
-          maxResultCount: 20,
-          languageCode: "th",
-          regionCode: "TH"
-        };
-    if (nearby && (!Number.isFinite(requestBody.locationRestriction.circle.center.latitude) || !Number.isFinite(requestBody.locationRestriction.circle.center.longitude))) {
+    const lat = Number(body.lat), lng = Number(body.lng);
+    if (nearby && (!Number.isFinite(lat) || !Number.isFinite(lng))) {
       return res.status(400).json({ error: "พิกัดไม่ถูกต้อง" });
     }
-    if (!nearby && !String(body.query || "").trim()) return res.status(400).json({ error: "กรุณาระบุจังหวัดหรือพื้นที่ที่ต้องการค้นหา" });
-    const upstream = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Goog-Api-Key": key,
-        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.googleMapsUri,places.location,places.rating,places.primaryType,places.primaryTypeDisplayName,places.types,places.photos"
-      },
-      body: JSON.stringify(requestBody)
-    });
-    const data = await upstream.json();
-    if (!upstream.ok) return res.status(upstream.status).json({ error: data.error?.message || "ค้นหาร้านราเมงบน Google Maps ไม่สำเร็จ" });
-    // Keep dedicated ramen shops, plus Japanese-category businesses whose names
-    // explicitly identify ramen. This restores places such as Ramen Neo, Mugen
-    // Ramen, Ozawa Ramen and Menlabo without admitting generic Japanese restaurants.
-    // Menmusubi is separately verified to serve ramen although its name omits it.
+    const headers = {
+      "Content-Type": "application/json",
+      "X-Goog-Api-Key": key,
+      "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.googleMapsUri,places.location,places.rating,places.primaryType,places.primaryTypeDisplayName,places.types,places.photos"
+    };
+    const distanceKm = (point) => {
+      if (!point || !Number.isFinite(point.latitude) || !Number.isFinite(point.longitude)) return Infinity;
+      const rad = n => n * Math.PI / 180;
+      const dLat = rad(point.latitude - lat), dLng = rad(point.longitude - lng);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat)) * Math.cos(rad(point.latitude)) * Math.sin(dLng / 2) ** 2;
+      return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    };
+    const searchText = async (textQuery, bias = false) => {
+      const requestBody = {
+        textQuery,
+        maxResultCount: 20,
+        languageCode: "th",
+        regionCode: "TH"
+      };
+      if (nearby && bias) {
+        requestBody.locationBias = { circle: { center: { latitude: lat, longitude: lng }, radius: 20000 } };
+      }
+      const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
+        method: "POST", headers, body: JSON.stringify(requestBody)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error?.message || "Google Places ค้นหาไม่สำเร็จ");
+      return data.places || [];
+    };
+    let candidates = [];
+    if (nearby) {
+      // Run separate relevant searches so one broad result set cannot crowd out ramen shops.
+      const queries = ["ramen", "ramen restaurant", "ราเมง", "Japanese ramen"];
+      const batches = await Promise.all(queries.map(q => searchText(q, true)));
+      candidates = batches.flat();
+    } else {
+      if (!String(body.query || "").trim()) return res.status(400).json({ error: "กรุณาระบุจังหวัดหรือพื้นที่ที่ต้องการค้นหา" });
+      candidates = await searchText("ramen restaurant " + String(body.query).slice(0, 180), false);
+    }
     const verifiedRamenPlaceIds = new Set([
-      "ChIJo6XMPACTAjERfKwaN2lTrWY" // Menmusubi - เมนมุสุบิ, Na Chom Thian
+      "ChIJo6XMPACTAjERfKwaN2lTrWY" // Menmusubi - เมนมุสุบิ
     ]);
     const ramenName = /ramen|ra[- ]?men|ราเมง|ราเมน|ラーメン|拉麺|menlabo/i;
-    const places = (data.places || []).filter(place => {
+    const unique = new Map();
+    for (const place of candidates) {
+      if (!place?.id) continue;
       const types = Array.isArray(place.types) ? place.types : [];
       const isRamenType = place.primaryType === "ramen_restaurant" || types.includes("ramen_restaurant");
       const isJapaneseType = place.primaryType === "japanese_restaurant" || types.includes("japanese_restaurant");
       const name = place.displayName?.text || "";
-      return isRamenType || verifiedRamenPlaceIds.has(place.id) || (isJapaneseType && ramenName.test(name));
-    });
-    return res.status(200).json({ places });
+      const isVerified = verifiedRamenPlaceIds.has(place.id);
+      const nameSuggestsRamen = ramenName.test(name);
+      // Require a ramen category, a ramen-specific name, or a known verified shop.
+      if (!(isRamenType || isVerified || (isJapaneseType && nameSuggestsRamen))) continue;
+      if (nearby && distanceKm(place.location) > 20) continue;
+      unique.set(place.id, place);
+    }
+    let places = [...unique.values()];
+    if (nearby) places.sort((a, b) => distanceKm(a.location) - distanceKm(b.location));
+    return res.status(200).json({ places: places.slice(0, 20) });
   } catch (error) {
-    return res.status(500).json({ error: "ระบบค้นหาร้านราเมงขัดข้อง" });
+    return res.status(500).json({ error: error.message || "ระบบค้นหาร้านราเมงขัดข้อง" });
   }
 }
