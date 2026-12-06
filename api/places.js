@@ -49,8 +49,20 @@ export default async function handler(req, res) {
       candidates = await searchText("ramen restaurant " + String(body.query).slice(0, 180), false);
     }
     const verifiedRamenPlaceIds = new Set([
-      "ChIJo6XMPACTAjERfKwaN2lTrWY" // Menmusubi - เมนมุสุบิ
+      "ChIJo6XMPACTAjERfKwaN2lTrWY" // Menmusubi - เมนมุสุบิ (ยืนยันจาก Google Maps)
     ]);
+    // ดึงรายละเอียดร้าน Menmusubi โดยตรง เพื่อให้มีหมุดบนแผนที่แน่นอน
+    const menmusubiResponse = await fetch("https://places.googleapis.com/v1/places/ChIJo6XMPACTAjERfKwaN2lTrWY", {
+      method: "GET",
+      headers: {
+        "X-Goog-Api-Key": key,
+        "X-Goog-FieldMask": "id,displayName,formattedAddress,googleMapsUri,location,rating,primaryType,primaryTypeDisplayName,types,photos"
+      }
+    });
+    if (menmusubiResponse.ok) {
+      const menmusubi = await menmusubiResponse.json();
+      if (menmusubi?.id) candidates.push(menmusubi);
+    }
     const ramenName = /ramen|ra[- ]?men|ราเมง|ราเมน|ラーメン|拉麺|menlabo/i;
     const unique = new Map();
     for (const place of candidates) {
