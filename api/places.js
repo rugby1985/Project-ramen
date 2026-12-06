@@ -12,7 +12,7 @@ export default async function handler(req, res) {
     const headers = {
       "Content-Type": "application/json",
       "X-Goog-Api-Key": key,
-      "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.googleMapsUri,places.location,places.rating,places.primaryType,places.primaryTypeDisplayName,places.types,places.photos"
+      "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.googleMapsUri,places.location,places.rating,places.userRatingCount,places.primaryType,places.primaryTypeDisplayName,places.types,places.photos"
     };
     const distanceKm = (point) => {
       if (!point || !Number.isFinite(point.latitude) || !Number.isFinite(point.longitude)) return Infinity;
