@@ -24,15 +24,31 @@ export default async function handler(req, res) {
       const normalize = value => String(value || "").normalize("NFKC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
       const ignored = new Set(["ramen", "restaurant", "restaurants", "shop", "ร้าน", "ราเมง", "ราเมน", "ร้านราเมง", "the", "and"]);
       const requestedTokens = normalize(name).split(/\s+/).filter(token => token.length > 1 && !ignored.has(token));
-      const candidates = (found.places || []).filter(place => place.primaryType === "ramen_restaurant" || (Array.isArray(place.types) && place.types.includes("ramen_restaurant")));
-      const candidate = candidates.find(place => {
+      const matchesRequestedName = place => {
         const returnedName = normalize(place.displayName?.text);
         if (!returnedName) return false;
         if (returnedName === normalize(name)) return true;
-        return requestedTokens.length > 0 && requestedTokens.some(token => returnedName.split(/\s+/).includes(token));
-      });
+        return requestedTokens.length > 0 && requestedTokens.some(token => returnedName.split(/\\s+/).includes(token));
+      };
+      const isRamenCandidate = place =>
+        place.primaryType === "ramen_restaurant" ||
+        (Array.isArray(place.types) && place.types.includes("ramen_restaurant")) ||
+        /ramen|ราเมง|ราเมน|ラーメン|拉麺|menmusubi|menlabo/i.test(place.displayName?.text || "");
+      let candidate = (found.places || []).find(place => isRamenCandidate(place) && matchesRequestedName(place));
+      // Some genuine ramen shops are not classified by Google as ramen_restaurant.
+      // Retry without includedType, but require both a matching name and ramen signal.
+      if (!candidate) {
+        const fallback = await fetch("https://places.googleapis.com/v1/places:searchText", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.primaryType,places.types" },
+          body: JSON.stringify({ textQuery: [name, address].filter(Boolean).join(" "), maxResultCount: 8, languageCode: "th", regionCode: "TH" })
+        });
+        const fallbackData = await fallback.json();
+        if (!fallback.ok) return res.status(fallback.status).json({ error: fallbackData.error?.message || "ค้นหาร้านบน Google Maps ไม่สำเร็จ" });
+        candidate = (fallbackData.places || []).find(place => isRamenCandidate(place) && matchesRequestedName(place));
+      }
       placeId = candidate?.id || "";
-      if (!placeId) return res.status(404).json({ error: "ไม่พบร้านนี้บน Google Maps" });
+      if (!placeId) return res.status(404).json({ error: "ไม่พบร้านนี้บน Google Maps หรือ Google ไม่ระบุประเภทร้านว่าเป็นราเมง" });
     }
     if (!/^[A-Za-z0-9_-]{10,200}$/.test(placeId)) return res.status(400).json({ error: "Google Place ID ไม่ถูกต้อง" });
     const upstream = await fetch("https://places.googleapis.com/v1/places/" + encodeURIComponent(placeId) + "?languageCode=th", {
