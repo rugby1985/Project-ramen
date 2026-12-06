@@ -21,7 +21,8 @@ export default async function handler(req, res) {
       });
       const found = await search.json();
       if (!search.ok) return res.status(search.status).json({ error: found.error?.message || "ค้นหาร้านบน Google Maps ไม่สำเร็จ" });
-      const candidate = (found.places || []).find(place => place.primaryType === "ramen_restaurant" || (Array.isArray(place.types) && place.types.includes("ramen_restaurant")));\n      placeId = candidate?.id || "";
+      const candidate = (found.places || []).find(place => place.primaryType === "ramen_restaurant" || (Array.isArray(place.types) && place.types.includes("ramen_restaurant")));
+      placeId = candidate?.id || "";
       if (!placeId) return res.status(404).json({ error: "ไม่พบร้านนี้บน Google Maps" });
     }
     if (!/^[A-Za-z0-9_-]{10,200}$/.test(placeId)) return res.status(400).json({ error: "Google Place ID ไม่ถูกต้อง" });
@@ -29,7 +30,8 @@ export default async function handler(req, res) {
       headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": "id,displayName,primaryType,types,rating,userRatingCount,reviews,googleMapsUri" }
     });
     const data = await upstream.json();
-    if (!upstream.ok) return res.status(upstream.status).json({ error: data.error?.message || "Google Places ดึงรีวิวไม่สำเร็จ" });\n    if (data.primaryType !== "ramen_restaurant" && !(Array.isArray(data.types) && data.types.includes("ramen_restaurant"))) return res.status(422).json({ error: "ร้านนี้ไม่ได้ถูกจัดหมวดเป็นร้านราเมงบน Google Maps จึงไม่แสดงรีวิวเพื่อป้องกันข้อมูลผิดร้าน" });
+    if (!upstream.ok) return res.status(upstream.status).json({ error: data.error?.message || "Google Places ดึงรีวิวไม่สำเร็จ" });
+    if (data.primaryType !== "ramen_restaurant" && !(Array.isArray(data.types) && data.types.includes("ramen_restaurant"))) return res.status(422).json({ error: "ร้านนี้ไม่ได้ถูกจัดหมวดเป็นร้านราเมงบน Google Maps จึงไม่แสดงรีวิวเพื่อป้องกันข้อมูลผิดร้าน" });
     return res.status(200).json({
       id: data.id, displayName: data.displayName, rating: data.rating, userRatingCount: data.userRatingCount, googleMapsUri: data.googleMapsUri,
       reviews: (data.reviews || []).map(review => ({
