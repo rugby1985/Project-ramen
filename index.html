@@ -106,7 +106,7 @@ a { color: inherit; text-decoration: none; }
 
 @media (max-width: 560px) {
   .grid { grid-template-columns: 1fr; }
-  nav a:not(:last-child) { display: none; }
+  nav a:not(#favoritesMenu):not(:last-child) { display: none; }
   .head { display: block; }
   .panel, .add { align-items: flex-start; flex-direction: column; }
   .search { flex-wrap: wrap; }
