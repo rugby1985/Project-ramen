@@ -29,7 +29,7 @@ export default async function handler(req, res) {
         regionCode: "TH"
       };
       if (nearby && bias) {
-        requestBody.locationBias = { circle: { center: { latitude: lat, longitude: lng }, radius: 20000 } };
+        requestBody.locationBias = { circle: { center: { latitude: lat, longitude: lng }, radius: 30000 } };
       }
       const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
         method: "POST", headers, body: JSON.stringify(requestBody)
@@ -63,7 +63,7 @@ export default async function handler(req, res) {
       const nameSuggestsRamen = ramenName.test(name);
       // Require a ramen category, a ramen-specific name, or a known verified shop.
       if (!(isRamenType || isVerified || (isJapaneseType && nameSuggestsRamen))) continue;
-      if (nearby && distanceKm(place.location) > 20) continue;
+      if (nearby && distanceKm(place.location) > 30) continue;
       unique.set(place.id, place);
     }
     let places = [...unique.values()];
