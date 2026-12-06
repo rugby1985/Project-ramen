@@ -558,7 +558,8 @@ autoDiscoverNearVisitor();
  function openReview(id,name){if(!currentUser){openMemberModal();$("memberMessage").textContent="กรุณาสมัครสมาชิกหรือเข้าสู่ระบบก่อนเขียนรีวิว";return;}const form=$("communityReviewForm");const shopField=form.querySelector('[name="shop_id"]');if(!shopField){$("reviewSubmitMessage").textContent="ระบบรีวิวยังไม่พร้อม กรุณารีเฟรชหน้าเว็บ";return;}shopField.value=id;$("reviewShopTitle").textContent="รีวิว: "+name;$("communityReviewForm").elements.shop_id.value=id;$("communityReviewForm").elements.google_place_id.value="";$("communityReviewForm").elements.google_place_name.value="";$("communityReviewForm").elements.google_place_address.value="";$("reviewSubmitMessage").textContent="";$("communityReviewModal").classList.add("open");}
  $("communityAddBtn").onclick=()=>$("communityShopModal").classList.add("open");
  $("closeCommunityShop").onclick=()=>$("communityShopModal").classList.remove("open");
- $("closeCommunityReview").onclick=()=>$("communityReviewModal").classList.remove("open");
+ $("closeCommunityReview").onclick=()=>{const m=$("communityReviewModal");m.classList.remove("open");m.style.display="none";m.style.visibility="hidden";m.style.opacity="0";};
+ $("communityReviewModal").addEventListener("click",event=>{if(event.target===$("communityReviewModal")){$("closeCommunityReview").click();}});
  $("communityShopForm").onsubmit=async e=>{
   e.preventDefault();const f=new FormData(e.target);
   const payload={name:f.get("name").trim(),province:f.get("province").trim(),area:f.get("area").trim()||null,address:f.get("address").trim()||null,google_maps_url:f.get("maps").trim()||null,description:f.get("description").trim()||null,status:"pending"};
@@ -632,21 +633,6 @@ autoDiscoverNearVisitor();
  document.getElementById("closeAdminModal").addEventListener("click",()=>adminModal.classList.remove("open"));
  adminModal.addEventListener("click",event=>{if(event.target===adminModal)adminModal.classList.remove("open");});
 
- document.addEventListener("click",function(event){
-  const b=event.target.closest("[data-google-review]");
-  if(!b)return;
-  event.preventDefault();
-  const f=$("communityReviewForm");
-  if(!f){console.error("ไม่พบฟอร์มรีวิว");return;}
-  f.querySelector('[name="shop_id"]').value="";
-  f.querySelector('[name="google_place_id"]').value=b.dataset.placeId||"";
-  f.querySelector('[name="google_place_name"]').value=b.dataset.placeName||"";
-  f.querySelector('[name="google_place_address"]').value=b.dataset.placeAddress||"";
-  $("reviewShopTitle").textContent="รีวิว: "+(b.dataset.placeName||"ร้านราเมง");
-  $("reviewSubmitMessage").textContent="";
-  $("communityReviewModal").classList.add("open");
-  $("communityReviewModal").style.display="flex";
- },true);
  document.addEventListener("ramen-google-results",async function(ev){
   const ids=(ev.detail||[]).map(x=>x.placeId).filter(Boolean);if(!ids.length)return;
   const {data,error}=await client.from("ramen_reviews").select("google_place_id,rating,comment,reviewer_name,image_urls,created_at").in("google_place_id",ids).eq("status","approved").order("created_at",{ascending:false});
