@@ -1,10 +1,30 @@
 export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
   res.setHeader("Cache-Control", "no-store");
-  const key = process.env.GOOGLE_MAPS_API_KEY, placeId = String(req.query.placeId || "");
+  const key = process.env.GOOGLE_MAPS_API_KEY;
+  let placeId = String(req.query.placeId || "");
   if (!key) return res.status(500).json({ error: "ยังไม่ได้ตั้งค่า GOOGLE_MAPS_API_KEY ใน Vercel" });
-  if (!/^[A-Za-z0-9_-]{10,200}$/.test(placeId)) return res.status(400).json({ error: "Google Place ID ไม่ถูกต้อง" });
   try {
+    if (!placeId) {
+      const mapsUrl = String(req.query.mapsUrl || "").slice(0, 1000);
+      const match = mapsUrl.match(/[?&]query_place_id=([^&]+)/) || mapsUrl.match(/!1s(ChIJ[A-Za-z0-9_-]+)/);
+      if (match) placeId = decodeURIComponent(match[1]);
+    }
+    if (!placeId) {
+      const name = String(req.query.name || "").trim().slice(0, 160);
+      const address = String(req.query.address || "").trim().slice(0, 240);
+      if (!name) return res.status(400).json({ error: "ไม่พบชื่อร้านสำหรับค้นหา Google Place ID" });
+      const search = await fetch("https://places.googleapis.com/v1/places:searchText", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress" },
+        body: JSON.stringify({ textQuery: [name, address].filter(Boolean).join(" "), maxResultCount: 1, languageCode: "th", regionCode: "TH" })
+      });
+      const found = await search.json();
+      if (!search.ok) return res.status(search.status).json({ error: found.error?.message || "ค้นหาร้านบน Google Maps ไม่สำเร็จ" });
+      placeId = found.places?.[0]?.id || "";
+      if (!placeId) return res.status(404).json({ error: "ไม่พบร้านนี้บน Google Maps" });
+    }
+    if (!/^[A-Za-z0-9_-]{10,200}$/.test(placeId)) return res.status(400).json({ error: "Google Place ID ไม่ถูกต้อง" });
     const upstream = await fetch("https://places.googleapis.com/v1/places/" + encodeURIComponent(placeId) + "?languageCode=th", {
       headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": "id,displayName,rating,userRatingCount,reviews,googleMapsUri" }
     });
