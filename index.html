@@ -363,7 +363,7 @@ let added=JSON.parse(localStorage.getItem("rg-added")||"[]"),favs=JSON.parse(loc
 function esc(x){return String(x||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function initRamenMap(){if(ramenMap||!window.L)return;ramenMap=L.map("ramenMap").setView([13.2,101.0],6);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(ramenMap);}
 function showOnMap(places,label){initRamenMap();if(!ramenMap)return;mapMarkers.forEach(m=>ramenMap.removeLayer(m));mapMarkers=[];const valid=(places||[]).filter(p=>Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lng)));valid.forEach(p=>{const marker=L.marker([Number(p.lat),Number(p.lng)]).addTo(ramenMap);marker.bindPopup('<div class="map-popup"><strong>'+esc(p.name)+'</strong><br>'+esc(p.address||"")+(p.mapsUrl?'<br><a target="_blank" rel="noopener" href="'+esc(p.mapsUrl)+'">เปิด Google Maps</a>':"")+'</div>');mapMarkers.push(marker);});if(valid.length){const group=L.featureGroup(mapMarkers);ramenMap.fitBounds(group.getBounds().pad(.18),{maxZoom:14});}document.getElementById("mapStatus").textContent=label+" · แสดงหมุด "+valid.length+" ร้าน"+(valid.length<(places||[]).length?" (บางร้านไม่มีพิกัด)":"");setTimeout(()=>ramenMap.invalidateSize(),100);}
-async function mapSearch(payload,label){const status=document.getElementById("mapStatus");status.textContent="กำลังค้นหาร้านราเมง...";try{const res=await fetch("/api/places",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await res.json();if(!res.ok)throw new Error(data.error||"ค้นหาไม่สำเร็จ");const places=(data.places||[]).map(p=>({name:p.displayName?.text||"ร้านราเมง",address:p.formattedAddress||"",mapsUrl:p.googleMapsUri||"",lat:p.location?.latitude,lng:p.location?.longitude,rating:p.rating,photoUrl:p.photos?.[0]?.name?"/api/place-photo?name="+encodeURIComponent(p.photos[0].name):"",placeId:p.id}));showOnMap(places,label);googleResults=places.map(p=>({id:p.name+Math.random(),name:p.name,city:p.address,area:"",cat:"ร้านราเมง",desc:"ผลการค้นหาจาก Google Maps",mapsUrl:p.mapsUrl,lat:p.lat,lng:p.lng,photoUrl:p.photoUrl,placeId:p.placeId}));cat="ทั้งหมด";document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x.dataset.cat==="ทั้งหมด"));render();document.dispatchEvent(new CustomEvent("ramen-google-results",{detail:googleResults}));}catch(e){status.textContent="ค้นหาไม่สำเร็จ: "+e.message;}}
+async function mapSearch(payload,label){const status=document.getElementById("mapStatus");status.textContent="กำลังค้นหาร้านราเมง...";try{const res=await fetch("/api/places",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await res.json();if(!res.ok)throw new Error(data.error||"ค้นหาไม่สำเร็จ");const places=(data.places||[]).map(p=>({name:p.displayName?.text||"ร้านราเมง",address:p.formattedAddress||"",mapsUrl:p.googleMapsUri||"",lat:p.location?.latitude,lng:p.location?.longitude,rating:p.rating,photoUrl:p.photos?.[0]?.name?"/api/place-photo?name="+encodeURIComponent(p.photos[0].name):"",placeId:p.id,rating:p.rating,ratingCount:p.userRatingCount}));showOnMap(places,label);googleResults=places.map(p=>({id:p.name+Math.random(),name:p.name,city:p.address,area:"",cat:"ร้านราเมง",desc:"ผลการค้นหาจาก Google Maps",mapsUrl:p.mapsUrl,lat:p.lat,lng:p.lng,photoUrl:p.photoUrl,placeId:p.placeId,rating:p.rating,ratingCount:p.ratingCount}));cat="ทั้งหมด";document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x.dataset.cat==="ทั้งหมด"));render();document.dispatchEvent(new CustomEvent("ramen-google-results",{detail:googleResults}));}catch(e){status.textContent="ค้นหาไม่สำเร็จ: "+e.message;}}
 document.getElementById("nearbyBtn").addEventListener("click",()=>{if(!navigator.geolocation){document.getElementById("mapStatus").textContent="อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง";return;}document.getElementById("mapStatus").textContent="กำลังขอตำแหน่งจากอุปกรณ์...";navigator.geolocation.getCurrentPosition(pos=>mapSearch({nearby:true,lat:pos.coords.latitude,lng:pos.coords.longitude},"ร้านราเมงใกล้ตำแหน่งของคุณ"),err=>{document.getElementById("mapStatus").textContent=err.code===1?"คุณยังไม่ได้อนุญาตให้เว็บไซต์ใช้ตำแหน่ง กรุณาอนุญาต Location ในเบราว์เซอร์":"ไม่สามารถระบุตำแหน่งได้ กรุณาลองอีกครั้ง";},{enableHighAccuracy:true,timeout:12000,maximumAge:300000});});
 document.getElementById("thailandBtn").addEventListener("click",()=>mapSearch({query:"ร้านราเมง ประเทศไทย"},"ร้านราเมงทั่วประเทศไทย"));
 function render(){
@@ -375,7 +375,7 @@ function render(){
  document.getElementById("cards").innerHTML=a.length?a.map(s=>{
  const id=s.id||"",img=s.photoUrl|| (s.img?"https://images.unsplash.com/"+s.img+"?auto=format&fit=crop&w=800&q=80":"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80");
  const placeLink=s.mapsUrl||("https://www.google.com/maps/search/"+encodeURIComponent(s.name+" "+s.city));
- return '<article class="card"><div class="photo" style="background-image:url('+img+')"><span class="tag">'+esc(s.cat||"ร้านราเมง")+'</span><button class="fav" onclick="favorite(\''+esc(id)+'\')">'+(favs.includes(id)?'♥':'♡')+'</button></div><div class="body"><h3>'+esc(s.name)+'</h3><div class="muted">📍 '+esc((s.area?s.area+" · ":"")+s.city)+'</div><p class="desc">'+esc(s.desc||"ร้านราเมงจากผลการค้นหา Google Maps")+'</p><div class="foot"><span>'+(s.rating?"★ "+s.rating:"ข้อมูลจาก Google Maps")+'</span><span>'+esc(s.price||"")+'</span></div><div class="google-review-list" data-place-reviews="'+esc(s.placeId||"")+'">'+(s.placeId?'<button type="button" class="secondary google-review-toggle" data-place-id="'+esc(s.placeId)+'" data-place-name="'+esc(s.name)+'" data-maps-url="'+esc(placeLink)+'">ดูรีวิวจาก Google Maps</button>':'')+'</div><div class="pending-actions"><button class="btn" type="button" onclick="window.openRamenReview(this)" data-google-review="1" data-place-id="'+esc(s.placeId||"")+'" data-place-name="'+esc(s.name)+'" data-place-address="'+esc(s.city)+'">✍️ เขียนรีวิว</button><a target="_blank" rel="noopener" href="'+esc(placeLink)+'">ดูแผนที่ ↗</a></div></div></article>'
+ return '<article class="card"><div class="photo" style="background-image:url('+img+')"><span class="tag">'+esc(s.cat||"ร้านราเมง")+'</span><button class="fav" onclick="favorite(\''+esc(id)+'\')">'+(favs.includes(id)?'♥':'♡')+'</button></div><div class="body"><h3>'+esc(s.name)+'</h3><div class="muted">📍 '+esc((s.area?s.area+" · ":"")+s.city)+'</div><p class="desc">'+esc(s.desc||"ร้านราเมงจากผลการค้นหา Google Maps")+'</p><div class="foot"><span>'+(s.rating?"⭐ Google "+Number(s.rating).toFixed(1)+(s.ratingCount?" · "+s.ratingCount.toLocaleString("th-TH")+" รีวิว":""):"กำลังโหลดคะแนน Google...")+'</span><span>'+esc(s.price||"")+'</span></div><div class="google-review-list" data-place-reviews="'+esc(s.placeId||"")+'">'+(s.placeId?'<button type="button" class="secondary google-review-toggle" data-place-id="'+esc(s.placeId)+'" data-place-name="'+esc(s.name)+'" data-maps-url="'+esc(placeLink)+'">ดูรีวิวจาก Google Maps</button>':'')+'</div><div class="pending-actions"><button class="btn" type="button" onclick="window.openRamenReview(this)" data-google-review="1" data-place-id="'+esc(s.placeId||"")+'" data-place-name="'+esc(s.name)+'" data-place-address="'+esc(s.city)+'">✍️ เขียนรีวิว</button><a target="_blank" rel="noopener" href="'+esc(placeLink)+'">ดูแผนที่ ↗</a></div></div></article>'
  }).join(""):'<div class="empty">ไม่พบร้านที่ตรงกับตัวกรอง ลองค้นหาคำอื่นหรือเลือก “ทั้งหมด”</div>';
 }
 function favorite(id){
@@ -841,6 +841,60 @@ document.addEventListener("click",async function(ev){
   },{rootMargin:'140px 0px',threshold:0.05});
   const root=document.getElementById('cards');
   if(root){observeReviewButtons(root);new MutationObserver(function(){observeReviewButtons(root);}).observe(root,{childList:true,subtree:true});}
+})();
+</script>
+
+<script>
+/* RAMEN_GOOGLE_RATING_ALL_SHOPS */
+(function(){
+ const roots=['cards','communityCards'];
+ const pending=new Set();
+ let running=0;
+ function enqueue(button){
+  if(!button||button.dataset.ratingQueued||button.dataset.ratingDone)return;
+  button.dataset.ratingQueued='1';pending.add(button);pump();
+ }
+ async function pump(){
+  while(running<3&&pending.size){
+   const button=pending.values().next().value;pending.delete(button);running++;
+   (async()=>{
+    const container=button.closest('.google-review-list');
+    if(!container)return;
+    const params=new URLSearchParams();
+    const placeId=button.dataset.placeId||'';
+    if(placeId)params.set('placeId',placeId);
+    else {
+     params.set('name',button.dataset.shopName||button.dataset.placeName||'');
+     params.set('address',button.dataset.shopAddress||button.dataset.placeAddress||'');
+     params.set('mapsUrl',button.dataset.shopMapsUrl||button.dataset.mapsUrl||'');
+    }
+    params.set('summary','1');
+    try{
+     const response=await fetch('/api/place-reviews?'+params.toString());
+     const result=await response.json();
+     if(!response.ok)throw new Error(result.error||'ไม่พบคะแนน Google');
+     const score=result.rating==null?'ยังไม่มีคะแนน':('⭐ Google '+Number(result.rating).toFixed(1)+' · '+Number(result.userRatingCount||0).toLocaleString('th-TH')+' รีวิว');
+     let badge=container.querySelector('.google-rating-summary');
+     if(!badge){badge=document.createElement('div');badge.className='google-rating-summary stars';container.prepend(badge);}
+     badge.textContent=score;
+     button.dataset.ratingDone='1';
+    }catch(error){
+     const note=document.createElement('div');note.className='muted google-rating-error';note.textContent='คะแนน Google ยังโหลดไม่ได้';
+     container.prepend(note);
+    }finally{running--;pump();}
+   })();
+  }
+ }
+ function scan(){
+  roots.forEach(id=>{
+   const root=document.getElementById(id);if(!root)return;
+   root.querySelectorAll('.google-review-toggle').forEach(enqueue);
+  });
+ }
+ scan();
+ const observer=new MutationObserver(scan);
+ roots.forEach(id=>{const root=document.getElementById(id);if(root)observer.observe(root,{childList:true,subtree:true});});
+ document.addEventListener('ramen-google-results',scan);
 })();
 </script>
 </body></html>
