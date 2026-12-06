@@ -10,7 +10,7 @@ export default async function handler(req, res) {
       : "https://places.googleapis.com/v1/places:searchText";
     const requestBody = nearby
       ? {
-          includedTypes: ["ramen_restaurant"],
+          includedTypes: ["ramen_restaurant", "japanese_restaurant"],
           maxResultCount: 20,
           rankPreference: "DISTANCE",
           languageCode: "th",
@@ -46,9 +46,15 @@ export default async function handler(req, res) {
     if (!upstream.ok) return res.status(upstream.status).json({ error: data.error?.message || "ค้นหาร้านราเมงบน Google Maps ไม่สำเร็จ" });
     // Keep the ramen-specialist results, as in the earlier version; never fill
     // the list with unrelated restaurants. Some areas may return fewer than 20.
+    // Japanese-category shops are normally excluded unless independently verified
+    // to serve ramen. Menmusubi is confirmed as a ramen-and-onigiri shop.
+    const verifiedRamenPlaceIds = new Set([
+      "ChIJo6XMPACTAjERfKwaN2lTrWY" // Menmusubi - เมนมุสุบิ, Na Chom Thian
+    ]);
     const places = (data.places || []).filter(place =>
       place.primaryType === "ramen_restaurant" ||
-      (Array.isArray(place.types) && place.types.includes("ramen_restaurant"))
+      (Array.isArray(place.types) && place.types.includes("ramen_restaurant")) ||
+      verifiedRamenPlaceIds.has(place.id)
     );
     return res.status(200).json({ places });
   } catch (error) {
