@@ -54,8 +54,9 @@ export default async function handler(req, res) {
       }
     }
     if (!/^[A-Za-z0-9_-]{10,200}$/.test(placeId)) return res.status(400).json({ error: "Google Place ID ไม่ถูกต้อง" });
+    const ratingOnly = String(req.query.summary || "") === "1";
     const upstream = await fetch("https://places.googleapis.com/v1/places/" + encodeURIComponent(placeId) + "?languageCode=th", {
-      headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": "id,displayName,primaryType,types,rating,userRatingCount,reviews,googleMapsUri" }
+      headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": ratingOnly ? "id,displayName,primaryType,types,rating,userRatingCount,googleMapsUri" : "id,displayName,primaryType,types,rating,userRatingCount,reviews,googleMapsUri" }
     });
     const data = await upstream.json();
     if (!upstream.ok) return res.status(upstream.status).json({ error: data.error?.message || "Google Places ดึงรีวิวไม่สำเร็จ" });
@@ -63,6 +64,7 @@ export default async function handler(req, res) {
     const isVerifiedRamen = placeId === "ChIJo6XMPACTAjERfKwaN2lTrWY";
     const isRamenPlace = data.primaryType === "ramen_restaurant" || (Array.isArray(data.types) && data.types.includes("ramen_restaurant")) || ramenName.test(data.displayName?.text || "") || isVerifiedRamen;
     if (!isRamenPlace) return res.status(422).json({ error: "ร้านนี้ไม่ได้ถูกระบุว่าเป็นร้านราเมงบน Google Maps จึงไม่แสดงรีวิวเพื่อป้องกันข้อมูลผิดร้าน" });
+    if (ratingOnly) return res.status(200).json({ id: data.id, displayName: data.displayName, primaryType: data.primaryType, rating: data.rating, userRatingCount: data.userRatingCount, googleMapsUri: data.googleMapsUri, reviews: [] });
     return res.status(200).json({
       id: data.id, displayName: data.displayName, primaryType: data.primaryType, rating: data.rating, userRatingCount: data.userRatingCount, googleMapsUri: data.googleMapsUri,
       reviews: (data.reviews || []).map(review => ({
