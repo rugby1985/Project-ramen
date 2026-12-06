@@ -915,4 +915,66 @@ document.addEventListener("click",async function(ev){
  },false);
 })();
 </script>
+<style id="RAMEN_REVIEWER_FEED_STYLE">
+.google-reviewer-feed-button{display:block;width:100%;margin-top:10px;padding:11px 14px;border:1px solid #d8ad43;border-radius:5px;background:#242424;color:#f2cf68;font-weight:700;text-align:left;cursor:pointer}
+.google-reviewer-feed{margin-top:12px;padding:12px;border:1px solid #444;border-radius:6px;background:#111;color:#eee}
+.google-reviewer-feed h3{color:#f2cf68;margin:4px 0 10px}
+.google-reviewer-feed .review-person{display:flex;align-items:center;gap:10px}
+.google-reviewer-feed .review-person img,.google-reviewer-feed .review-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;object-fit:cover;border:1px solid #d8ad43}
+.google-reviewer-feed .review-avatar{display:flex;align-items:center;justify-content:center;background:#333}
+.google-reviewer-feed .review-stars{margin-left:auto;color:#f2cf68;white-space:nowrap}
+.google-reviewer-feed .review-entry{padding:13px 9px;margin-top:9px;border-top:1px solid #393939;background:#1b1b1b;border-radius:5px}
+.google-reviewer-feed .review-copy{line-height:1.7;white-space:pre-wrap;margin:10px 0}
+</style>
+<script>
+/* RAMEN_REVIEWER_FEED_DIRECT */
+(function(){
+ function safe(v){return String(v==null?'':v);}
+ function addButton(list){
+  if(!list||list.querySelector('.google-reviewer-feed-button'))return;
+  var b=document.createElement('button');b.type='button';b.className='google-reviewer-feed-button';b.textContent='👥 ดูคนรีวิวจาก Google Maps';
+  list.appendChild(b);
+ }
+ function scan(){document.querySelectorAll('#cards .google-review-list').forEach(addButton);}
+ async function show(button){
+  var list=button.closest('.google-review-list'),card=button.closest('.card');if(!list||!card)return;
+  var existing=list.querySelector('.google-reviewer-feed');
+  if(existing){existing.hidden=!existing.hidden;button.textContent=existing.hidden?'👥 ดูคนรีวิวจาก Google Maps':'ซ่อนรายชื่อผู้รีวิว';return;}
+  button.disabled=true;button.textContent='กำลังโหลดรายชื่อผู้รีวิว...';
+  var old=list.querySelector('.google-review-feed-error');if(old)old.remove();
+  try{
+   var original=list.querySelector('.google-review-toggle');
+   var params=new URLSearchParams();
+   var pid=(original&&original.dataset.placeId)||'';
+   if(pid)params.set('placeId',pid);
+   else if(original){params.set('name',original.dataset.placeName||'');params.set('address',original.dataset.placeAddress||'');params.set('mapsUrl',original.dataset.mapsUrl||'');}
+   var response=await fetch('/api/place-reviews?'+params.toString(),{cache:'no-store'});
+   var data=await response.json();if(!response.ok)throw new Error(data.error||'Google รีวิวโหลดไม่สำเร็จ');
+   var feed=document.createElement('section');feed.className='google-reviewer-feed';
+   var heading=document.createElement('h3');heading.textContent='รีวิวจาก Google Maps ('+(data.reviews||[]).length+')';feed.appendChild(heading);
+   var summary=document.createElement('div');summary.className='muted';summary.textContent='คะแนนร้าน '+(data.rating==null?'—':data.rating+'/5')+' · '+(data.userRatingCount||0)+' รีวิวทั้งหมด';feed.appendChild(summary);
+   var reviews=Array.isArray(data.reviews)?data.reviews:[];
+   if(!reviews.length){var empty=document.createElement('p');empty.textContent='Google ไม่ได้ส่งรีวิวรายบุคคลสำหรับร้านนี้';feed.appendChild(empty);}
+   reviews.forEach(function(review){
+    var author=review.authorAttribution||{};
+    var entry=document.createElement('article');entry.className='review-entry';
+    var person=document.createElement('div');person.className='review-person';
+    if(author.photoUri||author.photoURI){var img=document.createElement('img');img.src=author.photoUri||author.photoURI;img.alt='รูปโปรไฟล์ '+safe(author.displayName||'ผู้รีวิว');person.appendChild(img);}
+    else{var avatar=document.createElement('span');avatar.className='review-avatar';avatar.textContent='👤';person.appendChild(avatar);}
+    var identity=document.createElement('div');var name=document.createElement('strong');name.textContent=author.displayName||'ผู้ใช้ Google Maps';identity.appendChild(name);
+    var date=document.createElement('div');date.className='muted';date.textContent=review.relativePublishTimeDescription||'';identity.appendChild(date);
+    if(author.uri){var profile=document.createElement('a');profile.href=author.uri;profile.target='_blank';profile.rel='noopener';profile.textContent='โปรไฟล์ Google';profile.style.display='block';identity.appendChild(profile);}
+    person.appendChild(identity);var stars=document.createElement('strong');stars.className='review-stars';stars.textContent='★'.repeat(Math.max(0,Math.min(5,Number(review.rating)||0)));person.appendChild(stars);entry.appendChild(person);
+    var copy=document.createElement('p');copy.className='review-copy';copy.textContent=(review.text&&review.text.text)||(review.originalText&&review.originalText.text)||'ผู้รีวิวไม่ได้เขียนข้อความ';entry.appendChild(copy);
+    feed.appendChild(entry);
+   });
+   list.appendChild(feed);button.textContent='ซ่อนรายชื่อผู้รีวิว';
+   card.classList.add('ramen-detail-open');
+  }catch(error){var note=document.createElement('p');note.className='muted google-review-feed-error';note.textContent='โหลดรายชื่อผู้รีวิวไม่สำเร็จ: '+error.message;list.appendChild(note);button.textContent='ลองโหลดรายชื่อผู้รีวิวอีกครั้ง';}
+  finally{button.disabled=false;}
+ }
+ document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('.google-reviewer-feed-button'):null;if(!b)return;ev.preventDefault();ev.stopPropagation();show(b);},true);
+ scan();new MutationObserver(scan).observe(document.getElementById('cards')||document.body,{childList:true,subtree:true});
+})();
+</script>
 </body></html>
