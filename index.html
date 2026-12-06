@@ -996,7 +996,7 @@ function googleTranslateElementInit(){
  var selector=document.getElementById('ramenLanguage');
  if(!selector)return;
  var supported=['th','en','ja','zh-CN','zh-TW','ko','fr','de','es','it','ru','ar','hi','vi','id','ms','pt','nl','sv','no','fi'];
- function getCookie(name){var m=document.cookie.match(new RegExp('(?:^|; )'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\</body></html>')+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';}
+ function getCookie(name){var item=document.cookie.split('; ').find(function(part){return part.indexOf(name+'=')===0;});return item?decodeURIComponent(item.slice(name.length+1)):'';}
  function sync(){var value=getCookie('googtrans');var lang=value.split('/').pop()||'th';if(supported.indexOf(lang)>=0)selector.value=lang;}
  selector.addEventListener('change',function(){
   var lang=selector.value;
