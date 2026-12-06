@@ -807,6 +807,7 @@ document.addEventListener("click",async function(ev){
 (function(){
  function closeModal(id){var m=document.getElementById(id);if(!m)return;m.classList.remove('open');m.style.display='none';m.style.visibility='hidden';m.style.opacity='0';}
  ['memberModal','communityReviewModal','communityShopModal','adminModal'].forEach(function(id){var m=document.getElementById(id);if(!m)return;m.addEventListener('click',function(e){if(e.target===m)closeModal(id);});});
+ document.addEventListener('click',function(e){var target=e.target&&e.target.closest?e.target.closest('#memberClose,#closeCommunityReview,#closeCommunityShop,#closeAdminModal'):null;if(!target)return;e.preventDefault();e.stopImmediatePropagation();var map={memberClose:'memberModal',closeCommunityReview:'communityReviewModal',closeCommunityShop:'communityShopModal',closeAdminModal:'adminModal'};closeModal(map[target.id]);},true);
  document.addEventListener('keydown',function(e){if(e.key==='Escape'){['memberModal','communityReviewModal','communityShopModal','adminModal'].forEach(closeModal);}});
 })();
 </script>
