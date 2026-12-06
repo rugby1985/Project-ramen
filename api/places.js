@@ -19,7 +19,7 @@ export default async function handler(req, res) {
           locationRestriction: {
             circle: {
               center: { latitude: Number(body.lat), longitude: Number(body.lng) },
-              radius: 5000
+              radius: 20000
             }
           }
         }
