@@ -5,18 +5,16 @@ export default async function handler(req, res) {
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     const nearby = body.nearby === true;
-    const endpoint = nearby
-      ? "https://places.googleapis.com/v1/places:searchNearby"
-      : "https://places.googleapis.com/v1/places:searchText";
+    const endpoint = "https://places.googleapis.com/v1/places:searchText";
     const requestBody = nearby
       ? {
-          // Include ramen shops plus Japanese and general restaurants that may serve ramen.
-          includedTypes: ["ramen_restaurant", "japanese_restaurant", "restaurant"],
+          // Search by the actual menu item/query, not broad business categories.
+          textQuery: "ramen",
           maxResultCount: 20,
           rankPreference: "DISTANCE",
           languageCode: "th",
           regionCode: "TH",
-          locationRestriction: {
+          locationBias: {
             circle: {
               center: { latitude: Number(body.lat), longitude: Number(body.lng) },
               radius: 20000
@@ -45,9 +43,27 @@ export default async function handler(req, res) {
     });
     const data = await upstream.json();
     if (!upstream.ok) return res.status(upstream.status).json({ error: data.error?.message || "ค้นหาร้านราเมงบน Google Maps ไม่สำเร็จ" });
-    // Do not remove candidates by Google category: some restaurants serve ramen
-    // but are classified simply as Japanese restaurants or restaurants.
-    return res.status(200).json({ places: data.places || [] });
+    // For nearby search, retain only places inside 20 km, ordered by distance.
+    // Text search for "ramen" finds places whose names/descriptions/menu relevance
+    // indicate ramen, without admitting every generic restaurant in the area.
+    let places = data.places || [];
+    if (nearby) {
+      const lat = Number(body.lat), lng = Number(body.lng);
+      const distanceKm = (point) => {
+        if (!point || !Number.isFinite(point.latitude) || !Number.isFinite(point.longitude)) return Infinity;
+        const rad = (n) => n * Math.PI / 180;
+        const dLat = rad(point.latitude - lat), dLng = rad(point.longitude - lng);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat)) * Math.cos(rad(point.latitude)) * Math.sin(dLng / 2) ** 2;
+        return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      };
+      places = places
+        .map(place => ({ place, distance: distanceKm(place.location) }))
+        .filter(item => item.distance <= 20)
+        .sort((a, b) => a.distance - b.distance)
+        .slice(0, 20)
+        .map(item => item.place);
+    }
+    return res.status(200).json({ places });
   } catch (error) {
     return res.status(500).json({ error: "ระบบค้นหาร้านราเมงขัดข้อง" });
   }
