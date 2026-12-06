@@ -898,4 +898,21 @@ document.addEventListener("click",async function(ev){
  },false);
 })();
 </script>
+<script>
+/* RAMEN_OPEN_SHOP_WITH_GOOGLE_REVIEWERS */
+(function(){
+ document.addEventListener('click',function(ev){
+  var card=ev.target&&ev.target.closest?ev.target.closest('#cards .card'):null;
+  if(!card)return;
+  if(ev.target.closest('button,a,input,select,textarea,label'))return;
+  var list=card.querySelector('.google-review-list');
+  var reviewButton=list&&list.querySelector('.google-review-toggle');
+  if(!reviewButton)return;
+  card.classList.add('ramen-detail-open');
+  if(list.dataset.loaded!=='1'&&!reviewButton.disabled){
+   reviewButton.click();
+  }
+ },false);
+})();
+</script>
 </body></html>
