@@ -40,7 +40,10 @@ export default async function handler(req, res) {
     });
     const data = await upstream.json();
     if (!upstream.ok) return res.status(upstream.status).json({ error: data.error?.message || "Google Places ดึงรีวิวไม่สำเร็จ" });
-    if (data.primaryType !== "ramen_restaurant" && !(Array.isArray(data.types) && data.types.includes("ramen_restaurant"))) return res.status(422).json({ error: "ร้านนี้ไม่ได้ถูกจัดหมวดเป็นร้านราเมงบน Google Maps จึงไม่แสดงรีวิวเพื่อป้องกันข้อมูลผิดร้าน" });
+    const ramenName = /ramen|ราเมง|ราเมน|ラーメン|拉麺|menmusubi|menlabo/i;
+    const isVerifiedRamen = placeId === "ChIJo6XMPACTAjERfKwaN2lTrWY";
+    const isRamenPlace = data.primaryType === "ramen_restaurant" || (Array.isArray(data.types) && data.types.includes("ramen_restaurant")) || ramenName.test(data.displayName?.text || "") || isVerifiedRamen;
+    if (!isRamenPlace) return res.status(422).json({ error: "ร้านนี้ไม่ได้ถูกระบุว่าเป็นร้านราเมงบน Google Maps จึงไม่แสดงรีวิวเพื่อป้องกันข้อมูลผิดร้าน" });
     return res.status(200).json({
       id: data.id, displayName: data.displayName, primaryType: data.primaryType, rating: data.rating, userRatingCount: data.userRatingCount, googleMapsUri: data.googleMapsUri,
       reviews: (data.reviews || []).map(review => ({
