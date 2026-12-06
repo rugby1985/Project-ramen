@@ -664,15 +664,16 @@ autoDiscoverNearVisitor();
    if(!response.ok)throw new Error(result.error||"โหลดรีวิว Google ไม่สำเร็จ");
    const reviews=Array.isArray(result.reviews)?result.reviews:[];
    const rows=reviews.map(review=>{
-    const author=review.authorAttribution||{},authorName=author.displayName||"ผู้ใช้ Google Maps";
+    const author=review.authorAttribution||{};
+    const authorName=author.displayName||review.authorName||"ผู้ใช้ Google Maps";
     const authorHtml=author.uri?'<a target="_blank" rel="noopener" href="'+escHtml(author.uri)+'">'+escHtml(authorName)+'</a>':escHtml(authorName);
-    const avatar=(author.photoUri||author.photoURI)?'<img src="'+escHtml(author.photoUri||author.photoURI)+'" alt="" width="30" height="30" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:7px">':"";
-    const reviewText=(review.text&&review.text.text)||(review.originalText&&review.originalText.text)||"";
+    const avatar=(author.photoUri||author.photoURI)?'<img src="'+escHtml(author.photoUri||author.photoURI)+'" alt="" width="42" height="42" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px;border:1px solid #d8ad43">':'<span aria-hidden="true" style="display:inline-flex;width:42px;height:42px;border-radius:50%;align-items:center;justify-content:center;background:#333;color:#f2c94c;margin-right:10px;vertical-align:middle">👤</span>';
+    const reviewText=(review.text&&review.text.text)||(review.originalText&&review.originalText.text)||"ผู้รีวิวไม่ได้เขียนข้อความ";
     const source=review.googleMapsUri||result.googleMapsUri||button.dataset.mapsUrl||"";
-    return '<article class="review-list" style="border-top:1px solid #e7e1d8;padding:10px 0"><div>'+avatar+'<strong>'+authorHtml+'</strong> · <span class="stars">'+("★".repeat(Math.max(0,Math.min(5,Number(review.rating)||0))))+'</span></div><div class="muted">'+escHtml(review.relativePublishTimeDescription||"")+'</div><p>'+escHtml(reviewText)+'</p>'+(source?'<a target="_blank" rel="noopener" href="'+escHtml(source)+'">อ่านรีวิวนี้บน Google Maps ↗</a>':"")+'</article>';
+    return '<article class="review-list" style="border-top:1px solid #383838;padding:13px 10px;margin-top:8px;background:#1c1c1c;border-radius:5px;color:#eee"><div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap">'+avatar+'<span style="display:inline-flex;flex-direction:column;gap:3px"><strong style="color:#fff">'+authorHtml+'</strong><span class="muted">'+escHtml(review.relativePublishTimeDescription||"")+'</span></span><span class="stars" style="margin-left:auto">'+("★".repeat(Math.max(0,Math.min(5,Number(review.rating)||0))))+'</span></div><p style="line-height:1.7;margin:12px 0">'+escHtml(reviewText)+'</p>'+(source?'<a target="_blank" rel="noopener" href="'+escHtml(source)+'">อ่านรีวิวนี้บน Google Maps ↗</a>':"")+'</article>';
    }).join("");
    const rating=result.rating?'<div class="stars">Google ★ '+escHtml(result.rating)+' ('+escHtml(result.userRatingCount||0)+' คะแนน)</div>':"";
-   const content='<div class="google-review-content"><div class="muted">รีวิวจาก Google Maps · เรียงตามความเกี่ยวข้อง · สูงสุด 5 รีวิว</div>'+rating+(rows||'<p class="muted">Google ไม่ได้ส่งรีวิวสำหรับร้านนี้</p>')+'<p class="muted">Google ตรวจสอบและนำเนื้อหาปลอมออกเมื่อพบ แต่รีวิวไม่ได้รับการยืนยันจาก Google</p></div>';
+   const content='<div class="google-review-content"><h3 style="margin:12px 0 6px;color:#f2c94c">ผู้รีวิวจาก Google Maps ('+reviews.length+')</h3><div class="muted">แสดงชื่อ รูปโปรไฟล์ คะแนนดาว และข้อความจากผู้รีวิวจริง · สูงสุด 5 รีวิว</div>'+rating+(rows||'<p class="muted">Google ไม่ได้ส่งรีวิวสำหรับร้านนี้</p>')+'<p class="muted">ข้อมูลรีวิวแสดงตามที่ Google Maps ส่งกลับมา</p></div>';
    container.insertAdjacentHTML("beforeend",content);container.dataset.loaded="1";button.textContent="ซ่อนรีวิว Google";
   }catch(error){button.textContent="ลองโหลดรีวิวอีกครั้ง";const note=document.createElement("p");note.className="muted";note.textContent=error.message;container.appendChild(note);}
   finally{button.disabled=false;}
