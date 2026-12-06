@@ -44,18 +44,21 @@ export default async function handler(req, res) {
     });
     const data = await upstream.json();
     if (!upstream.ok) return res.status(upstream.status).json({ error: data.error?.message || "ค้นหาร้านราเมงบน Google Maps ไม่สำเร็จ" });
-    // Keep the ramen-specialist results, as in the earlier version; never fill
-    // the list with unrelated restaurants. Some areas may return fewer than 20.
-    // Japanese-category shops are normally excluded unless independently verified
-    // to serve ramen. Menmusubi is confirmed as a ramen-and-onigiri shop.
+    // Keep dedicated ramen shops, plus Japanese-category businesses whose names
+    // explicitly identify ramen. This restores places such as Ramen Neo, Mugen
+    // Ramen, Ozawa Ramen and Menlabo without admitting generic Japanese restaurants.
+    // Menmusubi is separately verified to serve ramen although its name omits it.
     const verifiedRamenPlaceIds = new Set([
       "ChIJo6XMPACTAjERfKwaN2lTrWY" // Menmusubi - เมนมุสุบิ, Na Chom Thian
     ]);
-    const places = (data.places || []).filter(place =>
-      place.primaryType === "ramen_restaurant" ||
-      (Array.isArray(place.types) && place.types.includes("ramen_restaurant")) ||
-      verifiedRamenPlaceIds.has(place.id)
-    );
+    const ramenName = /ramen|ra[- ]?men|ราเมง|ราเมน|ラーメン|拉麺|menlabo/i;
+    const places = (data.places || []).filter(place => {
+      const types = Array.isArray(place.types) ? place.types : [];
+      const isRamenType = place.primaryType === "ramen_restaurant" || types.includes("ramen_restaurant");
+      const isJapaneseType = place.primaryType === "japanese_restaurant" || types.includes("japanese_restaurant");
+      const name = place.displayName?.text || "";
+      return isRamenType || verifiedRamenPlaceIds.has(place.id) || (isJapaneseType && ramenName.test(name));
+    });
     return res.status(200).json({ places });
   } catch (error) {
     return res.status(500).json({ error: "ระบบค้นหาร้านราเมงขัดข้อง" });
