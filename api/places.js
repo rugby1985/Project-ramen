@@ -21,22 +21,24 @@ export default async function handler(req, res) {
       const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat)) * Math.cos(rad(point.latitude)) * Math.sin(dLng / 2) ** 2;
       return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     };
-    const searchText = async (textQuery, bias = false) => {
-      const requestBody = {
-        textQuery,
-        maxResultCount: 20,
-        languageCode: "th",
-        regionCode: "TH"
-      };
+    const searchText = async (textQuery, bias = false, allPages = false) => {
+      const requestBody = { textQuery, pageSize: 20, languageCode: "th", regionCode: "TH" };
       if (nearby && bias) {
         requestBody.locationBias = { circle: { center: { latitude: lat, longitude: lng }, radius: 30000 } };
       }
-      const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
-        method: "POST", headers, body: JSON.stringify(requestBody)
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error?.message || "Google Places ค้นหาไม่สำเร็จ");
-      return data.places || [];
+      const collected = [];
+      // Text Search allows up to 60 results across three pages for one query.
+      for (let page = 0; page < (allPages ? 3 : 1); page++) {
+        const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
+          method: "POST", headers, body: JSON.stringify(requestBody)
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error?.message || "Google Places ค้นหาไม่สำเร็จ");
+        collected.push(...(data.places || []));
+        if (!allPages || !data.nextPageToken) break;
+        requestBody.pageToken = data.nextPageToken;
+      }
+      return collected;
     };
     let candidates = [];
     if (nearby) {
@@ -46,7 +48,7 @@ export default async function handler(req, res) {
       candidates = batches.flat();
     } else {
       if (!String(body.query || "").trim()) return res.status(400).json({ error: "กรุณาระบุจังหวัดหรือพื้นที่ที่ต้องการค้นหา" });
-      candidates = await searchText("ramen restaurant " + String(body.query).slice(0, 180), false);
+      candidates = await searchText("ramen restaurant " + String(body.query).slice(0, 180), false, body.allPages === true);
     }
     const verifiedRamenPlaceIds = new Set([
       "ChIJo6XMPACTAjERfKwaN2lTrWY" // Menmusubi - เมนมุสุบิ (ยืนยันจาก Google Maps)
@@ -80,7 +82,7 @@ export default async function handler(req, res) {
     }
     let places = [...unique.values()];
     if (nearby) places.sort((a, b) => distanceKm(a.location) - distanceKm(b.location));
-    return res.status(200).json({ places: places.slice(0, 20) });
+    return res.status(200).json({ places: places.slice(0, nearby ? 20 : (body.allPages === true ? 60 : 20)), resultLimit: nearby ? 20 : (body.allPages === true ? 60 : 20) });
   } catch (error) {
     return res.status(500).json({ error: error.message || "ระบบค้นหาร้านราเมงขัดข้อง" });
   }
