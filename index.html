@@ -649,7 +649,7 @@ autoDiscoverNearVisitor();
    const rows=reviews.map(review=>{
     const author=review.authorAttribution||{},authorName=author.displayName||"ผู้ใช้ Google Maps";
     const authorHtml=author.uri?'<a target="_blank" rel="noopener" href="'+escHtml(author.uri)+'">'+escHtml(authorName)+'</a>':escHtml(authorName);
-    const avatar=author.photoURI?'<img src="'+escHtml(author.photoURI)+'" alt="" width="30" height="30" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:7px">':"";
+    const avatar=(author.photoUri||author.photoURI)?'<img src="'+escHtml(author.photoUri||author.photoURI)+'" alt="" width="30" height="30" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:7px">':"";
     const reviewText=(review.text&&review.text.text)||(review.originalText&&review.originalText.text)||"";
     const source=review.googleMapsUri||result.googleMapsUri||button.dataset.mapsUrl||"";
     return '<article class="review-list" style="border-top:1px solid #e7e1d8;padding:10px 0"><div>'+avatar+'<strong>'+authorHtml+'</strong> · <span class="stars">'+("★".repeat(Math.max(0,Math.min(5,Number(review.rating)||0))))+'</span></div><div class="muted">'+escHtml(review.relativePublishTimeDescription||"")+'</div><p>'+escHtml(reviewText)+'</p>'+(source?'<a target="_blank" rel="noopener" href="'+escHtml(source)+'">อ่านรีวิวนี้บน Google Maps ↗</a>':"")+'</article>';
