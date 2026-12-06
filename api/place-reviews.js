@@ -21,7 +21,16 @@ export default async function handler(req, res) {
       });
       const found = await search.json();
       if (!search.ok) return res.status(search.status).json({ error: found.error?.message || "ค้นหาร้านบน Google Maps ไม่สำเร็จ" });
-      const candidate = (found.places || []).find(place => place.primaryType === "ramen_restaurant" || (Array.isArray(place.types) && place.types.includes("ramen_restaurant")));
+      const normalize = value => String(value || "").normalize("NFKC").toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
+      const ignored = new Set(["ramen", "restaurant", "restaurants", "shop", "ร้าน", "ราเมง", "ราเมน", "ร้านราเมง", "the", "and"]);
+      const requestedTokens = normalize(name).split(/\\s+/).filter(token => token.length > 1 && !ignored.has(token));
+      const candidates = (found.places || []).filter(place => place.primaryType === "ramen_restaurant" || (Array.isArray(place.types) && place.types.includes("ramen_restaurant")));
+      const candidate = candidates.find(place => {
+        const returnedName = normalize(place.displayName?.text);
+        if (!returnedName) return false;
+        if (returnedName === normalize(name)) return true;
+        return requestedTokens.length > 0 && requestedTokens.some(token => returnedName.split(/\\s+/).includes(token));
+      });
       placeId = candidate?.id || "";
       if (!placeId) return res.status(404).json({ error: "ไม่พบร้านนี้บน Google Maps" });
     }
@@ -33,7 +42,7 @@ export default async function handler(req, res) {
     if (!upstream.ok) return res.status(upstream.status).json({ error: data.error?.message || "Google Places ดึงรีวิวไม่สำเร็จ" });
     if (data.primaryType !== "ramen_restaurant" && !(Array.isArray(data.types) && data.types.includes("ramen_restaurant"))) return res.status(422).json({ error: "ร้านนี้ไม่ได้ถูกจัดหมวดเป็นร้านราเมงบน Google Maps จึงไม่แสดงรีวิวเพื่อป้องกันข้อมูลผิดร้าน" });
     return res.status(200).json({
-      id: data.id, displayName: data.displayName, rating: data.rating, userRatingCount: data.userRatingCount, googleMapsUri: data.googleMapsUri,
+      id: data.id, displayName: data.displayName, primaryType: data.primaryType, rating: data.rating, userRatingCount: data.userRatingCount, googleMapsUri: data.googleMapsUri,
       reviews: (data.reviews || []).map(review => ({
         rating: review.rating, text: review.text, originalText: review.originalText,
         relativePublishTimeDescription: review.relativePublishTimeDescription, publishTime: review.publishTime,
