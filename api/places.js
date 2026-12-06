@@ -28,7 +28,7 @@ export default async function handler(req, res) {
           languageCode: "th",
           regionCode: "TH"
         };
-    if (nearby && (!Number.isFinite(requestBody.locationRestriction.circle.center.latitude) || !Number.isFinite(requestBody.locationRestriction.circle.center.longitude))) {
+    if (nearby && (!Number.isFinite(requestBody.locationBias.circle.center.latitude) || !Number.isFinite(requestBody.locationBias.circle.center.longitude))) {
       return res.status(400).json({ error: "พิกัดไม่ถูกต้อง" });
     }
     if (!nearby && !String(body.query || "").trim()) return res.status(400).json({ error: "กรุณาระบุจังหวัดหรือพื้นที่ที่ต้องการค้นหา" });
