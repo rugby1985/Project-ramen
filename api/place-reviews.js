@@ -21,15 +21,15 @@ export default async function handler(req, res) {
       });
       const found = await search.json();
       if (!search.ok) return res.status(search.status).json({ error: found.error?.message || "ค้นหาร้านบน Google Maps ไม่สำเร็จ" });
-      const normalize = value => String(value || "").normalize("NFKC").toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
+      const normalize = value => String(value || "").normalize("NFKC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
       const ignored = new Set(["ramen", "restaurant", "restaurants", "shop", "ร้าน", "ราเมง", "ราเมน", "ร้านราเมง", "the", "and"]);
-      const requestedTokens = normalize(name).split(/\\s+/).filter(token => token.length > 1 && !ignored.has(token));
+      const requestedTokens = normalize(name).split(/\s+/).filter(token => token.length > 1 && !ignored.has(token));
       const candidates = (found.places || []).filter(place => place.primaryType === "ramen_restaurant" || (Array.isArray(place.types) && place.types.includes("ramen_restaurant")));
       const candidate = candidates.find(place => {
         const returnedName = normalize(place.displayName?.text);
         if (!returnedName) return false;
         if (returnedName === normalize(name)) return true;
-        return requestedTokens.length > 0 && requestedTokens.some(token => returnedName.split(/\\s+/).includes(token));
+        return requestedTokens.length > 0 && requestedTokens.some(token => returnedName.split(/\s+/).includes(token));
       });
       placeId = candidate?.id || "";
       if (!placeId) return res.status(404).json({ error: "ไม่พบร้านนี้บน Google Maps" });
