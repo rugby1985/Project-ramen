@@ -521,7 +521,10 @@ function autoDiscoverNearVisitor(){
   {enableHighAccuracy:true,timeout:15000,maximumAge:300000}
  );
 }
-// เปิดหน้าแรกเป็นอันดับคะแนน Google Maps ทั่วประเทศไทย โดยไม่ขอตำแหน่งผู้เข้าชม\ndocument.getElementById("q").value="ประเทศไทย";\ndocument.getElementById("sort").value="2";\nsearchGoogle();
+// เปิดหน้าแรกเป็นอันดับคะแนน Google Maps ทั่วประเทศไทย โดยไม่ขอตำแหน่งผู้เข้าชม
+document.getElementById("q").value="ประเทศไทย";
+document.getElementById("sort").value="2";
+searchGoogle();
 </script>
 <script>
 (() => {
