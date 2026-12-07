@@ -378,8 +378,13 @@ function render(){
   // use review count as the tie-breaker.
   const ranked=a.filter(s=>Number.isFinite(Number(s.rating))&&s.rating!==null&&s.rating!==""&&Number(s.rating)>=0.1)
    .sort((x,y)=>Number(y.rating)-Number(x.rating)||Number(y.ratingCount||0)-Number(x.ratingCount||0));
-  const normalizeShopName=value=>String(value||"").normalize("NFKC").toLocaleLowerCase("th")
-   .replace(/สาขา.*$/u,"").replace(/ร้าน/g,"").replace(/[^\p{L}\p{N}]/gu,"");
+  const normalizeShopName=value=>{
+   const normalized=String(value||"").normalize("NFKC").toLocaleLowerCase("th")
+    .replace(/สาขา.*$/u,"").replace(/ร้าน/g,"").replace(/[^\p{L}\p{N}]/gu,"");
+   // "โชว์ ราเมง" is one brand; the remaining words identify its branches.
+   if(normalized.startsWith("โชว์ราเมง")||normalized.startsWith("โชว์รีวิวราเมง"))return "โชว์ราเมง";
+   return normalized;
+  };
   const bestByName=new Map();
   for(const shop of ranked){
    const key=normalizeShopName(shop.name);
