@@ -383,7 +383,7 @@ function render(){
  document.getElementById("cards").innerHTML=a.length?a.map((s,index)=>{
  const id=s.id||"",img=s.photoUrl|| (s.img?"https://images.unsplash.com/"+s.img+"?auto=format&fit=crop&w=800&q=80":"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80");
  const placeLink=s.mapsUrl||("https://www.google.com/maps/search/"+encodeURIComponent(s.name+" "+s.city));
- return '<article class="card"><div class="photo" style="background-image:url('+img+')"><span class="tag">'+esc(s.cat||"ร้านราเมง")+'</span><button class="fav" onclick="favorite(\''+esc(id)+'\')">'+(favs.includes(id)?'♥':'♡')+'</button></div><div class="body"><h3>'+esc(s.name)+'</h3><div class="muted">📍 '+esc((s.area?s.area+" · ":"")+s.city)+'</div><p class="desc">'+esc(s.desc||"ร้านราเมงจากผลการค้นหา Google Maps")+'</p><div class="foot"><span>'+(sortMode==="2"||sortMode==="3"?"#"+(index+1):"")+'</span><span>'+(sortMode==="3"?"📍 "+(s.distanceKm<1?Math.round(s.distanceKm*1000)+" ม.":s.distanceKm.toFixed(1)+" กม."):(esc(s.price||"")))+'</span></div><div class="google-review-list" data-place-reviews="'+esc(s.placeId||"")+'">'+'<button type="button" class="secondary google-review-toggle" data-place-id="'+esc(s.placeId||"")+'" data-place-name="'+esc(s.name)+'" data-place-address="'+esc(s.city)+'" data-maps-url="'+esc(placeLink)+'">ดูคะแนนและรีวิวจาก Google Maps</button>'+'</div><div class="pending-actions"><button class="btn" type="button" onclick="window.openRamenReview(this)" data-google-review="1" data-place-id="'+esc(s.placeId||"")+'" data-place-name="'+esc(s.name)+'" data-place-address="'+esc(s.city)+'">✍️ เขียนรีวิว</button><a target="_blank" rel="noopener" href="'+esc(placeLink)+'">ดูแผนที่ ↗</a></div></div></article>'
+ return '<article class="card"><div class="photo" style="background-image:url('+img+')"><span class="tag">'+esc(s.cat||"ร้านราเมง")+'</span><button class="fav" onclick="favorite(\''+esc(id)+'\')">'+(favs.includes(id)?'♥':'♡')+'</button></div><div class="body"><h3>'+esc(s.name)+'</h3><div class="muted">📍 '+esc((s.area?s.area+" · ":"")+s.city)+'</div><p class="desc">'+esc(s.desc||"ร้านราเมงจากผลการค้นหา Google Maps")+'</p><div class="foot"><span>'+(sortMode==="2"||sortMode==="3"?"#"+(index+1):"")+'</span><span>'+(sortMode==="3"?"📍 "+(s.distanceKm<1?Math.round(s.distanceKm*1000)+" ม.":s.distanceKm.toFixed(1)+" กม."):(esc(s.price||"")))+'</span></div><div class="google-review-list" data-place-reviews="'+esc(s.placeId||"")+'">'+'<button type="button" class="secondary google-review-toggle" data-place-id="'+esc(s.placeId||"")+'" data-place-name="'+esc(s.name)+'" data-place-address="'+esc(s.city)+'" data-maps-url="'+esc(placeLink)+'">👥 ดูรีวิวจาก Google Maps</button>'+'</div><div class="pending-actions"><button class="btn" type="button" onclick="window.openRamenReview(this)" data-google-review="1" data-place-id="'+esc(s.placeId||"")+'" data-place-name="'+esc(s.name)+'" data-place-address="'+esc(s.city)+'">✍️ เขียนรีวิว</button><a target="_blank" rel="noopener" href="'+esc(placeLink)+'">ดูแผนที่ ↗</a></div></div></article>'
  }).join(""):'<div class="empty">ไม่พบร้านที่ตรงกับตัวกรอง ลองค้นหาคำอื่นหรือเลือก “ทั้งหมด”</div>';
 }
 function favorite(id){
@@ -686,40 +686,54 @@ function autoDiscoverNearVisitor(){
    el.innerHTML='<div class="stars">คะแนนสมาชิก ★ '+avg+' ('+rows.length+' รีวิว)</div>'+rows.slice(0,2).map(r=>'<p>'+('★'.repeat(Number(r.rating)))+' '+escHtml(r.comment)+'<br><span class="muted">'+escHtml(r.reviewer_name||"สมาชิก")+'</span></p>'+photoGallery(r.image_urls)).join("");
   });
  });
- // Load Google Maps reviews on demand to avoid unnecessary API calls.
- document.addEventListener("click",async function(event){
-  const button=event.target.closest&&event.target.closest(".google-review-toggle");
-  if(!button)return;
-  const container=button.closest(".google-review-list"),placeId=button.dataset.placeId;
+ // One reliable handler for the single Google review button.
+ window.ramenLoadGoogleReviews=async function(button){
+  if(!button||button.dataset.loading==="1")return;
+  const container=button.closest(".google-review-list");
   if(!container)return;
-  if(container.dataset.loaded==="1"){
-   const body=container.querySelector(".google-review-content");
-   if(body){body.hidden=!body.hidden;button.textContent=body.hidden?"ดูรีวิวจาก Google Maps":"ซ่อนรีวิว Google";}
-   return;
-  }
-  button.disabled=true;button.textContent="กำลังโหลดรีวิว...";
+  const existing=container.querySelector(".google-review-content");
+  if(existing){existing.hidden=!existing.hidden;button.textContent=existing.hidden?"👥 ดูรีวิวจาก Google Maps":"ซ่อนรีวิว Google";return;}
+  button.dataset.loading="1";button.disabled=true;
+  const originalText=button.textContent;button.textContent="กำลังโหลดรีวิว...";
+  let status=container.querySelector(".google-review-status");
+  if(!status){status=document.createElement("div");status.className="google-review-status";container.appendChild(status);}
+  status.textContent="กำลังเชื่อมต่อ Google Maps...";
   try{
    const params=new URLSearchParams();
-   if(placeId)params.set("placeId",placeId);
-   else {params.set("name",button.dataset.shopName||button.dataset.placeName||"");params.set("address",button.dataset.shopAddress||"");params.set("mapsUrl",button.dataset.shopMapsUrl||"");}
-   const response=await fetch("/api/place-reviews?"+params.toString());
+   const pid=button.dataset.placeId||"";
+   if(pid)params.set("placeId",pid);
+   else{
+    params.set("name",button.dataset.placeName||button.dataset.shopName||"");
+    params.set("address",button.dataset.placeAddress||button.dataset.shopAddress||"");
+    params.set("mapsUrl",button.dataset.mapsUrl||button.dataset.shopMapsUrl||"");
+   }
+   const response=await fetch("/api/place-reviews?"+params.toString(),{cache:"no-store"});
    const result=await response.json();
-   if(!response.ok)throw new Error(result.error||"โหลดรีวิว Google ไม่สำเร็จ");
+   if(!response.ok)throw new Error(result.error||("Google Maps ตอบกลับ "+response.status));
    const reviews=Array.isArray(result.reviews)?result.reviews:[];
    const rows=reviews.map(review=>{
     const author=review.authorAttribution||{};
-    const authorName=author.displayName||review.authorName||"ผู้ใช้ Google Maps";
-    const authorHtml=author.uri?'<a target="_blank" rel="noopener" href="'+escHtml(author.uri)+'">'+escHtml(authorName)+'</a>':escHtml(authorName);
-    const avatar=(author.photoUri||author.photoURI)?'<img src="'+escHtml(author.photoUri||author.photoURI)+'" alt="" width="42" height="42" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px;border:1px solid #d8ad43">':'<span aria-hidden="true" style="display:inline-flex;width:42px;height:42px;border-radius:50%;align-items:center;justify-content:center;background:#333;color:#f2c94c;margin-right:10px;vertical-align:middle">👤</span>';
+    const name=author.displayName||review.authorName||"ผู้ใช้ Google Maps";
+    const avatar=author.photoUri||author.photoURI;
     const reviewText=(review.text&&review.text.text)||(review.originalText&&review.originalText.text)||"ผู้รีวิวไม่ได้เขียนข้อความ";
     const source=review.googleMapsUri||result.googleMapsUri||button.dataset.mapsUrl||"";
-    return '<article class="review-list" style="border-top:1px solid #383838;padding:13px 10px;margin-top:8px;background:#1c1c1c;border-radius:5px;color:#eee"><div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap">'+avatar+'<span style="display:inline-flex;flex-direction:column;gap:3px"><strong style="color:#fff">'+authorHtml+'</strong><span class="muted">'+escHtml(review.relativePublishTimeDescription||"")+'</span></span><span class="stars" style="margin-left:auto">'+("★".repeat(Math.max(0,Math.min(5,Number(review.rating)||0))))+'</span></div><p style="line-height:1.7;margin:12px 0">'+escHtml(reviewText)+'</p>'+(source?'<a target="_blank" rel="noopener" href="'+escHtml(source)+'">อ่านรีวิวนี้บน Google Maps ↗</a>':"")+'</article>';
+    return '<article class="review-list" style="border-top:1px solid #383838;padding:13px 10px;margin-top:8px;background:#1c1c1c;border-radius:5px;color:#eee"><div style="display:flex;align-items:center;gap:8px">'+(avatar?'<img src="'+escHtml(avatar)+'" alt="" width="36" height="36" style="border-radius:50%;object-fit:cover">':'<span>👤</span>')+'<strong>'+escHtml(name)+'</strong><span class="stars" style="margin-left:auto">'+("★".repeat(Math.max(0,Math.min(5,Number(review.rating)||0))))+'</span></div><p style="line-height:1.7;margin:10px 0">'+escHtml(reviewText)+'</p>'+(source?'<a target="_blank" rel="noopener" href="'+escHtml(source)+'">อ่านรีวิวนี้บน Google Maps ↗</a>':"")+'</article>';
    }).join("");
-   const rating=result.rating?'<div class="stars">Google ★ '+escHtml(result.rating)+' ('+escHtml(result.userRatingCount||0)+' คะแนน)</div>':"";
-   const content='<div class="google-review-content"><h3 style="margin:12px 0 6px;color:#f2c94c">ผู้รีวิวจาก Google Maps ('+reviews.length+')</h3><div class="muted">แสดงชื่อ รูปโปรไฟล์ คะแนนดาว และข้อความจากผู้รีวิวจริง · สูงสุด 5 รีวิว</div>'+rating+(rows||'<p class="muted">Google ไม่ได้ส่งรีวิวสำหรับร้านนี้</p>')+'<p class="muted">ข้อมูลรีวิวแสดงตามที่ Google Maps ส่งกลับมา</p></div>';
-   container.insertAdjacentHTML("beforeend",content);container.dataset.loaded="1";button.textContent="ซ่อนรีวิว Google";
-  }catch(error){button.textContent="ลองโหลดรีวิวอีกครั้ง";const note=document.createElement("p");note.className="muted";note.textContent=error.message;container.appendChild(note);}
-  finally{button.disabled=false;}
+   const summary=result.rating==null?"":'<div class="google-rating-summary">⭐ Google '+escHtml(result.rating)+' · '+Number(result.userRatingCount||0).toLocaleString("th-TH")+' รีวิว</div>';
+   const content=document.createElement("div");content.className="google-review-content";
+   content.innerHTML='<h3 style="margin:10px 0 6px">รีวิวจาก Google Maps ('+reviews.length+')</h3>'+summary+(rows||'<p class="muted">Google ไม่ได้ส่งรีวิวรายบุคคลสำหรับร้านนี้</p>');
+   status.remove();container.appendChild(content);container.dataset.loaded="1";button.textContent="ซ่อนรีวิว Google";
+  }catch(error){
+   status.textContent="โหลดรีวิวไม่สำเร็จ: "+(error&&error.message?error.message:"กรุณาลองอีกครั้ง");
+   status.style.cssText="display:block;margin-top:7px;color:#b45309;font-size:12px";
+   button.textContent="ลองอีกครั้ง";
+  }finally{button.disabled=false;delete button.dataset.loading;}
+ };
+ document.addEventListener("click",function(event){
+  const button=event.target.closest&&event.target.closest("#cards .google-review-toggle");
+  if(!button)return;
+  event.preventDefault();event.stopPropagation();
+  window.ramenLoadGoogleReviews(button);
  },true);
  // Reliable delegated click handling for dynamically rendered review buttons
  document.addEventListener("click",function(event){
@@ -962,7 +976,7 @@ document.addEventListener("click",async function(ev){
 .google-reviewer-feed-button{display:none!important}
 .google-rating-summary{display:block;margin:7px 0 4px;font-size:12px;line-height:1.35;font-weight:500;color:#777}
 #cards .google-review-list{margin-top:4px}
-#cards .google-review-toggle{padding:5px 9px;font-size:11px;line-height:1.3;border-radius:4px}
+#cards .google-review-toggle{padding:5px 9px;font-size:11px;line-height:1.3;border-radius:4px;pointer-events:auto;position:relative;z-index:2;cursor:pointer}
 
 .google-reviewer-feed{margin-top:12px;padding:12px;border:1px solid #444;border-radius:6px;background:#111;color:#eee}
 .google-reviewer-feed h3{color:#f2cf68;margin:4px 0 10px}
