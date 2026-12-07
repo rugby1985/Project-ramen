@@ -46,6 +46,19 @@ export default async function handler(req, res) {
       const queries = ["ramen", "ramen restaurant", "ราเมง", "Japanese ramen"];
       const batches = await Promise.all(queries.map(q => searchText(q, true)));
       candidates = batches.flat();
+    } else if (body.nationwide === true) {
+      // Broad nationwide coverage: search major regions separately, up to 60 Google results per region.
+      // Results are deduplicated by Google Place ID before ranking on the client.
+      const regionalQueries = [
+        "ramen restaurant Bangkok Thailand",
+        "ramen restaurant Central Thailand",
+        "ramen restaurant Northern Thailand",
+        "ramen restaurant Northeastern Thailand",
+        "ramen restaurant Eastern Thailand",
+        "ramen restaurant Southern Thailand"
+      ];
+      const batches = await Promise.all(regionalQueries.map(q => searchText(q, false, true)));
+      candidates = batches.flat();
     } else {
       if (!String(body.query || "").trim()) return res.status(400).json({ error: "กรุณาระบุจังหวัดหรือพื้นที่ที่ต้องการค้นหา" });
       candidates = await searchText("ramen restaurant " + String(body.query).slice(0, 180), false, body.allPages === true);
@@ -82,7 +95,8 @@ export default async function handler(req, res) {
     }
     let places = [...unique.values()];
     if (nearby) places.sort((a, b) => distanceKm(a.location) - distanceKm(b.location));
-    return res.status(200).json({ places: places.slice(0, nearby ? 20 : (body.allPages === true ? 60 : 20)), resultLimit: nearby ? 20 : (body.allPages === true ? 60 : 20) });
+    const resultLimit = nearby ? 20 : (body.nationwide === true ? 360 : (body.allPages === true ? 60 : 20));
+    return res.status(200).json({ places: places.slice(0, resultLimit), resultLimit, coverage: body.nationwide === true ? "six-regions" : "single-query" });
   } catch (error) {
     return res.status(500).json({ error: error.message || "ระบบค้นหาร้านราเมงขัดข้อง" });
   }
