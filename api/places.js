@@ -12,7 +12,7 @@ export default async function handler(req, res) {
     const headers = {
       "Content-Type": "application/json",
       "X-Goog-Api-Key": key,
-      "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.googleMapsUri,places.location,places.rating,places.userRatingCount,places.primaryType,places.primaryTypeDisplayName,places.types,places.photos"
+      "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.addressComponents,places.googleMapsUri,places.location,places.rating,places.userRatingCount,places.primaryType,places.primaryTypeDisplayName,places.types,places.photos"
     };
     const distanceKm = (point) => {
       if (!point || !Number.isFinite(point.latitude) || !Number.isFinite(point.longitude)) return Infinity;
@@ -71,7 +71,7 @@ export default async function handler(req, res) {
       method: "GET",
       headers: {
         "X-Goog-Api-Key": key,
-        "X-Goog-FieldMask": "id,displayName,formattedAddress,googleMapsUri,location,rating,userRatingCount,primaryType,primaryTypeDisplayName,types,photos"
+        "X-Goog-FieldMask": "id,displayName,formattedAddress,addressComponents,googleMapsUri,location,rating,userRatingCount,primaryType,primaryTypeDisplayName,types,photos"
       }
     });
     if (menmusubiResponse.ok) {
@@ -79,13 +79,19 @@ export default async function handler(req, res) {
       if (menmusubi?.id) candidates.push(menmusubi);
     }
     const ramenName = /ramen|ra[- ]?men|ราเมง|ราเมน|ラーメン|拉麺|menlabo/i;
-    // regionCode=TH is only a search hint, not a hard geographic restriction.
-    // Accept results only when Google's formatted address explicitly identifies Thailand.
-    const isThailandAddress = (address) => /ประเทศไทย|Thailand/i.test(String(address || ""));
+    // Verify country from Google's structured address components. Google often omits
+    // the country name from formattedAddress for Thai results, so do not filter by text alone.
+    const isThailandPlace = (place) => {
+      const components = Array.isArray(place.addressComponents) ? place.addressComponents : [];
+      const country = components.find(component => (component.types || []).includes("country"));
+      if (country) return country.shortText === "TH" || country.longText === "Thailand" || country.longText === "ประเทศไทย";
+      // Conservative fallback for older/incomplete Place responses.
+      return /ประเทศไทย|Thailand/i.test(String(place.formattedAddress || ""));
+    };
     const unique = new Map();
     for (const place of candidates) {
       if (!place?.id) continue;
-      if (!isThailandAddress(place.formattedAddress)) continue;
+      if (!isThailandPlace(place)) continue;
       const types = Array.isArray(place.types) ? place.types : [];
       const isRamenType = place.primaryType === "ramen_restaurant" || types.includes("ramen_restaurant");
       const isJapaneseType = place.primaryType === "japanese_restaurant" || types.includes("japanese_restaurant");
