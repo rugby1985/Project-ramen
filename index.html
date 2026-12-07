@@ -363,7 +363,7 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
 <section class="add" id="add"><div><h2>รู้จักร้านราเมงดี ๆ ใช่ไหม?</h2><p>ช่วยเพิ่มร้านโปรดลงในไดเรกทอรีบนอุปกรณ์นี้</p></div><button class="btn" id="openAdd">＋ เพิ่มร้านราเมง</button></section>
 <p class="note">ร้านและภาพที่แสดงดึงจาก Google Maps / Google Places ตามข้อมูลที่มีจริง หากร้านใดไม่มีภาพจาก Google จะไม่ใช้ภาพตัวอย่างแทน ข้อมูลร้านที่สมาชิกเพิ่มและรายการโปรดเก็บในเบราว์เซอร์เครื่องนี้</p></main>
 <section class="community ramen-hunter" id="ramen-hunter">
- <div class="head"><div><div class="eyebrow" style="color:#a56e22">RAMEN HUNTER</div><h2>🍜 นักล่าราเมง</h2><div class="muted">ตามเก็บร้านราเมงที่อยากไป แล้วบันทึกเมื่อได้ไปชิมแล้ว</div></div></div>
+ <div class="head hunter-hero"><div class="hunter-mascot-wrap"><svg id="hunterMascot" class="hunter-mascot level-1" viewBox="0 0 120 140" role="img" aria-label="มาสคอตนักล่าราเมง"><ellipse cx="60" cy="130" rx="35" ry="6" fill="#201f1b" opacity=".12"/><path class="mascot-cape" d="M28 75 Q60 58 92 75 L100 119 Q60 133 20 119Z" fill="#26364b"/><path d="M40 76 Q60 68 80 76 L86 115 Q60 124 34 115Z" fill="#f4eee3"/><path class="mascot-shirt" d="M39 78 L60 91 L81 78 L87 116 Q60 126 33 116Z" fill="#26364b"/><path d="M48 82 L60 96 L72 82 L68 112 L52 112Z" fill="#c7442e"/><path d="M38 52 Q60 38 82 52 L84 82 Q60 96 36 82Z" fill="#e8b88f"/><path d="M34 56 Q25 23 54 18 Q84 12 91 43 L84 60 L79 42 Q58 51 40 42 L38 64Z" fill="#24252a"/><path d="M38 38 Q45 17 69 23 Q84 25 88 44 Q72 34 59 37 Q47 40 38 48Z" fill="#24252a"/><ellipse cx="50" cy="59" rx="3" ry="4" fill="#292521"/><ellipse cx="70" cy="59" rx="3" ry="4" fill="#292521"/><path d="M55 70 Q60 74 65 70" fill="none" stroke="#9d5549" stroke-width="2" stroke-linecap="round"/><path d="M33 86 Q18 88 17 104 L31 111 L42 94Z" fill="#e8b88f"/><path d="M87 86 Q102 88 103 104 L89 111 L78 94Z" fill="#e8b88f"/><path class="mascot-headband" d="M35 43 Q60 32 85 43 L84 49 Q60 40 36 50Z" fill="#c7442e"/><path class="mascot-crest" d="M60 16 L64 7 L68 16 L77 18 L68 23 L64 32 L60 23 L51 20Z" fill="#e9bb61"/><path class="mascot-bowl" d="M43 105 Q60 119 77 105 L73 119 Q60 126 47 119Z" fill="#fff"/><path d="M48 107 Q60 113 72 107" fill="none" stroke="#c7442e" stroke-width="2"/></svg><div class="mascot-level-label" id="hunterMascotTitle">ROOKIE HUNTER</div></div><div><div class="eyebrow" style="color:#a56e22">RAMEN HUNTER</div><h2>🍜 นักล่าราเมง</h2><div class="muted">ตามเก็บร้านราเมงที่อยากไป แล้วบันทึกเมื่อได้ไปชิมแล้ว</div></div></div>
  <div class="hunter-summary">
   <div><strong id="hunterVisitedCount">0</strong><span>ร้านที่ไปแล้ว</span></div>
   <div><strong id="hunterLevel">มือใหม่หัดล่า</strong><span>ระดับนักล่า</span></div>
@@ -1302,6 +1302,16 @@ function googleTranslateElementInit(){
 #ramenHunterMenu{color:#a56e22!important;font-weight:800}
 #ramenHunterMenu:hover{background:#f8f1e4;border-radius:7px}
 .ramen-hunter{margin:26px auto;padding:22px;background:#fff;border:1px solid #ece9e3;border-radius:8px}
+.hunter-hero{display:flex;align-items:center;gap:17px}
+.hunter-mascot-wrap{width:108px;flex:0 0 108px;text-align:center}
+.hunter-mascot{display:block;width:100%;height:112px;overflow:visible}
+.mascot-level-label{font-size:9px;letter-spacing:1.2px;font-weight:900;color:#76520d}
+.hunter-mascot.level-2 .mascot-shirt{fill:#a33b2d}.hunter-mascot.level-2 .mascot-headband{fill:#a33b2d}
+.hunter-mascot.level-3 .mascot-shirt{fill:#24252a}.hunter-mascot.level-3 .mascot-headband{fill:#24252a}
+.hunter-mascot.level-4 .mascot-shirt{fill:#8a6a43}.hunter-mascot.level-4 .mascot-cape{fill:#4a4036}
+.hunter-mascot.level-5 .mascot-shirt{fill:#d0a83f}.hunter-mascot.level-5 .mascot-cape{fill:#202a3a}.hunter-mascot.level-5 .mascot-crest{fill:#fff0a6}
+@media(max-width:560px){.hunter-hero{gap:10px}.hunter-mascot-wrap{width:82px;flex-basis:82px}.hunter-mascot{height:94px}.hunter-hero h2{font-size:20px}}
+
 .hunter-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 12px}
 .hunter-summary>div{background:#faf8f4;border:1px solid #eee8dc;border-radius:7px;padding:13px;text-align:center;min-width:0}
 .hunter-summary strong{display:block;font-size:22px;color:#76520d;overflow-wrap:anywhere}
@@ -1336,8 +1346,10 @@ function googleTranslateElementInit(){
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const key=s=>s.placeId||s.name+'|'+s.address;
  function level(n){if(n>=30)return 'สุดยอดนักล่าราเมง';if(n>=15)return 'นักล่ามือโปร';if(n>=5)return 'นักล่าฝึกหัด';return 'มือใหม่หัดล่า';}
+  function updateMascot(n){const el=document.getElementById('hunterMascot'),title=document.getElementById('hunterMascotTitle');if(!el||!title)return;const lv=n>=30?5:n>=15?4:n>=5?3:n>=1?2:1;el.setAttribute('class','hunter-mascot level-'+lv);title.textContent=['','ROOKIE HUNTER','RAMEN SAMURAI','RAMEN NINJA','RAMEN RONIN','RAMEN LEGEND'][lv];}
  function summary(){
   const n=visited.size,base=n>=30?30:n>=15?15:n>=5?5:0,next=n>=30?null:n>=15?30:n>=5?15:5;
+   updateMascot(n);
   document.getElementById('hunterVisitedCount').textContent=n;
   document.getElementById('hunterLevel').textContent=level(n);
   document.getElementById('hunterRemainingCount').textContent=shops.filter(s=>!visited.has(key(s))).length;
