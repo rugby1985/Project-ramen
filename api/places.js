@@ -88,6 +88,12 @@ export default async function handler(req, res) {
       // Conservative fallback for older/incomplete Place responses.
       return /ประเทศไทย|Thailand/i.test(String(place.formattedAddress || ""));
     };
+    // Deduplicate repeated Google results by shop name + full address, not by name alone.
+    // Branches with the same name at different addresses remain separate ranking entries.
+    const normalizeIdentity = value => String(value || "").normalize("NFKC")
+      .toLocaleLowerCase("th")
+      .replace(/[\\s.,#()\\-_/]+/g, "")
+      .replace(/ประเทศไทย|thailand/g, "");
     const unique = new Map();
     for (const place of candidates) {
       if (!place?.id) continue;
@@ -101,7 +107,10 @@ export default async function handler(req, res) {
       // Require a ramen category, a ramen-specific name, or a known verified shop.
       if (!(isRamenType || isVerified || (isJapaneseType && nameSuggestsRamen))) continue;
       if (nearby && distanceKm(place.location) > 30) continue;
-      unique.set(place.id, place);
+      const address = place.formattedAddress || "";
+      const identity = normalizeIdentity(name) + "|" + normalizeIdentity(address);
+      const key = address ? identity : "place:" + place.id;
+      if (!unique.has(key)) unique.set(key, place);
     }
     let places = [...unique.values()];
     if (nearby) places.sort((a, b) => distanceKm(a.location) - distanceKm(b.location));
