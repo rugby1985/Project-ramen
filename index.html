@@ -369,7 +369,7 @@ document.getElementById("thailandBtn").addEventListener("click",()=>mapSearch({q
 function render(){
  let q=document.getElementById("q").value.toLowerCase();
  let base=cat==="รายการโปรด"?favoriteShops:(googleResults!==null?googleResults:[...seed,...added]);
- let a=base.filter(s=>(cat==="ทั้งหมด"||cat==="รายการโปรด"||s.cat===cat||s.city===cat)&&[s.name,s.city,s.area,s.cat,s.desc].join(" ").toLowerCase().includes(q));
+ let a=base.filter(s=>{const cityText=String(s.city||"").toLocaleLowerCase("th");const provinceMatch=cat==="กรุงเทพฯ"?(cityText.includes("กรุงเทพ")||cityText.includes("bangkok")):cat==="ชลบุรี"?(cityText.includes("ชลบุรี")||cityText.includes("chon buri")||cityText.includes("chonburi")):false;return (cat==="ทั้งหมด"||cat==="รายการโปรด"||s.cat===cat||provinceMatch)&&[s.name,s.city,s.area,s.cat,s.desc].join(" ").toLowerCase().includes(q);});
  const sortMode=document.getElementById("sort").value;
  if(sortMode==="1")a.sort((x,y)=>x.name.localeCompare(y.name,"th"));
  if(sortMode==="2"){
