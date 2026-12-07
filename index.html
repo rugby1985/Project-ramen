@@ -465,7 +465,6 @@ function showTopRatedThailand(){
 function showFavorites(){
  cat="รายการโปรด";
  document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x.dataset.cat==="รายการโปรด"));
- document.getElementById("q").value="";
  // Favorites must not inherit the previous distance/rating sort, which can hide saved shops.
  document.getElementById("sort").value="0";
  render();
@@ -611,8 +610,8 @@ initRamenMap();
  window.ramenVoteShop=async function(button){
   if(!button)return;
   if(!currentUser){openMemberModal();$("memberMessage").textContent="กรุณาเข้าสู่ระบบสมาชิกก่อนโหวตร้าน";return;}
-  const placeId=button.dataset.placeId||"",name=button.dataset.placeName||"";
-  if(!placeId||!name){alert("ร้านนี้ยังไม่มี Google Place ID จึงยังโหวตไม่ได้");return;}
+  const name=button.dataset.placeName||"";const placeId=button.dataset.placeId||("community:"+encodeURIComponent(name+"|"+(button.dataset.placeAddress||"")));
+  if(!placeId||!name){alert("กรุณาเลือกร้านจากรายการร้านในระบบก่อนโหวต");return;}
   const form=$("voteForm"),modal=$("voteModal");
   form.reset();
   form.elements.place_id.value=placeId;
@@ -737,7 +736,7 @@ initRamenMap();
  document.getElementById("closeAdminModal").addEventListener("click",()=>adminModal.classList.remove("open"));
  adminModal.addEventListener("click",event=>{if(event.target===adminModal)adminModal.classList.remove("open");});
 
- // Google Maps review fetching removed.
+ // Member review actions remain local to the Ramen Guide database.
  // Reliable delegated click handling for dynamically rendered review buttons
  document.addEventListener("click",function(event){
    const button=event.target.closest("button[data-review]");
@@ -919,7 +918,7 @@ function (){
  window.addEventListener('load',function(){setTimeout(sync,1200);});
 })();
 </script>
-<script src=""></script>
+
 
 <style id="RAMEN_GOOGLE_RANKING_LIST_V1">
 /* Google Maps ranking list: compact dark editorial rows, matching the supplied reference */
@@ -1072,7 +1071,7 @@ function (){
   b.disabled=true;msg.textContent='กำลังบันทึกเช็กอิน...';
   try{
    const {data:{user},error:authError}=await db.auth.getUser();if(authError||!user)throw new Error('กรุณาเข้าสู่ระบบก่อนเช็กอิน');
-   const placeId=f.elements.place_id.value;if(!placeId)throw new Error('ร้านนี้ยังไม่มีรหัส Google Place ID จึงยังเช็กอินไม่ได้');
+   const placeId=f.elements.place_id.value||("community:"+encodeURIComponent(f.elements.shop_name.value+"|"+f.elements.shop_address.value));
    const files=[...f.elements.photos.files];if(files.length>3)throw new Error('เลือกภาพได้ไม่เกิน 3 รูป');
    const urls=[];
    for(const file of files){
