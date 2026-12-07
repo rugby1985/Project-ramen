@@ -383,7 +383,7 @@ function render(){
  document.getElementById("cards").innerHTML=a.length?a.map((s,index)=>{
  const id=s.id||"",img=s.photoUrl|| (s.img?"https://images.unsplash.com/"+s.img+"?auto=format&fit=crop&w=800&q=80":"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80");
  const placeLink=s.mapsUrl||("https://www.google.com/maps/search/"+encodeURIComponent(s.name+" "+s.city));
- return '<article class="card"><div class="photo" style="background-image:url('+img+')"><span class="tag">'+esc(s.cat||"ร้านราเมง")+'</span><button class="fav" onclick="favorite(\''+esc(id)+'\')">'+(favs.includes(id)?'♥':'♡')+'</button></div><div class="body"><h3>'+esc(s.name)+'</h3><div class="muted">📍 '+esc((s.area?s.area+" · ":"")+s.city)+'</div><p class="desc">'+esc(s.desc||"ร้านราเมงจากผลการค้นหา Google Maps")+'</p><div class="foot"><span>'+(sortMode==="2"||sortMode==="3"?"#"+(index+1)+"　":"")+(s.rating?"⭐ Google "+Number(s.rating).toFixed(1)+(s.ratingCount?" · "+s.ratingCount.toLocaleString("th-TH")+" รีวิว":""):"ยังไม่มีคะแนน Google")+'</span><span>'+(sortMode==="3"?"📍 "+(s.distanceKm<1?Math.round(s.distanceKm*1000)+" ม.":s.distanceKm.toFixed(1)+" กม."):(esc(s.price||"")))+'</span></div><div class="google-review-list" data-place-reviews="'+esc(s.placeId||"")+'">'+'<button type="button" class="secondary google-review-toggle" data-place-id="'+esc(s.placeId||"")+'" data-place-name="'+esc(s.name)+'" data-place-address="'+esc(s.city)+'" data-maps-url="'+esc(placeLink)+'">ดูคะแนนและรีวิวจาก Google Maps</button>'+'</div><div class="pending-actions"><button class="btn" type="button" onclick="window.openRamenReview(this)" data-google-review="1" data-place-id="'+esc(s.placeId||"")+'" data-place-name="'+esc(s.name)+'" data-place-address="'+esc(s.city)+'">✍️ เขียนรีวิว</button><a target="_blank" rel="noopener" href="'+esc(placeLink)+'">ดูแผนที่ ↗</a></div></div></article>'
+ return '<article class="card"><div class="photo" style="background-image:url('+img+')"><span class="tag">'+esc(s.cat||"ร้านราเมง")+'</span><button class="fav" onclick="favorite(\''+esc(id)+'\')">'+(favs.includes(id)?'♥':'♡')+'</button></div><div class="body"><h3>'+esc(s.name)+'</h3><div class="muted">📍 '+esc((s.area?s.area+" · ":"")+s.city)+'</div><p class="desc">'+esc(s.desc||"ร้านราเมงจากผลการค้นหา Google Maps")+'</p><div class="foot"><span>'+(sortMode==="2"||sortMode==="3"?"#"+(index+1):"")+'</span><span>'+(sortMode==="3"?"📍 "+(s.distanceKm<1?Math.round(s.distanceKm*1000)+" ม.":s.distanceKm.toFixed(1)+" กม."):(esc(s.price||"")))+'</span></div><div class="google-review-list" data-place-reviews="'+esc(s.placeId||"")+'">'+'<button type="button" class="secondary google-review-toggle" data-place-id="'+esc(s.placeId||"")+'" data-place-name="'+esc(s.name)+'" data-place-address="'+esc(s.city)+'" data-maps-url="'+esc(placeLink)+'">ดูคะแนนและรีวิวจาก Google Maps</button>'+'</div><div class="pending-actions"><button class="btn" type="button" onclick="window.openRamenReview(this)" data-google-review="1" data-place-id="'+esc(s.placeId||"")+'" data-place-name="'+esc(s.name)+'" data-place-address="'+esc(s.city)+'">✍️ เขียนรีวิว</button><a target="_blank" rel="noopener" href="'+esc(placeLink)+'">ดูแผนที่ ↗</a></div></div></article>'
  }).join(""):'<div class="empty">ไม่พบร้านที่ตรงกับตัวกรอง ลองค้นหาคำอื่นหรือเลือก “ทั้งหมด”</div>';
 }
 function favorite(id){
@@ -886,10 +886,10 @@ document.addEventListener("click",async function(ev){
      const response=await fetch('/api/place-reviews?'+params.toString());
      const result=await response.json();
      if(!response.ok)throw new Error(result.error||'ไม่พบคะแนน Google');
-     // Keep the Google score in the shop card's single rating row.
-     // The review action should remain an action label, not repeat the score.
-     const oldBadge=container.querySelector('.google-rating-summary');
-     if(oldBadge)oldBadge.remove();
+     // Show the Google score once as a compact rating line above the review button.
+     let badge=container.querySelector('.google-rating-summary');
+     if(!badge){badge=document.createElement('div');badge.className='google-rating-summary stars';container.prepend(badge);}
+     badge.textContent=result.rating==null?'ยังไม่มีคะแนน Google':('⭐ Google '+Number(result.rating).toFixed(1)+' · '+Number(result.userRatingCount||0).toLocaleString('th-TH')+' รีวิว');
      button.textContent='👥 ดูรีวิวจาก Google Maps';
      button.dataset.ratingDone='1';
     }catch(error){
