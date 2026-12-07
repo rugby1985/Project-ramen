@@ -364,13 +364,13 @@ const seed=[
 {name:"ตัวอย่างร้านราเมง",city:"ชลบุรี",area:"พัทยา",cat:"ทงคตสึ",desc:"ราเมงชามใหญ่ พร้อมเครื่องแน่น ๆ",img:"photo-1591814468924-caf88d1232e1"},
 {name:"ตัวอย่างร้านราเมง",city:"กรุงเทพฯ",area:"พระโขนง",cat:"โชยุ",desc:"ราเมงคลาสสิกและของทานเล่นสไตล์ญี่ปุ่น",img:"photo-1565895405138-6c3a1555da6a"}];
 let cat="ทั้งหมด",googleResults=null;
-let ramenMap=null,mapMarkers=[],ramenUserLocation=null;
+let ramenMap=null,mapMarkers=[],ramenUserLocation=(()=>{try{const p=JSON.parse(localStorage.getItem("rg-user-location")||"null");return p&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lng))?{lat:Number(p.lat),lng:Number(p.lng)}:null;}catch(e){return null;}})();
 let added=JSON.parse(localStorage.getItem("rg-added")||"[]"),favs=JSON.parse(localStorage.getItem("rg-favs")||"[]"),favoriteShops=JSON.parse(localStorage.getItem("rg-favorite-shops")||"[]");
 function esc(x){return String(x||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function initRamenMap(){if(ramenMap||!window.L)return;ramenMap=L.map("ramenMap").setView([13.2,101.0],6);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(ramenMap);}
 function showOnMap(places,label){initRamenMap();if(!ramenMap)return;mapMarkers.forEach(m=>ramenMap.removeLayer(m));mapMarkers=[];const valid=(places||[]).filter(p=>Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lng)));valid.forEach(p=>{const marker=L.marker([Number(p.lat),Number(p.lng)]).addTo(ramenMap);marker.bindPopup('<div class="map-popup"><strong>'+esc(p.name)+'</strong><br>'+esc(p.address||"")+(p.mapsUrl?'<br><a target="_blank" rel="noopener" href="'+esc(p.mapsUrl)+'">เปิด Google Maps</a>':"")+'</div>');mapMarkers.push(marker);});if(valid.length){const group=L.featureGroup(mapMarkers);ramenMap.fitBounds(group.getBounds().pad(.18),{maxZoom:14});}document.getElementById("mapStatus").textContent=label+" · แสดงหมุด "+valid.length+" ร้าน"+(valid.length<(places||[]).length?" (บางร้านไม่มีพิกัด)":"");setTimeout(()=>ramenMap.invalidateSize(),100);}
 async function mapSearch(payload,label){const status=document.getElementById("mapStatus");status.textContent="กำลังค้นหาร้านราเมง...";try{const res=await fetch("/api/places",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await res.json();if(!res.ok)throw new Error(data.error||"ค้นหาไม่สำเร็จ");const places=(data.places||[]).map(p=>({name:p.displayName?.text||"ร้านราเมง",address:p.formattedAddress||"",mapsUrl:p.googleMapsUri||"",lat:p.location?.latitude,lng:p.location?.longitude,rating:p.rating,photoUrl:p.photos?.[0]?.name?"/api/place-photo?name="+encodeURIComponent(p.photos[0].name):"",placeId:p.id,rating:p.rating,ratingCount:p.userRatingCount}));showOnMap(places,label);googleResults=places.map(p=>({id:p.name+Math.random(),name:p.name,city:p.address,area:"",cat:"ร้านราเมง",desc:"ผลการค้นหาจาก Google Maps",mapsUrl:p.mapsUrl,lat:p.lat,lng:p.lng,photoUrl:p.photoUrl,placeId:p.placeId,rating:p.rating,ratingCount:p.ratingCount}));cat="ทั้งหมด";document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x.dataset.cat==="ทั้งหมด"));render();document.dispatchEvent(new CustomEvent("ramen-google-results",{detail:googleResults}));}catch(e){status.textContent="ค้นหาไม่สำเร็จ: "+e.message;}}
-document.getElementById("nearbyBtn").addEventListener("click",()=>{if(!navigator.geolocation){document.getElementById("mapStatus").textContent="อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง";return;}document.getElementById("mapStatus").textContent="กำลังขอตำแหน่งจากอุปกรณ์...";navigator.geolocation.getCurrentPosition(pos=>mapSearch({nearby:true,lat:pos.coords.latitude,lng:pos.coords.longitude},"ร้านราเมงใกล้ตำแหน่งของคุณ"),err=>{document.getElementById("mapStatus").textContent=err.code===1?"คุณยังไม่ได้อนุญาตให้เว็บไซต์ใช้ตำแหน่ง กรุณาอนุญาต Location ในเบราว์เซอร์":"ไม่สามารถระบุตำแหน่งได้ กรุณาลองอีกครั้ง";},{enableHighAccuracy:true,timeout:12000,maximumAge:300000});});
+document.getElementById("nearbyBtn").addEventListener("click",()=>{const useLocation=loc=>mapSearch({nearby:true,lat:loc.lat,lng:loc.lng},"ร้านราเมงใกล้ตำแหน่งของคุณ");if(ramenUserLocation){useLocation(ramenUserLocation);return;}if(!navigator.geolocation){document.getElementById("mapStatus").textContent="อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง";return;}document.getElementById("mapStatus").textContent="ขออนุญาตใช้ตำแหน่งครั้งแรก...";navigator.geolocation.getCurrentPosition(pos=>{ramenUserLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};localStorage.setItem("rg-user-location",JSON.stringify(ramenUserLocation));useLocation(ramenUserLocation);},err=>{document.getElementById("mapStatus").textContent=err.code===1?"ยังไม่ได้รับอนุญาต Location กรุณาอนุญาตในการตั้งค่าเบราว์เซอร์":"ไม่สามารถระบุตำแหน่งได้ กรุณาลองอีกครั้ง";},{enableHighAccuracy:true,timeout:12000,maximumAge:300000});});
 document.getElementById("thailandBtn").addEventListener("click",()=>mapSearch({query:"ร้านราเมง ประเทศไทย"},"ร้านราเมงทั่วประเทศไทย"));
 function render(){
  let q=document.getElementById("q").value.toLowerCase();
@@ -389,6 +389,8 @@ function render(){
     .replace(/สาขา.*$/u,"").replace(/ร้าน/g,"").replace(/[^\p{L}\p{N}]/gu,"");
    // "โชว์ ราเมง" is one brand; the remaining words identify its branches.
    if(normalized.startsWith("โชว์ราเมง")||normalized.startsWith("โชว์รีวิวราเมง"))return "โชว์ราเมง";
+   // Treat Shoryu / โชริว branches as one restaurant brand.
+   if(normalized.includes("shoryu")||normalized.includes("โชริว"))return "shoryu";
    return normalized;
   };
   const bestByName=new Map();
@@ -479,6 +481,7 @@ document.getElementById("sort").onchange=function(){
  status.textContent="กำลังขอตำแหน่ง เพื่อเรียงร้านที่ใกล้ที่สุด...";
  navigator.geolocation.getCurrentPosition(pos=>{
   ramenUserLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};
+  localStorage.setItem("rg-user-location",JSON.stringify(ramenUserLocation));
   render();
   const count=document.getElementById("count").textContent;
   status.textContent=count==="0 ร้าน"?"ร้านที่แสดงไม่มีพิกัดสำหรับคำนวณระยะทาง":"เรียงร้านตามระยะทางจากตำแหน่งของคุณแล้ว";
@@ -625,7 +628,7 @@ function autoDiscoverNearVisitor(){
   }).join("");
   document.querySelectorAll(".vote-shop-btn").forEach(button=>{
    const row=voteRows.find(v=>v.place_id===button.dataset.placeId);
-   button.textContent=(row?.voted_by_me?"✎ แก้ไขคะแนน/ความคิดเห็น":"🗳️ ให้คะแนนและโหวต")+(row?" · "+Number(row.vote_count||0)+" โหวต":"");
+   button.textContent="รีวิว";
   });
  }
  window.ramenVoteShop=async function(button){
