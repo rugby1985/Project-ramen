@@ -372,6 +372,18 @@ function render(){
  let a=base.filter(s=>{const cityText=String(s.city||"").toLocaleLowerCase("th");const provinceMatch=cat==="กรุงเทพฯ"?(cityText.includes("กรุงเทพ")||cityText.includes("bangkok")):cat==="ชลบุรี"?(cityText.includes("ชลบุรี")||cityText.includes("chon buri")||cityText.includes("chonburi")):false;return (cat==="ทั้งหมด"||cat==="รายการโปรด"||s.cat===cat||provinceMatch)&&[s.name,s.city,s.area,s.cat,s.desc].join(" ").toLowerCase().includes(q);});
  const sortMode=document.getElementById("sort").value;
  if(sortMode==="1")a.sort((x,y)=>x.name.localeCompare(y.name,"th"));
+ // Always collapse Shoryu / โชริว branches to one entry, regardless of the selected sort.
+ const normalizeShoryuName=value=>String(value||"").normalize("NFKC").toLocaleLowerCase("th").replace(/สาขา.*$/u,"").replace(/ร้าน/g,"").replace(/[^\\p{L}\\p{N}]/gu,"");
+ const isShoryu=s=>{const n=normalizeShoryuName(s.name);return n.includes("shoryu")||n.includes("โชริว");};
+ const shoryuBest=new Map();
+ const otherShops=[];
+ for(const shop of a){
+  if(!isShoryu(shop)){otherShops.push(shop);continue;}
+  const key="shoryu";
+  const previous=shoryuBest.get(key);
+  if(!previous||Number(shop.rating||0)>Number(previous.rating||0)||(Number(shop.rating||0)===Number(previous.rating||0)&&Number(shop.ratingCount||0)>Number(previous.ratingCount||0)))shoryuBest.set(key,shop);
+ }
+ a=[...otherShops,...shoryuBest.values()];
  if(sortMode==="2"){
   // Keep one entry per normalized restaurant name in the ranking.
   // If the same name appears at multiple addresses, retain the highest-rated entry;
