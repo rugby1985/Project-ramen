@@ -379,7 +379,7 @@ function render(){
   const ranked=a.filter(s=>Number.isFinite(Number(s.rating))&&s.rating!==null&&s.rating!==""&&Number(s.rating)>=0.1)
    .sort((x,y)=>Number(y.rating)-Number(x.rating)||Number(y.ratingCount||0)-Number(x.ratingCount||0));
   const normalizeShopName=value=>String(value||"").normalize("NFKC").toLocaleLowerCase("th")
-   .replace(/สาขา\s*\S+/g,"").replace(/[\\s.,#()\-_/'’]+/g,"").replace(/ร้าน/g,"");
+   .replace(/สาขา.*$/u,"").replace(/ร้าน/g,"").replace(/[^\p{L}\p{N}]/gu,"");
   const bestByName=new Map();
   for(const shop of ranked){
    const key=normalizeShopName(shop.name);
