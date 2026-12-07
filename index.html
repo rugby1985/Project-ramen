@@ -350,7 +350,7 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
 <div id="reviewSubmitMessage" class="status"></div>
 </form></div></div>
 
-<div class="modal" id="memberModal"><div class="dialog"><h2 id="memberModalTitle">สมาชิก RAMEN GUIDE</h2><p class="muted" id="memberModalHint">สมัครสมาชิกเพื่อเขียนรีวิวและติดตามรีวิวของคุณ</p><form id="memberForm"><label id="memberNameLabel">ชื่อที่ใช้แสดง<input name="display_name" maxlength="80" autocomplete="nickname" placeholder="ชื่อเล่น"></label><label>อีเมล<input name="email" type="email" required autocomplete="email"></label><label>รหัสผ่าน<input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="อย่างน้อย 8 ตัวอักษร"></label><div class="rowbtn"><button type="button" class="select" id="memberClose">ปิด</button><button type="button" class="select" id="memberSwitch">มีบัญชีแล้ว? เข้าสู่ระบบ</button><button type="submit" class="btn" id="memberSubmit">สมัครสมาชิก</button></div><div id="memberMessage" class="status" role="status"></div></form></div></div>
+<div class="modal" id="voteModal"><div class="dialog"><h2 id="voteModalTitle">โหวตร้านราเมง</h2><p class="muted">ให้คะแนน 1–5 ดาว พร้อมความคิดเห็น ชื่อผู้โหวตจะแสดงบนหน้าอันดับ</p><form id="voteForm"><input type="hidden" name="place_id"><input type="hidden" name="shop_name"><input type="hidden" name="shop_address"><input type="hidden" name="maps_url"><label>คะแนนของคุณ<select name="rating" required><option value="">เลือกคะแนน</option><option value="5">★★★★★ 5 ดาว — ยอดเยี่ยม</option><option value="4">★★★★☆ 4 ดาว — ดีมาก</option><option value="3">★★★☆☆ 3 ดาว — ดี</option><option value="2">★★☆☆☆ 2 ดาว — พอใช้</option><option value="1">★☆☆☆☆ 1 ดาว — ควรปรับปรุง</option></select></label><label>ความคิดเห็น<textarea name="comment" required minlength="3" maxlength="1000" rows="4" placeholder="เล่าประสบการณ์ของคุณกับร้านนี้"></textarea></label><div class="rowbtn"><button type="button" class="select" id="voteCancel">ยกเลิก</button><button type="submit" class="btn" id="voteSubmit">ส่งคะแนนและความคิดเห็น</button></div><div id="voteMessage" class="status" role="status"></div></form></div></div><div class="modal" id="memberModal"><div class="dialog"><h2 id="memberModalTitle">สมาชิก RAMEN GUIDE</h2><p class="muted" id="memberModalHint">สมัครสมาชิกเพื่อเขียนรีวิวและติดตามรีวิวของคุณ</p><form id="memberForm"><label id="memberNameLabel">ชื่อที่ใช้แสดง<input name="display_name" maxlength="80" autocomplete="nickname" placeholder="ชื่อเล่น"></label><label>อีเมล<input name="email" type="email" required autocomplete="email"></label><label>รหัสผ่าน<input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="อย่างน้อย 8 ตัวอักษร"></label><div class="rowbtn"><button type="button" class="select" id="memberClose">ปิด</button><button type="button" class="select" id="memberSwitch">มีบัญชีแล้ว? เข้าสู่ระบบ</button><button type="submit" class="btn" id="memberSubmit">สมัครสมาชิก</button></div><div id="memberMessage" class="status" role="status"></div></form></div></div>
 <section class="add" id="add"><div><h2>รู้จักร้านราเมงดี ๆ ใช่ไหม?</h2><p>ช่วยเพิ่มร้านโปรดลงในไดเรกทอรีบนอุปกรณ์นี้</p></div><button class="btn" id="openAdd">＋ เพิ่มร้านราเมง</button></section>
 <p class="note">หมายเหตุ: รายการเริ่มต้นเป็นข้อมูลตัวอย่าง ส่วนผลค้นหาจริงจะมาจาก Google Places API ตามคำค้นหา ข้อมูลที่เพิ่มเองและรายการโปรดเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น</p></main><footer class="footer">RAMEN GUIDE THAILAND · แหล่งรวมร้านราเมงสำหรับคนรักเส้น</footer>
 <div class="modal" id="modal"><div class="dialog"><h2>เพิ่มร้านราเมง</h2><form id="form"><label>ชื่อร้าน *<input name="name" required=""></label><label>จังหวัด *<input name="city" required=""></label><label>ย่าน / ที่ตั้ง<input name="area"></label><label>ประเภท<select name="cat"><option>ทงคตสึ</option><option>โชยุ</option><option>มิโซะ</option><option>สึเคเมง</option><option>อื่น ๆ</option></select></label><label>รายละเอียด<input name="desc"></label><div class="rowbtn"><button type="button" class="select" id="closeAdd">ยกเลิก</button><button class="btn">บันทึกร้าน</button></div></form></div></div>
@@ -613,37 +613,56 @@ function autoDiscoverNearVisitor(){
  async function loadVoteBoard(){
   const status=$("voteStatus"),board=$("voteBoard");
   if(!status||!board)return;
-  status.textContent="กำลังโหลดผลโหวตจากสมาชิก...";
+  status.textContent="กำลังโหลดคะแนนและความคิดเห็นจากสมาชิก...";
   const {data,error}=await client.rpc("get_ramen_vote_rankings");
-  if(error){status.textContent="ระบบโหวตกำลังรอเชื่อมฐานข้อมูล กรุณาลองใหม่ภายหลัง";board.innerHTML="";return;}
+  if(error){status.textContent="โหลดผลโหวตไม่สำเร็จ: "+error.message;board.innerHTML="";return;}
   voteRows=data||[];
   $("voteShopCount").textContent=voteRows.length+" ร้าน";
-  status.textContent=voteRows.length?"เรียงตามจำนวนโหวตจากสมาชิกมากที่สุด":"ยังไม่มีร้านที่ได้รับโหวต เริ่มโหวตร้านแรกได้เลย";
-  board.innerHTML=voteRows.map((v,index)=>'<article class="community-card"><div class="muted">อันดับ #'+(index+1)+'</div>'+(v.photo_url?'<img src="'+voteEsc(v.photo_url)+'" alt="" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:8px">':"")+'<h3>'+voteEsc(v.shop_name)+'</h3><div class="muted">📍 '+voteEsc(v.shop_address||"")+'</div><p class="stars">🗳️ '+Number(v.vote_count||0).toLocaleString("th-TH")+' โหวต</p>'+(v.maps_url?'<a target="_blank" rel="noopener" href="'+voteEsc(v.maps_url)+'">ดูแผนที่ ↗</a>':"")+'</article>').join("");
+  status.textContent=voteRows.length?"เรียงตามจำนวนผู้โหวต และคะแนนเฉลี่ย · แสดงชื่อผู้โหวตพร้อมความคิดเห็น":"ยังไม่มีร้านที่ได้รับโหวต เริ่มโหวตร้านแรกได้เลย";
+  board.innerHTML=voteRows.map((v,index)=>{
+   const voters=Array.isArray(v.voter_reviews)?v.voter_reviews:[];
+   return '<article class="community-card"><div class="muted">อันดับ #'+(index+1)+'</div><h3>'+voteEsc(v.shop_name)+'</h3><div class="muted">📍 '+voteEsc(v.shop_address||"")+'</div><p class="stars">★ '+Number(v.average_rating||0).toFixed(1)+' / 5 · '+Number(v.vote_count||0).toLocaleString("th-TH")+' คะแนน</p><div class="review-list">'+voters.map(r=>'<p><span class="stars">'+('★'.repeat(Number(r.rating||0)))+('☆'.repeat(5-Number(r.rating||0)))+'</span> — '+voteEsc(r.comment)+'<br><span class="muted">โดย '+voteEsc(r.voter_name||"สมาชิก")+'</span></p>').join("")+'</div>'+(v.maps_url?'<a target="_blank" rel="noopener" href="'+voteEsc(v.maps_url)+'">ดูแผนที่ ↗</a>':"")+'</article>';
+  }).join("");
   document.querySelectorAll(".vote-shop-btn").forEach(button=>{
    const row=voteRows.find(v=>v.place_id===button.dataset.placeId);
-   const count=Number(row?.vote_count||0);
-   button.textContent=(row?.voted_by_me?"✓ โหวตแล้ว · ":"🗳️ โหวตร้านนี้ · ")+count.toLocaleString("th-TH");
-   button.dataset.voted=row?.voted_by_me?"1":"0";
+   button.textContent=(row?.voted_by_me?"✎ แก้ไขคะแนน/ความคิดเห็น":"🗳️ ให้คะแนนและโหวต")+(row?" · "+Number(row.vote_count||0)+" โหวต":"");
   });
  }
  window.ramenVoteShop=async function(button){
   if(!button)return;
   if(!currentUser){openMemberModal();$("memberMessage").textContent="กรุณาเข้าสู่ระบบสมาชิกก่อนโหวตร้าน";return;}
-  const placeId=button.dataset.placeId||"";
-  const name=button.dataset.placeName||"";
+  const placeId=button.dataset.placeId||"",name=button.dataset.placeName||"";
   if(!placeId||!name){alert("ร้านนี้ยังไม่มี Google Place ID จึงยังโหวตไม่ได้");return;}
-  button.disabled=true;
-  try{
-   const payload={p_place_id:placeId,p_shop_name:name,p_shop_address:button.dataset.placeAddress||"",p_maps_url:button.dataset.mapsUrl||"",p_photo_url:button.dataset.photoUrl||""};
-   const action=button.dataset.voted==="1"?"unvote_ramen_shop":"vote_for_ramen_shop";
-   const args=button.dataset.voted==="1"?{p_place_id:placeId}:payload;
-   const {error}=await client.rpc(action,args);
-   if(error)throw error;
-   await loadVoteBoard();
-  }catch(error){alert("บันทึกโหวตไม่สำเร็จ: "+(error.message||String(error)));}
-  finally{button.disabled=false;}
+  const form=$("voteForm"),modal=$("voteModal");
+  form.reset();
+  form.elements.place_id.value=placeId;
+  form.elements.shop_name.value=name;
+  form.elements.shop_address.value=button.dataset.placeAddress||"";
+  form.elements.maps_url.value=button.dataset.mapsUrl||"";
+  $("voteModalTitle").textContent="ให้คะแนน: "+name;
+  $("voteMessage").textContent="กำลังตรวจสอบคะแนนเดิม...";
+  modal.classList.add("open");modal.style.display="flex";
+  const {data,error}=await client.from("ramen_votes").select("rating,comment").eq("place_id",placeId).eq("user_id",currentUser.id).maybeSingle();
+  if(error){$("voteMessage").textContent="อ่านคะแนนเดิมไม่สำเร็จ: "+error.message;return;}
+  if(data){form.elements.rating.value=String(data.rating);form.elements.comment.value=data.comment||"";}
+  $("voteMessage").textContent=data?"คุณเคยโหวตร้านนี้แล้ว แก้ไขคะแนนหรือความคิดเห็นได้":"คุณยังไม่เคยโหวตร้านนี้";
  };
+ $("voteCancel").onclick=()=>{$("voteModal").classList.remove("open");$("voteModal").style.display="none";};
+ $("voteModal").addEventListener("click",ev=>{if(ev.target===$("voteModal"))$("voteCancel").click();});
+ $("voteForm").addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  if(!currentUser){openMemberModal();return;}
+  const form=ev.currentTarget,button=$("voteSubmit"),message=$("voteMessage");
+  const displayName=String(currentUser.user_metadata?.display_name||currentUser.email?.split("@")[0]||"สมาชิก").trim();
+  const payload={place_id:form.elements.place_id.value,shop_name:form.elements.shop_name.value,shop_address:form.elements.shop_address.value,maps_url:form.elements.maps_url.value,user_id:currentUser.id,voter_name:displayName,rating:Number(form.elements.rating.value),comment:form.elements.comment.value.trim(),updated_at:new Date().toISOString()};
+  button.disabled=true;message.textContent="กำลังบันทึกคะแนนและความคิดเห็น...";
+  const {error}=await client.from("ramen_votes").upsert(payload,{onConflict:"user_id,place_id"});
+  button.disabled=false;
+  if(error){message.textContent="บันทึกไม่สำเร็จ: "+error.message;return;}
+  message.textContent="บันทึกคะแนนและความคิดเห็นเรียบร้อยแล้ว";
+  await loadVoteBoard();
+  setTimeout(()=>{$("voteModal").classList.remove("open");$("voteModal").style.display="none";},500);
+ });
  async function loadCommunity(){
   $("communityStatus").textContent="กำลังโหลดร้านจากชุมชน...";
   const {data:shops,error}=await client.from("ramen_shops").select("id,name,province,area,address,description,google_maps_url,image_urls").eq("status","approved").order("created_at",{ascending:false});
