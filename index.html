@@ -1049,7 +1049,7 @@ function (){
  }
  async function refresh(){
   const {data,error}=await db.from('ramen_checkins').select('id,user_id,place_id,shop_name,shop_address,maps_url,photo_urls,created_at').order('created_at',{ascending:false});
-  if(error){document.getElementById('hunterNextLevel').textContent='โหลดเช็กอินไม่ได้: '+error.message;return;}
+  if(error){document.getElementById('hunterNextLevel').textContent='';return;}
   checkins=data||[];
   const {data:{user}}=await db.auth.getUser();
   visited=new Set(checkins.filter(x=>user&&x.user_id===user.id).map(x=>x.place_id));
