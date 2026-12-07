@@ -372,7 +372,22 @@ function render(){
  let a=base.filter(s=>(cat==="ทั้งหมด"||cat==="รายการโปรด"||s.cat===cat||s.city===cat)&&[s.name,s.city,s.area,s.cat,s.desc].join(" ").toLowerCase().includes(q));
  const sortMode=document.getElementById("sort").value;
  if(sortMode==="1")a.sort((x,y)=>x.name.localeCompare(y.name,"th"));
- if(sortMode==="2")a=a.filter(s=>Number.isFinite(Number(s.rating))&&s.rating!==null&&s.rating!==""&&Number(s.rating)>=0.1).sort((x,y)=>Number(y.rating)-Number(x.rating)||Number(y.ratingCount||0)-Number(x.ratingCount||0));
+ if(sortMode==="2"){
+  // Keep one entry per normalized restaurant name in the ranking.
+  // If the same name appears at multiple addresses, retain the highest-rated entry;
+  // use review count as the tie-breaker.
+  const ranked=a.filter(s=>Number.isFinite(Number(s.rating))&&s.rating!==null&&s.rating!==""&&Number(s.rating)>=0.1)
+   .sort((x,y)=>Number(y.rating)-Number(x.rating)||Number(y.ratingCount||0)-Number(x.ratingCount||0));
+  const normalizeShopName=value=>String(value||"").normalize("NFKC").toLocaleLowerCase("th")
+   .replace(/สาขา\s*\S+/g,"").replace(/[\\s.,#()\-_/'’]+/g,"").replace(/ร้าน/g,"");
+  const bestByName=new Map();
+  for(const shop of ranked){
+   const key=normalizeShopName(shop.name);
+   if(!key)continue;
+   if(!bestByName.has(key))bestByName.set(key,shop);
+  }
+  a=[...bestByName.values()];
+ }
  if(sortMode==="3"){
   a=a.filter(s=>ramenUserLocation&&s.lat!==null&&s.lat!==undefined&&s.lng!==null&&s.lng!==undefined&&Number.isFinite(Number(s.lat))&&Number.isFinite(Number(s.lng)));
   a.forEach(s=>s.distanceKm=ramenDistanceKm(ramenUserLocation.lat,ramenUserLocation.lng,Number(s.lat),Number(s.lng)));
