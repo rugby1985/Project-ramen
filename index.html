@@ -406,12 +406,12 @@ function showTopRatedThailand(){
  document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x.dataset.cat==="ทั้งหมด"));
  document.getElementById("q").value="";
  document.getElementById("sort").value="2";
- if(googleResults===null){
+ if(!window.ramenNationwideLoaded){
   document.getElementById("q").value="ประเทศไทย";
   searchGoogle();
  }else{
   render();
-  document.getElementById("status").textContent="แสดงอันดับร้านราเมงตามคะแนน Google Maps จากผลค้นหาทั่วประเทศไทย";
+  document.getElementById("status").textContent="จัดอันดับร้านที่ค้นพบจาก Google Maps ครอบคลุม 6 ภูมิภาคทั่วไทย เรียงคะแนนสูงสุด และใช้จำนวนรีวิวเป็นตัวตัดสินเมื่อคะแนนเท่ากัน";
  }
  document.getElementById("discover").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -426,13 +426,14 @@ async function searchGoogle(){
  if(!q){status.textContent="กรุณาพิมพ์จังหวัดหรือพื้นที่ที่ต้องการค้นหา";return}
  btn.disabled=true;btn.textContent="กำลังค้นหา...";status.textContent="กำลังค้นหาร้านราเมงทั่วประเทศไทยจาก Google Maps (สูงสุด 60 ผลลัพธ์ต่อคำค้น)";
  try{
-  const res=await fetch("/api/places",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:q,allPages:true})});
+  const res=await fetch("/api/places",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:q,allPages:true,nationwide:q==="ประเทศไทย"})});
   const data=await res.json();
   if(!res.ok)throw new Error(data.error||"ค้นหาไม่สำเร็จ");
+  window.ramenNationwideLoaded=(q==="ประเทศไทย"&&data.coverage==="six-regions");
   googleResults=(data.places||[]).map(p=>({id:p.id,name:p.displayName?.text||"ร้านราเมง",city:p.formattedAddress||"ประเทศไทย",area:"",cat:p.primaryTypeDisplayName?.text||"ร้านราเมง",desc:"ผลการค้นหาจาก Google Maps",mapsUrl:p.googleMapsUri||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.displayName?.text||"ราเมง")+"&query_place_id="+encodeURIComponent(p.id)),lat:p.location?.latitude,lng:p.location?.longitude,photoUrl:p.photos?.[0]?.name?"/api/place-photo?name="+encodeURIComponent(p.photos[0].name):"",placeId:p.id,rating:p.rating,ratingCount:p.userRatingCount}));
   showOnMap(googleResults.map(p=>({name:p.name,address:p.city,mapsUrl:p.mapsUrl,lat:p.lat,lng:p.lng})),"ผลการค้นหาจาก Google Maps");
   cat="ทั้งหมด";document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x.dataset.cat==="ทั้งหมด"));
-  document.getElementById("q").value="";render();document.dispatchEvent(new CustomEvent("ramen-google-results",{detail:googleResults}));status.textContent=googleResults.length?"พบ "+googleResults.length+" ร้านจาก Google Maps":"ไม่พบร้าน ลองเปลี่ยนคำค้นหรือระบุจังหวัดให้ชัดเจน";
+  document.getElementById("q").value="";render();document.dispatchEvent(new CustomEvent("ramen-google-results",{detail:googleResults}));status.textContent=googleResults.length?(googleResults.length+" ร้านจาก Google Maps"+(window.ramenNationwideLoaded?" · ครอบคลุม 6 ภูมิภาคทั่วไทย · เรียงคะแนนสูงสุดก่อน":"")):"ไม่พบร้าน ลองเปลี่ยนคำค้นหรือระบุจังหวัดให้ชัดเจน";
   document.getElementById("discover").scrollIntoView({behavior:"smooth"});
  }catch(e){status.textContent="เกิดข้อผิดพลาด: "+e.message+". ตรวจสอบว่าเปิด Places API (New), Billing และ API Key ถูกต้อง";}finally{btn.disabled=false;btn.textContent="ค้นหาจาก Google Maps"}
 }
