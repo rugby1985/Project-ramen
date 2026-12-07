@@ -65,13 +65,23 @@ export default async function handler(req, res) {
     const isRamenPlace = data.primaryType === "ramen_restaurant" || (Array.isArray(data.types) && data.types.includes("ramen_restaurant")) || ramenName.test(data.displayName?.text || "") || isVerifiedRamen;
     if (!isRamenPlace) return res.status(422).json({ error: "ร้านนี้ไม่ได้ถูกระบุว่าเป็นร้านราเมงบน Google Maps จึงไม่แสดงรีวิวเพื่อป้องกันข้อมูลผิดร้าน" });
     if (ratingOnly) return res.status(200).json({ id: data.id, displayName: data.displayName, primaryType: data.primaryType, rating: data.rating, userRatingCount: data.userRatingCount, googleMapsUri: data.googleMapsUri, reviews: [] });
+    const seenReviews = new Set();
+    const reviews = (data.reviews || []).filter(review => {
+      const author = String(review.authorAttribution?.displayName || "").normalize("NFKC").toLocaleLowerCase("th").trim();
+      const text = String(review.originalText?.text || review.text?.text || "").normalize("NFKC").toLocaleLowerCase("th").replace(/\\s+/g, " ").trim();
+      const published = String(review.publishTime || review.relativePublishTimeDescription || "");
+      const signature = [author, text, published].join("|");
+      if (seenReviews.has(signature)) return false;
+      seenReviews.add(signature);
+      return true;
+    }).map(review => ({
+      rating: review.rating, text: review.text, originalText: review.originalText,
+      relativePublishTimeDescription: review.relativePublishTimeDescription, publishTime: review.publishTime,
+      googleMapsUri: review.googleMapsUri, flagContentUri: review.flagContentUri, authorAttribution: review.authorAttribution
+    }));
     return res.status(200).json({
       id: data.id, displayName: data.displayName, primaryType: data.primaryType, rating: data.rating, userRatingCount: data.userRatingCount, googleMapsUri: data.googleMapsUri,
-      reviews: (data.reviews || []).map(review => ({
-        rating: review.rating, text: review.text, originalText: review.originalText,
-        relativePublishTimeDescription: review.relativePublishTimeDescription, publishTime: review.publishTime,
-        googleMapsUri: review.googleMapsUri, flagContentUri: review.flagContentUri, authorAttribution: review.authorAttribution
-      }))
+      reviews
     });
   } catch (error) { return res.status(502).json({ error: "เชื่อมต่อ Google Places ไม่สำเร็จ" }); }
 }
