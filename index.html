@@ -280,6 +280,11 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
 #adminMenuLink.admin-online .admin-presence { background: rgb(22, 163, 74); box-shadow: rgba(22, 163, 74, 0.133) 0px 0px 0px 3px; }
 
 #adminMenuLink.admin-offline .admin-presence { background: rgb(156, 163, 175); }</style><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><title>RAMEN GUIDE Thailand</title>
+<style id="COMMUNITY_SHOP_MAP_STYLE">
+#shopLocationPicker{height:230px;width:100%;border:1px solid #e5e1da;border-radius:8px;margin:8px 0;z-index:1}
+.shop-location-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.shop-location-actions button{padding:8px 12px}
+</style>
 <style id="VOTES_MENU_GOLD_STYLE">
 #votesMenu{color:#e6b82e!important;font-weight:900}
 #votesMenu:hover{background:rgba(242,207,85,.1);border-radius:7px}
@@ -329,6 +334,11 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
 <label>ย่าน / ที่ตั้ง<input name="area" maxlength="150"></label>
 <label>ที่อยู่<input name="address" maxlength="300"></label>
 <label>ลิงก์แผนที่ (ถ้ามี)<input name="maps" type="url" maxlength="500" placeholder="https://..."></label>
+<label>ปักหมุดตำแหน่งร้านบนแผนที่ *</label>
+<div class="shop-location-actions"><button type="button" class="select" id="shopUseGps">ใช้ตำแหน่งปัจจุบัน</button><span class="muted">หรือแตะบนแผนที่เพื่อวางหมุด</span></div>
+<div id="shopLocationPicker" aria-label="เลือกพิกัดร้านราเมง"></div>
+<div id="shopLocationStatus" class="map-note">ยังไม่ได้เลือกพิกัดร้าน</div>
+<input type="hidden" name="latitude" required><input type="hidden" name="longitude" required>
 <label>รายละเอียดร้าน<textarea name="description" maxlength="1000" rows="3"></textarea></label>
 <label>รูปภาพร้าน (สูงสุด 5 รูป)<input name="shop_photos" type="file" accept="image/jpeg,image/png,image/webp" multiple=""></label><div class="upload-help">JPG, PNG หรือ WebP · ไม่เกิน 5 MB ต่อรูป</div>
 <div class="rowbtn"><button type="button" class="select" id="closeCommunityShop">ยกเลิก</button><button class="btn">ส่งให้ผู้ดูแลตรวจสอบ</button></div>
@@ -648,9 +658,10 @@ initRamenMap();
  });
  async function loadCommunity(){
   $("communityStatus").textContent="กำลังโหลดร้านจากชุมชน...";
-  const {data:shops,error}=await client.from("ramen_shops").select("id,name,province,area,address,description,google_maps_url,image_urls").eq("status","approved").order("created_at",{ascending:false});
+  const {data:shops,error}=await client.from("ramen_shops").select("id,name,province,area,address,description,google_maps_url,image_urls,latitude,longitude").eq("status","approved").order("created_at",{ascending:false});
   if(error){$("communityStatus").textContent="โหลดข้อมูลไม่สำเร็จ: "+error.message;return}
   communityShops=shops||[];
+  if(typeof showOnMap==="function")showOnMap(communityShops.filter(s=>s.latitude!=null&&s.longitude!=null).map(s=>({name:s.name,address:[s.area,s.province,s.address].filter(Boolean).join(" · "),lat:s.latitude,lng:s.longitude,mapsUrl:s.google_maps_url})),"ร้านที่ผ่านการอนุมัติจากชุมชน");
   const ids=communityShops.map(s=>s.id);
   let reviews=[];
   if(ids.length){const q=await client.from("ramen_reviews").select("id,shop_id,rating,comment,reviewer_name,created_at,image_urls").in("shop_id",ids).eq("status","approved").order("created_at",{ascending:false});if(!q.error)reviews=q.data||[];}
@@ -669,7 +680,8 @@ initRamenMap();
  $("communityReviewModal").addEventListener("click",event=>{if(event.target===$("communityReviewModal")){$("closeCommunityReview").click();}});
  $("communityShopForm").onsubmit=async e=>{
   e.preventDefault();const f=new FormData(e.target);
-  const payload={name:f.get("name").trim(),province:f.get("province").trim(),area:f.get("area").trim()||null,address:f.get("address").trim()||null,google_maps_url:f.get("maps").trim()||null,description:f.get("description").trim()||null,status:"pending"};
+  const payload={name:f.get("name").trim(),province:f.get("province").trim(),area:f.get("area").trim()||null,address:f.get("address").trim()||null,google_maps_url:f.get("maps").trim()||null,description:f.get("description").trim()||null,latitude:Number(f.get("latitude")),longitude:Number(f.get("longitude")),country:"Thailand",data_source:"community",status:"pending"};
+  if(!Number.isFinite(payload.latitude)||!Number.isFinite(payload.longitude)){$("shopSubmitMessage").textContent="กรุณาปักหมุดตำแหน่งร้านบนแผนที่ก่อนส่ง";return;}
   $("shopSubmitMessage").textContent="กำลังอัปโหลดรูปและส่งข้อมูล...";
   try{payload.image_urls=await uploadPhotos(e.target.elements.shop_photos,"shops",5);const {error}=await client.from("ramen_shops").insert(payload);if(error)throw error;$("shopSubmitMessage").textContent="ส่งร้านเรียบร้อยแล้ว! ข้อมูลและรูปภาพอยู่ระหว่างรอผู้ดูแลอนุมัติ";e.target.reset();setTimeout(()=>$("communityShopModal").classList.remove("open"),1800);}catch(error){$("shopSubmitMessage").textContent="ส่งไม่สำเร็จ: "+error.message;}
  };
