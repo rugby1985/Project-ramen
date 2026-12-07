@@ -79,9 +79,13 @@ export default async function handler(req, res) {
       if (menmusubi?.id) candidates.push(menmusubi);
     }
     const ramenName = /ramen|ra[- ]?men|ราเมง|ราเมน|ラーメン|拉麺|menlabo/i;
+    // regionCode=TH is only a search hint, not a hard geographic restriction.
+    // Accept results only when Google's formatted address explicitly identifies Thailand.
+    const isThailandAddress = (address) => /ประเทศไทย|Thailand/i.test(String(address || ""));
     const unique = new Map();
     for (const place of candidates) {
       if (!place?.id) continue;
+      if (!isThailandAddress(place.formattedAddress)) continue;
       const types = Array.isArray(place.types) ? place.types : [];
       const isRamenType = place.primaryType === "ramen_restaurant" || types.includes("ramen_restaurant");
       const isJapaneseType = place.primaryType === "japanese_restaurant" || types.includes("japanese_restaurant");
