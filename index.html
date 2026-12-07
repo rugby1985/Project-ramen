@@ -736,9 +736,8 @@ function autoDiscoverNearVisitor(){
     const source=review.googleMapsUri||result.googleMapsUri||button.dataset.mapsUrl||"";
     return '<article class="review-list" style="border-top:1px solid #383838;padding:13px 10px;margin-top:8px;background:#1c1c1c;border-radius:5px;color:#eee"><div style="display:flex;align-items:center;gap:8px">'+(avatar?'<img src="'+escapeReviewHtml(avatar)+'" alt="" width="36" height="36" style="border-radius:50%;object-fit:cover">':'<span>👤</span>')+'<strong>'+escapeReviewHtml(name)+'</strong><span class="stars" style="margin-left:auto">'+("★".repeat(Math.max(0,Math.min(5,Number(review.rating)||0))))+'</span></div><p style="line-height:1.7;margin:10px 0">'+escapeReviewHtml(reviewText)+'</p>'+(source?'<a target="_blank" rel="noopener" href="'+escapeReviewHtml(source)+'">อ่านรีวิวนี้บน Google Maps ↗</a>':"")+'</article>';
    }).join("");
-   const summary=result.rating==null?"":'<div class="google-rating-summary">⭐ Google '+escapeReviewHtml(result.rating)+' · '+Number(result.userRatingCount||0).toLocaleString("th-TH")+' รีวิว</div>';
    const content=document.createElement("div");content.className="google-review-content";
-   content.innerHTML='<h3 style="margin:10px 0 6px">รีวิวจาก Google Maps ('+reviews.length+')</h3>'+summary+(rows||'<p class="muted">Google ไม่ได้ส่งรีวิวรายบุคคลสำหรับร้านนี้</p>');
+   content.innerHTML='<h3 style="margin:10px 0 6px">รีวิวจาก Google Maps ('+reviews.length+')</h3>'+(rows||'<p class="muted">Google ไม่ได้ส่งรีวิวรายบุคคลสำหรับร้านนี้</p>');
    status.remove();container.appendChild(content);container.dataset.loaded="1";button.textContent="ซ่อนรีวิว Google";
   }catch(error){
    status.textContent="โหลดรีวิวไม่สำเร็จ: "+(error&&error.message?error.message:"กรุณาลองอีกครั้ง");
@@ -913,10 +912,8 @@ document.addEventListener("click",async function(ev){
      const response=await fetch('/api/place-reviews?'+params.toString());
      const result=await response.json();
      if(!response.ok)throw new Error(result.error||'ไม่พบคะแนน Google');
-     // Show the Google score once as a compact rating line above the review button.
-     let badge=container.querySelector('.google-rating-summary');
-     if(!badge){badge=document.createElement('div');badge.className='google-rating-summary stars';container.prepend(badge);}
-     badge.textContent=result.rating==null?'ยังไม่มีคะแนน Google':('⭐ Google '+Number(result.rating).toFixed(1)+' · '+Number(result.userRatingCount||0).toLocaleString('th-TH')+' รีวิว');
+     // The card already displays its Google rating; remove any duplicate copy here.
+     container.querySelectorAll('.google-rating-summary').forEach(badge=>badge.remove());
      button.textContent='👥 ดูรีวิวจาก Google Maps';
      button.dataset.ratingDone='1';
     }catch(error){
