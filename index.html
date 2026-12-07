@@ -886,11 +886,11 @@ document.addEventListener("click",async function(ev){
      const response=await fetch('/api/place-reviews?'+params.toString());
      const result=await response.json();
      if(!response.ok)throw new Error(result.error||'ไม่พบคะแนน Google');
-     const score=result.rating==null?'ยังไม่มีคะแนน':('⭐ Google '+Number(result.rating).toFixed(1)+' · '+Number(result.userRatingCount||0).toLocaleString('th-TH')+' รีวิว');
-     let badge=container.querySelector('.google-rating-summary');
-     if(!badge){badge=document.createElement('div');badge.className='google-rating-summary stars';container.prepend(badge);}
-     badge.textContent=score;
-     button.textContent=(result.rating==null?'Google · ดูรีวิว':('⭐ Google '+Number(result.rating).toFixed(1)+' · ดูรีวิว'));
+     // Keep the Google score in the shop card's single rating row.
+     // The review action should remain an action label, not repeat the score.
+     const oldBadge=container.querySelector('.google-rating-summary');
+     if(oldBadge)oldBadge.remove();
+     button.textContent='👥 ดูรีวิวจาก Google Maps';
      button.dataset.ratingDone='1';
     }catch(error){
      const note=document.createElement('div');note.className='muted google-rating-error';note.textContent='คะแนน Google ยังโหลดไม่ได้';
