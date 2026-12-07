@@ -495,7 +495,10 @@ function autoDiscoverNearVisitor(){
  const note=document.getElementById("discoverLocationStatus");
  const mapNote=document.getElementById("mapStatus");
  if(!navigator.geolocation){
-  note.textContent="อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง กดค้นหาจาก Google Maps เพื่อเลือกพื้นที่เอง";
+  note.textContent="ไม่สามารถใช้ตำแหน่งได้ · กำลังแสดงร้านราเมงจริงทั่วประเทศไทยแทน";
+  document.getElementById("q").value="ประเทศไทย";
+  document.getElementById("sort").value="2";
+  searchGoogle();
   return;
  }
  note.textContent="ขออนุญาตใช้ตำแหน่ง เพื่อแสดงร้านราเมงใกล้คุณ";
@@ -509,10 +512,11 @@ function autoDiscoverNearVisitor(){
    });
   },
   err=>{
-   note.textContent=err.code===1
-    ?"กรุณาอนุญาต Location เพื่อดูร้านราเมงใกล้คุณ หรือค้นหาจังหวัดได้จากช่องด้านบน"
-    :"ยังระบุตำแหน่งไม่ได้ กรุณากด “ร้านราเมงใกล้ฉัน” หรือค้นหาจังหวัด";
-   if(mapNote)mapNote.textContent="ยังไม่ได้รับตำแหน่งของผู้เข้าชม · อนุญาต Location เพื่อค้นหาร้านใกล้คุณ";
+   note.textContent="ยังไม่ได้รับตำแหน่งของผู้เข้าชม · กำลังแสดงร้านราเมงจริงทั่วประเทศไทยแทน";
+   if(mapNote)mapNote.textContent="แสดงร้านราเมงจริงทั่วประเทศไทย · สามารถเปิดตำแหน่งภายหลังเพื่อดูร้านใกล้คุณ";
+   document.getElementById("q").value="ประเทศไทย";
+   document.getElementById("sort").value="2";
+   searchGoogle();
   },
   {enableHighAccuracy:true,timeout:15000,maximumAge:300000}
  );
