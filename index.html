@@ -917,8 +917,12 @@ document.addEventListener("click",async function(ev){
      const response=await fetch('/api/place-reviews?'+params.toString());
      const result=await response.json();
      if(!response.ok)throw new Error(result.error||'ไม่พบคะแนน Google');
-     // The card already displays its Google rating; remove any duplicate copy here.
-     container.querySelectorAll('.google-rating-summary').forEach(badge=>badge.remove());
+     // Restore the Google rating and review count directly on every shop card.
+     let badge=container.querySelector('.google-rating-summary');
+     if(!badge){badge=document.createElement('div');badge.className='google-rating-summary';container.prepend(badge);}
+     badge.textContent=result.rating==null
+      ? 'ยังไม่มีคะแนน Google'
+      : '⭐ Google '+Number(result.rating).toFixed(1)+' · '+Number(result.userRatingCount||0).toLocaleString('th-TH')+' รีวิว';
      button.textContent='👥 ดูรีวิวจาก Google Maps';
      button.dataset.ratingDone='1';
     }catch(error){
