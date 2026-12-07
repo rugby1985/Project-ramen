@@ -33,19 +33,19 @@ main{max-width:1050px;margin:26px auto;padding:0 16px 48px}.hero{background:line
 const URL="https://qyibdzjevcwxlofvtrdd.supabase.co",KEY="sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1",ADMIN="0d5b6117-555e-439e-af51-b0745597115d";
 const db=window.supabase.createClient(URL,KEY);
 const ranks=[
-{name:"Rookie Hunter",thai:"นักล่ามือใหม่",icon:"🍜",min:0},
-{name:"Ashigaru Hunter",thai:"พลทหารนักล่า",icon:"🛡️",min:300},
-{name:"Samurai Hunter",thai:"ซามูไรนักล่า",icon:"🥷",min:800},
-{name:"Ninja Hunter",thai:"นินจานักล่า",icon:"🌑",min:1500},
-{name:"Ronin Hunter",thai:"โรนินนักล่า",icon:"⚔️",min:2500},
-{name:"Daimyo Hunter",thai:"ไดเมียว",icon:"🏯",min:4000},
-{name:"Shogun Hunter",thai:"โชกุน",icon:"👺",min:6000},
-{name:"Tenno Hunter",thai:"จักรพรรดินักล่า · ระดับลับ",icon:"👑",min:10000}
+{name:"Rookie Hunter",thai:"มือใหม่",icon:"🍜",min:0,art:"/assets/ramen-hunter-tanuki.svg"},
+{name:"Ashigaru Hunter",thai:"อาชิงารุ · พลทหาร",icon:"🛡️",min:300,art:"/assets/ramen-hunter-ashigaru.svg"},
+{name:"Samurai Hunter",thai:"ซามูไร",icon:"⚔️",min:800,art:"/assets/ramen-hunter-samurai.svg"},
+{name:"Ninja Hunter",thai:"นินจา",icon:"🥷",min:1500,art:"/assets/ramen-hunter-ninja.svg"},
+{name:"Ronin Hunter",thai:"โรนิน",icon:"🗡️",min:2500,art:"/assets/ramen-hunter-ronin.svg"},
+{name:"Daimyo Hunter",thai:"ไดเมียว",icon:"🏯",min:4000,art:"/assets/ramen-hunter-daimyo.svg"},
+{name:"Shogun Hunter",thai:"โชกุน",icon:"👺",min:6000,art:"/assets/ramen-hunter-shogun.svg"},
+{name:"Tenno Hunter",thai:"เท็นโน · ระดับลับ",icon:"👑",min:10000,art:"/assets/ramen-hunter-tenno.svg"}
 ];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function render(xp,checkins,user){
 const idx=ranks.reduce((n,r,i)=>xp>=r.min?i:n,0),cur=ranks[idx],next=ranks[idx+1],progress=next?Math.max(0,Math.min(100,(xp-cur.min)/(next.min-cur.min)*100)):100;
-document.getElementById("rankName").textContent=cur.name;document.getElementById("rankPill").textContent=cur.name.toUpperCase();document.getElementById("avatar").innerHTML='<img class="tanuki" src="/assets/ramen-hunter-tanuki.svg" alt="ทานูกินักล่าราเมง ระดับ '+(idx+1)+'">';document.getElementById("xp").textContent=xp.toLocaleString()+" XP";
+document.getElementById("rankName").textContent=cur.name;document.getElementById("rankPill").textContent=cur.name.toUpperCase();document.getElementById("avatar").innerHTML='<img class="tanuki" src="'+cur.art+'" alt="ทานูกินักล่าราเมง '+esc(cur.thai)+'">';document.getElementById("xp").textContent=xp.toLocaleString()+" XP";
 document.getElementById("progressBar").style.width=progress+"%";document.getElementById("progressText").textContent=next?(next.min-xp).toLocaleString()+" XP เพื่อเลื่อนระดับ":"ปลดล็อกครบทุกระดับแล้ว";document.getElementById("nextRank").textContent=next?"เป้าหมายถัดไป: "+next.name:"ระดับสูงสุด";
 document.getElementById("checkins").textContent=checkins.length;
 const uniqueShops=new Set(checkins.map(x=>x.place_id).filter(Boolean)).size;
@@ -92,7 +92,7 @@ const badgeData=[
 ["✨","Dragon Hunter","พิชิต 50 ร้าน",uniqueShops>=50,"Secret"]
 ];
 document.getElementById("badgesCount").textContent=badgeData.filter(b=>b[3]).length;
-document.getElementById("rankGrid").innerHTML=ranks.map((r,i)=>'<div class="rank-card '+(i===idx?'active':i>idx?'locked':'')+'"><img class="tanuki" src="/assets/ramen-hunter-tanuki.svg" alt="ทานูกิระดับ '+(i+1)+'"><strong>Lv.'+(i+1)+' '+esc(r.name.replace(" Hunter",""))+'</strong><small>'+r.min.toLocaleString()+' XP</small></div>').join("");
+document.getElementById("rankGrid").innerHTML=ranks.map((r,i)=>'<div class="rank-card '+(i===idx?'active':i>idx?'locked':'')+'"><img class="tanuki" src="'+r.art+'" alt="ทานูกิระดับ '+esc(r.thai)+'"><strong>Lv.'+(i+1)+' '+esc(r.name)+'</strong><small>'+esc(r.thai)+' · '+r.min.toLocaleString()+' XP</small></div>').join("");
 document.getElementById("badgeGrid").innerHTML=badgeData.map(b=>'<div class="badge" style="opacity:'+(b[3]?1:.48)+';border-color:'+(b[3]?'#d9a441':'var(--line)')+'"><span>'+b[0]+'</span><strong>'+b[1]+'</strong><div class="muted">'+b[2]+'</div><div class="muted" style="font-size:10px;margin-top:3px">'+b[4]+'</div>'+(b[3]?'<div class="done">ได้รับแล้ว ✓</div>':'<div class="muted">ยังไม่ปลดล็อก</div>')+'</div>').join("");
 const ms=[["เช็กอินร้านแรก",1],["เช็กอินครบ 5 ครั้ง",5],["เช็กอินครบ 10 ครั้ง",10],["พิชิต 20 ร้าน",20]];
 document.getElementById("missions").innerHTML=ms.map(m=>'<div class="mission"><span>'+m[0]+'</span><span class="'+(checkins.length>=m[1]?'done':'muted')+'">'+Math.min(checkins.length,m[1])+'/'+m[1]+' '+(checkins.length>=m[1]?'✓':'')+'</span></div>').join("");
