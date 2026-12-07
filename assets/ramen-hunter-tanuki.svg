@@ -1,1 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 175"><ellipse cx="80" cy="165" rx="48" ry="6" fill="#5b3924" opacity=".13"/><path d="M112 119Q151 107 145 145Q139 163 116 147Q136 148 133 134Q128 125 112 137Z" fill="#a96c3e" stroke="#714325" stroke-width="4"/><path d="M48 45Q24 17 19 48Q18 67 48 70ZM111 45Q137 17 142 48Q143 67 111 70Z" fill="#a96c3e" stroke="#714325" stroke-width="4"/><path d="M34 50Q29 26 45 39L51 58ZM126 50Q131 26 115 39L109 58Z" fill="#f5c6a1"/><path d="M34 48Q29 14 56 20Q80 4 103 25Q126 18 124 53L111 65L48 65Z" fill="#f2a13a" stroke="#714325" stroke-width="3"/><path d="M40 104Q80 91 119 104L111 143Q80 154 48 143Z" fill="#d66a2b" stroke="#714325" stroke-width="3"/><path d="M48 68Q80 42 112 68Q125 91 111 112Q80 132 49 112Q35 91 48 68Z" fill="#a96c3e" stroke="#714325" stroke-width="4"/><path d="M53 78Q64 66 75 81Q71 96 55 94ZM85 81Q98 66 108 78L106 94Q90 96 85 81Z" fill="#30251f"/><ellipse cx="65" cy="84" rx="4" ry="5" fill="#fff"/><ellipse cx="96" cy="84" rx="4" ry="5" fill="#fff"/><ellipse cx="80" cy="99" rx="8" ry="6" fill="#fff0d8"/><path d="M76 98Q80 103 84 98" stroke="#583624" stroke-width="2" fill="none"/><path d="M51 107Q80 119 109 107" fill="none" stroke="#fff0d8" stroke-width="9" stroke-linecap="round"/><path d="M49 117L36 138M111 117L124 138" stroke="#a96c3e" stroke-width="12" stroke-linecap="round"/><path d="M39 136Q80 153 121 136L115 158Q80 168 45 158Z" fill="#f2a13a" stroke="#714325" stroke-width="3"/><path d="M60 139L80 151L100 139" fill="none" stroke="#f5c65b" stroke-width="4"/><path d="M60 125Q80 136 100 125L96 145Q80 153 64 145Z" fill="#fff" stroke="#a65b32" stroke-width="3"/><path d="M66 130Q80 137 94 130" stroke="#e56d32" stroke-width="3" fill="none"/><path d="M37 48Q80 25 123 48" fill="none" stroke="#f6d16d" stroke-width="4"/><path d="M80 13L85 3L90 13L101 17L90 22L85 32L80 22L69 18Z" fill="#f6d16d" stroke="#9b641c" stroke-width="2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Ramen Hunter Rookie tanuki mascot">
+  <defs>
+    <linearGradient id="fur" x2="0" y2="1"><stop stop-color="#bd8250"/><stop offset="1" stop-color="#87502f"/></linearGradient>
+    <linearGradient id="cream" x2="0" y2="1"><stop stop-color="#fff0d4"/><stop offset="1" stop-color="#eac99d"/></linearGradient>
+    <linearGradient id="scarf" x2="0" y2="1"><stop stop-color="#f5a348"/><stop offset="1" stop-color="#d96a2d"/></linearGradient>
+  </defs>
+  <ellipse cx="128" cy="239" rx="74" ry="10" fill="#4b2a1c" opacity=".13"/>
+  <!-- curled tail -->
+  <path d="M181 178c40-17 61 9 47 37-11 21-39 17-48-2 20 9 31-3 26-15-4-10-16-10-28-2z" fill="url(#fur)" stroke="#593522" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M209 198c11-7 19-1 17 8-2 7-10 9-17 5" fill="none" stroke="#f0d5ad" stroke-width="7" stroke-linecap="round"/>
+  <!-- ears -->
+  <path d="M55 83C28 38 8 54 18 91c6 21 24 27 45 15M201 83c27-45 47-29 37 8-6 21-24 27-45 15" fill="url(#fur)" stroke="#593522" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M42 83c-11-21-18-17-14 1 3 10 9 14 19 15m167-16c11-21 18-17 14 1-3 10-9 14-19 15" fill="#f5c9a2"/>
+  <!-- body -->
+  <path d="M67 151c-4 24-2 51 9 68 26 17 79 17 105 0 10-17 12-44 8-68z" fill="url(#scarf)" stroke="#593522" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M81 174c-16 1-29 16-24 34 4 12 19 15 32 4l13-19m73-19c16 1 29 16 24 34-4 12-19 15-32 4l-13-19" fill="url(#fur)" stroke="#593522" stroke-width="6" stroke-linecap="round"/>
+  <!-- head -->
+  <path d="M48 107c0-43 34-72 80-72s80 29 80 72c0 52-33 81-80 81s-80-29-80-81z" fill="url(#fur)" stroke="#593522" stroke-width="7"/>
+  <!-- face cream cheeks -->
+  <path d="M57 111c9-20 28-28 48-19 11 5 14 18 7 31-10 19-37 25-53 11-8-7-8-15-2-23zm142 0c-9-20-28-28-48-19-11 5-14 18-7 31 10 19 37 25 53 11 8-7 8-15 2-23z" fill="#35251f"/>
+  <path d="M70 119c13-15 30-13 38 0 8 14-2 30-20 31-17 1-29-16-18-31zm116 0c-13-15-30-13-38 0-8 14 2 30 20 31 17 1 29-16 18-31z" fill="url(#cream)"/>
+  <ellipse cx="93" cy="124" rx="5" ry="7" fill="#30231d"/><ellipse cx="163" cy="124" rx="5" ry="7" fill="#30231d"/>
+  <path d="M119 143q9-9 18 0-2 11-9 11t-9-11" fill="#fff0d8" stroke="#593522" stroke-width="3"/>
+  <path d="M128 153q-7 10-15 1m15-1q7 10 15 1" fill="none" stroke="#593522" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="70" cy="151" rx="10" ry="5" fill="#e98b7d" opacity=".65"/><ellipse cx="186" cy="151" rx="10" ry="5" fill="#e98b7d" opacity=".65"/>
+  <!-- headband -->
+  <path d="M49 91c39-24 119-24 158 0l-7 24c-43-19-101-19-144 0z" fill="#fff8e9" stroke="#593522" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M67 91q61-22 122 0" fill="none" stroke="#e9d5b8" stroke-width="3"/>
+  <text x="128" y="103" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="900" fill="#d94b37">ラーメン</text>
+  <!-- noodle bowl held in front -->
+  <path d="M77 190h102l-11 31q-39 23-80 0z" fill="#fff4df" stroke="#593522" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M84 197q43 13 88 0" fill="none" stroke="#df6540" stroke-width="5"/>
+  <path d="M95 191c-8-12 8-17 0-27m24 27c-8-12 8-17 0-27m23 27c-8-12 8-17 0-27" fill="none" stroke="#e8a52e" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="128" cy="192" rx="49" ry="12" fill="#e9a43b" stroke="#593522" stroke-width="4"/>
+  <path d="M91 190q10-12 20 0t20 0 20 0" fill="none" stroke="#fff2d5" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="106" cy="187" r="5" fill="#cf4e3b"/><circle cx="151" cy="186" r="5" fill="#6b9b55"/>
+  <path d="M112 218q16 8 32 0" fill="none" stroke="#d96a2d" stroke-width="4" stroke-linecap="round"/>
+  <!-- little rookie sparkle -->
+  <path d="M218 47l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#f5c451" stroke="#a96b26" stroke-width="2"/>
+</svg>
