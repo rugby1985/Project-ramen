@@ -804,7 +804,7 @@ searchGoogle();
     const avatar=author.photoUri||author.photoURI;
     const reviewText=(review.text&&review.text.text)||(review.originalText&&review.originalText.text)||"ผู้รีวิวไม่ได้เขียนข้อความ";
     const source=review.googleMapsUri||result.googleMapsUri||button.dataset.mapsUrl||"";
-    return '<article class="review-list" style="border-top:1px solid #383838;padding:13px 10px;margin-top:8px;background:#1c1c1c;border-radius:5px;color:#eee"><div style="display:flex;align-items:center;gap:8px">'+(avatar?'<img src="'+escapeReviewHtml(avatar)+'" alt="" width="36" height="36" style="border-radius:50%;object-fit:cover">':'<span>👤</span>')+'<strong>'+escapeReviewHtml(name)+'</strong><span class="stars" style="margin-left:auto">'+("★".repeat(Math.max(0,Math.min(5,Number(review.rating)||0))))+'</span></div><p style="line-height:1.7;margin:10px 0">'+escapeReviewHtml(reviewText)+'</p>'+(source?'<a target="_blank" rel="noopener" href="'+escapeReviewHtml(source)+'">อ่านรีวิวนี้บน Google Maps ↗</a>':"")+'</article>';
+    return '<article class="review-list" style="border-top:1px solid #383838;padding:13px 10px;margin-top:8px;background:#1c1c1c;border-radius:5px;color:#333"><div style="display:flex;align-items:center;gap:8px">'+(avatar?'<img src="'+escapeReviewHtml(avatar)+'" alt="" width="36" height="36" style="border-radius:50%;object-fit:cover">':'<span>👤</span>')+'<strong>'+escapeReviewHtml(name)+'</strong><span class="stars" style="margin-left:auto">'+("★".repeat(Math.max(0,Math.min(5,Number(review.rating)||0))))+'</span></div><p style="line-height:1.7;margin:10px 0">'+escapeReviewHtml(reviewText)+'</p>'+(source?'<a target="_blank" rel="noopener" href="'+escapeReviewHtml(source)+'">อ่านรีวิวนี้บน Google Maps ↗</a>':"")+'</article>';
    }).join("");
    const content=document.createElement("div");content.className="google-review-content";
    content.innerHTML='<h3 style="margin:10px 0 6px">รีวิวจาก Google Maps ('+reviews.length+')</h3>'+(rows||'<p class="muted">Google ไม่ได้ส่งรีวิวรายบุคคลสำหรับร้านนี้</p>');
@@ -1013,15 +1013,15 @@ document.addEventListener("click",async function(ev){
 </script>
 <style id="RAMEN_EXPANDED_REVIEW_STYLE">
 /* Expanded shop detail inspired by the supplied reference */
-#cards .card.ramen-detail-open{grid-column:1/-1;border:2px solid #d8ad43;background:#191919;color:#f4f0e6;border-radius:5px;box-shadow:0 0 0 1px rgba(216,173,67,.12)}
+#cards .card.ramen-detail-open{grid-column:1/-1;border:2px solid #d8ad43;background:#ffffff;color:#242321;border-radius:5px;box-shadow:0 0 0 1px rgba(216,173,67,.12)}
 #cards .card.ramen-detail-open .body{padding:16px 18px}
-#cards .card.ramen-detail-open .muted,#cards .card.ramen-detail-open .desc{color:#aaa}
-#cards .card.ramen-detail-open .foot{border-color:#383838}
-#cards .card.ramen-detail-open .google-review-list{margin-top:14px;padding:12px;border:1px solid #383838;border-radius:5px;background:#111}
-#cards .card.ramen-detail-open .google-review-toggle{background:#292929;border:1px solid #555;color:#f5d36b}
-#cards .card.ramen-detail-open .google-review-content{display:block;margin-top:12px;color:#eee}
-#cards .card.ramen-detail-open .google-review-content .review-list{border-color:#383838!important;background:#1c1c1c;padding:12px!important;border-radius:5px;margin:9px 0;color:#eee}
-#cards .card.ramen-detail-open .google-review-content .muted{color:#999}
+#cards .card.ramen-detail-open .muted,#cards .card.ramen-detail-open .desc{color:#777}
+#cards .card.ramen-detail-open .foot{border-color:#ece9e3}
+#cards .card.ramen-detail-open .google-review-list{margin-top:14px;padding:12px;border:1px solid #ece9e3;border-radius:5px;background:#faf9f6}
+#cards .card.ramen-detail-open .google-review-toggle{background:#fff;border:1px solid #e5e1da;color:#76520d}
+#cards .card.ramen-detail-open .google-review-content{display:block;margin-top:12px;color:#333}
+#cards .card.ramen-detail-open .google-review-content .review-list{border-color:#ece9e3!important;background:#1c1c1c;padding:12px!important;border-radius:5px;margin:9px 0;color:#333}
+#cards .card.ramen-detail-open .google-review-content .muted{color:#777}
 #cards .card.ramen-detail-open .google-review-content p{line-height:1.65}
 #cards .card.ramen-detail-open .stars{color:#f2c94c}
 #cards .card.ramen-detail-open .photo{height:220px}
@@ -1057,13 +1057,13 @@ document.addEventListener("click",async function(ev){
 #cards .google-review-list{margin-top:4px}
 #cards .google-review-toggle{padding:5px 9px;font-size:11px;line-height:1.3;border-radius:4px;pointer-events:auto;position:relative;z-index:2;cursor:pointer}
 
-.google-reviewer-feed{margin-top:12px;padding:12px;border:1px solid #444;border-radius:6px;background:#111;color:#eee}
-.google-reviewer-feed h3{color:#f2cf68;margin:4px 0 10px}
+.google-reviewer-feed{margin-top:12px;padding:12px;border:1px solid #444;border-radius:6px;background:#111;color:#333}
+.google-reviewer-feed h3{color:#76520d;margin:4px 0 10px}
 .google-reviewer-feed .review-person{display:flex;align-items:center;gap:10px}
 .google-reviewer-feed .review-person img,.google-reviewer-feed .review-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;object-fit:cover;border:1px solid #d8ad43}
-.google-reviewer-feed .review-avatar{display:flex;align-items:center;justify-content:center;background:#333}
-.google-reviewer-feed .review-stars{margin-left:auto;color:#f2cf68;white-space:nowrap}
-.google-reviewer-feed .review-entry{padding:13px 9px;margin-top:9px;border-top:1px solid #393939;background:#1b1b1b;border-radius:5px}
+.google-reviewer-feed .review-avatar{display:flex;align-items:center;justify-content:center;background:#f0eee9}
+.google-reviewer-feed .review-stars{margin-left:auto;color:#76520d;white-space:nowrap}
+.google-reviewer-feed .review-entry{padding:13px 9px;margin-top:9px;border-top:1px solid #ece9e3;background:#faf9f6;border-radius:5px}
 .google-reviewer-feed .review-copy{line-height:1.7;white-space:pre-wrap;margin:10px 0}
 </style>
 <script>
@@ -1155,9 +1155,9 @@ function googleTranslateElementInit(){
 <style id="RAMEN_GOOGLE_RANKING_LIST_V1">
 /* Google Maps ranking list: compact dark editorial rows, matching the supplied reference */
 #cards.ranking-mode{display:flex;flex-direction:column;gap:7px}
-#cards.ranking-mode .card{counter-increment:ramen-ranking;display:grid;grid-template-columns:34px 62px minmax(0,1fr);align-items:center;gap:12px;padding:11px 14px;background:#1b1b1b;color:#f4f0e6;border:1px solid #303030;border-radius:5px;overflow:visible}
+#cards.ranking-mode .card{counter-increment:ramen-ranking;display:grid;grid-template-columns:34px 62px minmax(0,1fr);align-items:center;gap:12px;padding:11px 14px;background:#fff;color:#242321;border:1px solid #ece9e3;border-radius:5px;overflow:visible}
 #cards.ranking-mode{counter-reset:ramen-ranking}
-#cards.ranking-mode .card:before{content:counter(ramen-ranking);grid-column:1;grid-row:1;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:#303030;color:#f5f5f5;border-radius:5px;font-weight:900;font-size:15px}
+#cards.ranking-mode .card:before{content:counter(ramen-ranking);grid-column:1;grid-row:1;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:#f0eee9;color:#333;border-radius:5px;font-weight:900;font-size:15px}
 #cards.ranking-mode .card:nth-child(1):before{background:#f2cf55;color:#171717}
 #cards.ranking-mode .card:nth-child(2):before{background:#c8c8c8;color:#171717}
 #cards.ranking-mode .card:nth-child(3):before{background:#c87945;color:#171717}
@@ -1165,18 +1165,18 @@ function googleTranslateElementInit(){
 #cards.ranking-mode .tag{display:none}
 #cards.ranking-mode .fav{width:27px;height:27px;right:3px;top:3px;font-size:16px}
 #cards.ranking-mode .body{grid-column:3;grid-row:1;min-width:0;padding:0;display:flex;flex-direction:column;gap:4px}
-#cards.ranking-mode .body h3{font-size:15px;line-height:1.35;margin:0;color:#f5f2e9}
-#cards.ranking-mode .muted,#cards.ranking-mode .desc{color:#aaa;font-size:12px;min-height:0;margin:0}
+#cards.ranking-mode .body h3{font-size:15px;line-height:1.35;margin:0;color:#242321}
+#cards.ranking-mode .muted,#cards.ranking-mode .desc{color:#777;font-size:12px;min-height:0;margin:0}
 #cards.ranking-mode .desc{display:none}
-#cards.ranking-mode .foot{border:0;padding:0;margin-top:2px;display:flex;align-items:center;justify-content:flex-start;gap:12px;font-size:12px;color:#aaa}
+#cards.ranking-mode .foot{border:0;padding:0;margin-top:2px;display:flex;align-items:center;justify-content:flex-start;gap:12px;font-size:12px;color:#777}
 #cards.ranking-mode .foot span:first-child{color:#f2cf55;font-size:17px;font-weight:900;white-space:nowrap}
-#cards.ranking-mode .foot span:last-child{color:#aaa}
+#cards.ranking-mode .foot span:last-child{color:#777}
 #cards.ranking-mode .google-review-list{margin-top:5px}
-#cards.ranking-mode .google-review-toggle{padding:4px 8px;background:#292929;border:1px solid #494949;color:#f2cf55;border-radius:3px;font-size:11px}
+#cards.ranking-mode .google-review-toggle{padding:4px 8px;background:#fff;border:1px solid #e5e1da;color:#76520d;border-radius:3px;font-size:11px}
 #cards.ranking-mode .pending-actions{margin-top:5px;display:flex;gap:12px;align-items:center;font-size:11px}
 #cards.ranking-mode .pending-actions .btn{padding:5px 8px;font-size:11px}
-#cards.ranking-mode .pending-actions a{color:#eac75e}
-#cards.ranking-mode .card.ramen-detail-open{grid-template-columns:34px 62px minmax(0,1fr);border:2px solid #d8ad43;background:#191919}
+#cards.ranking-mode .pending-actions a{color:#76520d}
+#cards.ranking-mode .card.ramen-detail-open{grid-template-columns:34px 62px minmax(0,1fr);border:2px solid #d8ad43;background:#fff}
 #cards.ranking-mode .card.ramen-detail-open .photo{height:90px;width:90px}
 @media(max-width:560px){
  #cards.ranking-mode .card{grid-template-columns:32px 58px minmax(0,1fr);gap:9px;padding:10px}
