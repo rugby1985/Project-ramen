@@ -441,7 +441,12 @@ function showFavorites(){
  cat="รายการโปรด";
  document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x.dataset.cat==="รายการโปรด"));
  document.getElementById("q").value="";
+ // Favorites must not inherit the previous distance/rating sort, which can hide saved shops.
+ document.getElementById("sort").value="0";
  render();
+ const status=document.getElementById("status");
+ if(status)status.textContent=favoriteShops.length?"แสดงร้านโปรดของคุณ "+favoriteShops.length+" ร้าน":"ยังไม่มีร้านโปรด กดรูปหัวใจ ♡ บนการ์ดร้านเพื่อบันทึกไว้ที่นี่";
+ document.getElementById("discover").scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function searchGoogle(){
  const q=document.getElementById("q").value.trim(),status=document.getElementById("status"),btn=document.getElementById("searchBtn");
