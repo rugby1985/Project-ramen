@@ -345,7 +345,7 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
     <div class="tools"><strong id="adminIdentity"></strong><button class="secondary" id="adminLogout">ออกจากระบบ</button></div>
     <h3>ร้านที่รออนุมัติ</h3><div id="pendingShops">กำลังโหลด...</div>
     <h3>รีวิวที่รออนุมัติ</h3><div id="pendingReviews">กำลังโหลด...</div>
-<h3>รีวิวที่อนุมัติแล้ว</h3><p class="muted">ลบรีวิวที่ไม่ต้องการเผยแพร่ได้</p><div id="approvedReviews">กำลังโหลด...</div>
+<h3>รีวิว</h3><p class="muted">ลบรีวิวที่ไม่ต้องการเผยแพร่ได้</p><div id="approvedReviews">กำลังโหลด...</div>
   </div>
 </section></div>
 <div class="modal" id="communityShopModal"><div class="dialog"><h2>ส่งร้านราเมงใหม่</h2>
@@ -848,7 +848,7 @@ initRamenMap();
   $("pendingReviews").innerHTML=reviews.error?"โหลดรีวิวไม่ได้: "+escHtml(reviews.error.message):(reviews.data||[]).length?(reviews.data||[]).map(v=>'<div class="pending-item"><strong>'+escHtml(v.ramen_shops?.name||v.google_place_name||"ร้านราเมง")+' · '+v.rating+'/5 ดาว</strong><p>'+escHtml(v.comment)+'</p>'+photoGallery(v.image_urls)+'<div class="muted">'+escHtml(v.reviewer_name||"สมาชิก")+'</div><div class="pending-actions"><button class="btn" data-kind="review" data-id="'+v.id+'" data-status="approved">อนุมัติ</button><button class="secondary" data-kind="review" data-id="'+v.id+'" data-status="rejected">ปฏิเสธ</button></div></div>').join(""):"ไม่มีรีวิวรออนุมัติ";
   document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>moderate(b.dataset.kind,b.dataset.id,b.dataset.status));
   const approved=await client.from("ramen_reviews").select("id,shop_id,google_place_name,google_place_address,google_place_id,rating,comment,reviewer_name,created_at,image_urls,ramen_shops(name)").eq("status","approved").order("created_at",{ascending:false}).limit(100);
-  $("approvedReviews").innerHTML=approved.error?"โหลดรีวิวที่อนุมัติแล้วไม่ได้: "+escHtml(approved.error.message):(approved.data||[]).length?approved.data.map(v=>'<div class="pending-item"><strong>'+escHtml(v.ramen_shops?.name||v.google_place_name||"ร้านราเมง")+' · '+v.rating+'/5 ดาว</strong><p>'+escHtml(v.comment)+'</p>'+photoGallery(v.image_urls)+'<div class="muted">'+escHtml(v.reviewer_name||"สมาชิก")+'</div><div class="pending-actions"><button class="secondary" data-delete-review="'+v.id+'">ลบรีวิว</button></div></div>').join(""):"ยังไม่มีรีวิวที่อนุมัติแล้ว";
+  $("approvedReviews").innerHTML=approved.error?"โหลดรีวิวไม่ได้: "+escHtml(approved.error.message):(approved.data||[]).length?approved.data.map(v=>'<div class="pending-item"><strong>'+escHtml(v.ramen_shops?.name||v.google_place_name||"ร้านราเมง")+' · '+v.rating+'/5 ดาว</strong><p>'+escHtml(v.comment)+'</p>'+photoGallery(v.image_urls)+'<div class="muted">'+escHtml(v.reviewer_name||"สมาชิก")+'</div><div class="pending-actions"><button class="secondary" data-delete-review="'+v.id+'">ลบรีวิว</button></div></div>').join(""):"ยังไม่มีรีวิว";
   document.querySelectorAll("[data-delete-review]").forEach(b=>b.onclick=()=>deleteApprovedReview(b.dataset.deleteReview));
  }
  async function deleteApprovedReview(id){
@@ -971,7 +971,7 @@ async function load(){
  db.from("ramen_reviews").select("id,google_place_name,rating,comment,reviewer_name,ramen_shops(name)").eq("status","approved").order("created_at",{ascending:false}).limit(100)]);
  function render(id,result,kind){const el=$(id);if(!el)return;if(result.error){el.textContent="โหลดข้อมูลไม่ได้: "+result.error.message;return;}const rows=result.data||[];el.innerHTML=rows.length?rows.map(x=>{const title=kind==="shop"?x.name:(x.ramen_shops?.name||x.google_place_name||"ร้านราเมง");const info=kind==="shop"?[x.area,x.province,x.address].filter(Boolean).join(" · "):(x.rating+"/5 ดาว · "+(x.reviewer_name||"สมาชิก"));const body=kind==="shop"?x.description:x.comment;return '<article class="pending-item"><strong>'+esc(title+" · "+info)+'</strong><p>'+esc(body||"")+'</p><button class="btn" data-admin-kind="'+kind+'" data-admin-id="'+esc(x.id)+'" data-admin-status="approved">อนุมัติ</button> <button class="secondary" data-admin-kind="'+kind+'" data-admin-id="'+esc(x.id)+'" data-admin-status="rejected">ปฏิเสธ</button></article>';}).join(""):"ไม่มีรายการรอตรวจสอบ";}
  render("pendingShops",shops,"shop");render("pendingReviews",reviews,"review");
- const a=$("approvedReviews");if(a){if(approved.error)a.textContent="โหลดไม่ได้: "+approved.error.message;else a.innerHTML=(approved.data||[]).map(x=>'<article class="pending-item"><strong>'+esc((x.ramen_shops?.name||x.google_place_name||"ร้านราเมง")+" · "+x.rating+"/5 ดาว")+'</strong><p>'+esc(x.comment)+'</p><button class="secondary" data-admin-delete="'+esc(x.id)+'">ลบรีวิว</button></article>').join("")||"ยังไม่มีรีวิวที่อนุมัติแล้ว";}
+ const a=$("approvedReviews");if(a){if(approved.error)a.textContent="โหลดไม่ได้: "+approved.error.message;else a.innerHTML=(approved.data||[]).map(x=>'<article class="pending-item"><strong>'+esc((x.ramen_shops?.name||x.google_place_name||"ร้านราเมง")+" · "+x.rating+"/5 ดาว")+'</strong><p>'+esc(x.comment)+'</p><button class="secondary" data-admin-delete="'+esc(x.id)+'">ลบรีวิว</button></article>').join("")||"ยังไม่มีรีวิว";}
 }
 window.ramenAdminLogin=async function(event){if(event)event.preventDefault();const b=$("adminLoginBtn");b.disabled=true;status("กำลังเข้าสู่ระบบ...");try{const email=$("adminEmail").value.trim(),password=$("adminPassword").value;if(!email||!password)throw Error("กรุณากรอกอีเมลและรหัสผ่าน");try{localStorage.setItem("ramen_admin_email",email);}catch(e){}const result=await db.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(result.data.user.id!==ADMIN){await db.auth.signOut();throw Error("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล");}$("adminLogin").style.display="none";$("adminDashboard").style.display="block";$("adminIdentity").textContent="เข้าสู่ระบบแล้ว: "+result.data.user.email;await load();}catch(e){status("เข้าสู่ระบบไม่สำเร็จ: "+e.message);}finally{b.disabled=false;}};
 document.addEventListener("click",async function(ev){
@@ -1022,10 +1022,10 @@ document.addEventListener("click",async function(ev){
     const pub=db.storage.from("ramen-photos").getPublicUrl(path);
     urls.push(pub.data.publicUrl);
    }
-   const payload={user_id:user.id,shop_id:shopId||null,google_place_id:placeId||null,google_place_name:String(data.get("google_place_name")||"").trim()||null,google_place_address:String(data.get("google_place_address")||"").trim()||null,rating,comment,reviewer_name:String(data.get("reviewer_name")||"").trim()||user.user_metadata?.display_name||user.email?.split("@")[0]||"สมาชิก",status:"pending",image_urls:urls};
+   const payload={user_id:user.id,shop_id:shopId||null,google_place_id:placeId||null,google_place_name:String(data.get("google_place_name")||"").trim()||null,google_place_address:String(data.get("google_place_address")||"").trim()||null,rating,comment,reviewer_name:String(data.get("reviewer_name")||"").trim()||user.user_metadata?.display_name||user.email?.split("@")[0]||"สมาชิก",status:"approved",image_urls:urls};
    const result=await db.from("ramen_reviews").insert(payload);
    if(result.error)throw result.error;
-   if(msg)msg.textContent="ส่งรีวิวเรียบร้อยแล้ว รอผู้ดูแลตรวจสอบก่อนเผยแพร่";
+   if(msg)msg.textContent="ส่งรีวิวเรียบร้อยแล้ว เผยแพร่บนเว็บไซต์ทันที";
    form.reset();
    ["shop_id","google_place_id","google_place_name","google_place_address"].forEach(n=>{const el=form.querySelector('[name="'+n+'"]');if(el)el.value="";});
    if(button)button.disabled=false;
@@ -1242,7 +1242,7 @@ function (){
  function modal(){
   let m=document.getElementById('ramenCheckinModal');if(m)return m;
   m=document.createElement('div');m.className='modal';m.id='ramenCheckinModal';
-  m.innerHTML='<div class="dialog"><h2 id="checkinTitle">📸 เช็กอินร้านราเมง</h2><p class="muted">เช็กอินจะเผยแพร่ทันที ไม่ต้องรออนุมัติ อัปโหลดรูปได้สูงสุด 3 รูป</p><form id="ramenCheckinForm"><input type="hidden" name="place_id"><input type="hidden" name="shop_name"><input type="hidden" name="shop_address"><input type="hidden" name="maps_url"><label>ให้คะแนนร้าน *</label><select name="rating" required style="width:100%;padding:11px;border:1px solid #ddd;border-radius:7px;margin:6px 0 12px"><option value="5">★★★★★ 5 ดาว</option><option value="4">★★★★ 4 ดาว</option><option value="3">★★★ 3 ดาว</option><option value="2">★★ 2 ดาว</option><option value="1">★ 1 ดาว</option></select><label>รีวิวประสบการณ์ *</label><textarea name="comment" required minlength="3" maxlength="2000" rows="3" placeholder="รสชาติ น้ำซุป เส้น และบริการ" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:7px;margin:6px 0 12px"></textarea><label>รูปถ่ายร้านหรือราเมง<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label><div class="upload-help">JPG, PNG หรือ WebP · ไม่เกิน 5 MB ต่อรูป · สูงสุด 3 รูป · รีวิวจะรอผู้ดูแลอนุมัติ</div><div class="rowbtn"><button type="button" class="select" id="checkinCancel">ยกเลิก</button><button type="submit" class="btn" id="checkinSubmit">ยืนยันเช็กอิน</button></div><div class="status" id="checkinMessage" role="status"></div></form></div>';
+  m.innerHTML='<div class="dialog"><h2 id="checkinTitle">📸 เช็กอินร้านราเมง</h2><p class="muted">เช็กอินจะเผยแพร่ทันที ไม่ต้องรออนุมัติ อัปโหลดรูปได้สูงสุด 3 รูป</p><form id="ramenCheckinForm"><input type="hidden" name="place_id"><input type="hidden" name="shop_name"><input type="hidden" name="shop_address"><input type="hidden" name="maps_url"><label>ให้คะแนนร้าน *</label><select name="rating" required style="width:100%;padding:11px;border:1px solid #ddd;border-radius:7px;margin:6px 0 12px"><option value="5">★★★★★ 5 ดาว</option><option value="4">★★★★ 4 ดาว</option><option value="3">★★★ 3 ดาว</option><option value="2">★★ 2 ดาว</option><option value="1">★ 1 ดาว</option></select><label>รีวิวประสบการณ์ *</label><textarea name="comment" required minlength="3" maxlength="2000" rows="3" placeholder="รสชาติ น้ำซุป เส้น และบริการ" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:7px;margin:6px 0 12px"></textarea><label>รูปถ่ายร้านหรือราเมง<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label><div class="upload-help">JPG, PNG หรือ WebP · ไม่เกิน 5 MB ต่อรูป · สูงสุด 3 รูป · รีวิวจะแสดงบนเว็บไซต์ทันที</div><div class="rowbtn"><button type="button" class="select" id="checkinCancel">ยกเลิก</button><button type="submit" class="btn" id="checkinSubmit">ยืนยันเช็กอิน</button></div><div class="status" id="checkinMessage" role="status"></div></form></div>';
   document.body.appendChild(m);
   m.addEventListener('click',e=>{if(e.target===m)m.style.display='none';});
   m.querySelector('#checkinCancel').onclick=()=>{m.style.display='none';};
@@ -1289,9 +1289,9 @@ function (){
    const {error}=await db.from('ramen_checkins').upsert(payload,{onConflict:'user_id,place_id'});if(error)throw error;
    const shopId=f.elements.place_id.value;
    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(shopId))throw new Error('ร้านนี้ยังไม่อยู่ในฐานข้อมูลร้านที่ยืนยันแล้ว จึงบันทึกเช็กอินได้ แต่ยังส่งคะแนนเข้าระบบรีวิวไม่ได้');
-   const {error:reviewError}=await db.from('ramen_reviews').insert({shop_id:shopId,rating:Number(f.elements.rating.value),comment:f.elements.comment.value.trim(),reviewer_name:user.user_metadata?.display_name||user.email||'สมาชิก',user_id:user.id,status:'pending',image_urls:urls});
+   const {error:reviewError}=await db.from('ramen_reviews').insert({shop_id:shopId,rating:Number(f.elements.rating.value),comment:f.elements.comment.value.trim(),reviewer_name:user.user_metadata?.display_name||user.email||'สมาชิก',user_id:user.id,status:'approved',image_urls:urls});
    if(reviewError)throw reviewError;
-   msg.textContent='เช็กอินสำเร็จ! ส่งคะแนนและรีวิวพร้อมรูปภาพแล้ว · รอผู้ดูแลอนุมัติ';
+   msg.textContent='เช็กอินสำเร็จ! รีวิวพร้อมรูปภาพเผยแพร่แล้ว';
    await refresh();setTimeout(()=>{m.style.display='none';m.classList.remove('open');},900);
   }catch(err){msg.textContent='เช็กอินไม่สำเร็จ: '+(err.message||String(err));}
   finally{b.disabled=false;}
@@ -1339,7 +1339,7 @@ function (){
     if(upload.error)throw upload.error;
     urls.push(db.storage.from("ramen-photos").getPublicUrl(path).data.publicUrl);
    }
-   const payload={name,province,area,address:String(data.get("address")||"").trim()||null,google_maps_url:String(data.get("maps")||"").trim()||null,description:String(data.get("description")||"").trim()||null,latitude,longitude,country:"Thailand",data_source:"community",status:"pending",image_urls:urls};
+   const payload={name,province,area,address:String(data.get("address")||"").trim()||null,google_maps_url:String(data.get("maps")||"").trim()||null,description:String(data.get("description")||"").trim()||null,latitude,longitude,country:"Thailand",data_source:"community",status:"approved",image_urls:urls};
    const {error}=await db.from("ramen_shops").insert(payload);
    if(error)throw error;
    say("✓ ส่งข้อมูลร้าน "+name+" สำเร็จแล้ว\nสถานะ: รอผู้ดูแลอนุมัติ\nร้านจะแสดงบนเว็บไซต์หลังผู้ดูแลอนุมัติ",true);
@@ -1385,14 +1385,14 @@ function (){
     const photos=Array.isArray(s.image_urls)?s.image_urls.map(u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="ภาพร้าน '+esc(s.name)+'" loading="lazy" style="width:110px;height:90px;object-fit:cover;border-radius:10px;margin:4px"></a>').join(""):"";
     const rs=reviews.filter(r=>r.shop_id===s.id),avg=rs.length?(rs.reduce((sum,r)=>sum+Number(r.rating||0),0)/rs.length).toFixed(1):"ยังไม่มีคะแนน";
     const visits=checkins.filter(x=>x.place_id===s.id).length;
-    return '<article class="community-card"><h3>'+esc(s.name)+'</h3><div class="muted">📍 '+esc([s.area,s.province,s.address].filter(Boolean).join(" · "))+'</div><div>'+photos+'</div><p>'+esc(s.description||"")+'</p><div class="stars">★ '+avg+' <span class="muted">('+rs.length+' รีวิวที่อนุมัติแล้ว)</span></div><div class="muted">🍜 เช็กอินแล้ว '+visits+' ครั้ง</div><section class="shop-reviews"><strong>รีวิวจากนักล่าราเมง</strong>'+(rs.length?rs.slice(0,3).map(reviewCard).join(""):'<p class="muted">ยังไม่มีรีวิวที่อนุมัติแล้ว</p>')+'</section><div class="pending-actions"><button type="button" class="btn" data-checkin-shop="'+esc(s.id)+'" data-name="'+esc(s.name)+'" data-address="'+esc([s.area,s.province,s.address].filter(Boolean).join(" · "))+'" data-maps="'+esc(s.google_maps_url||"")+'">🍜 เช็กอิน + ให้คะแนน</button>'+(s.google_maps_url?'<a class="secondary" target="_blank" rel="noopener" href="'+esc(s.google_maps_url)+'">เปิดแผนที่</a>':"")+'</div></article>';
+    return '<article class="community-card"><h3>'+esc(s.name)+'</h3><div class="muted">📍 '+esc([s.area,s.province,s.address].filter(Boolean).join(" · "))+'</div><div>'+photos+'</div><p>'+esc(s.description||"")+'</p><div class="stars">★ '+avg+' <span class="muted">('+rs.length+' รีวิว)</span></div><div class="muted">🍜 เช็กอินแล้ว '+visits+' ครั้ง</div><section class="shop-reviews"><strong>รีวิวจากนักล่าราเมง</strong>'+(rs.length?rs.slice(0,3).map(reviewCard).join(""):'<p class="muted">ยังไม่มีรีวิว</p>')+'</section><div class="pending-actions"><button type="button" class="btn" data-checkin-shop="'+esc(s.id)+'" data-name="'+esc(s.name)+'" data-address="'+esc([s.area,s.province,s.address].filter(Boolean).join(" · "))+'" data-maps="'+esc(s.google_maps_url||"")+'">🍜 เช็กอิน + ให้คะแนน</button>'+(s.google_maps_url?'<a class="secondary" target="_blank" rel="noopener" href="'+esc(s.google_maps_url)+'">เปิดแผนที่</a>':"")+'</div></article>';
    }).join("");
    cards.querySelectorAll("[data-checkin-shop]").forEach(b=>b.addEventListener("click",()=>{if(window.openRamenCheckin)window.openRamenCheckin({dataset:{placeId:b.dataset.checkinShop,placeName:b.dataset.name,placeAddress:b.dataset.address,mapsUrl:b.dataset.maps}});else alert("ระบบเช็กอินกำลังโหลด กรุณารีเฟรชหน้าเว็บ");}));
    const voteStatus=document.getElementById("voteStatus"),voteCount=document.getElementById("voteShopCount"),voteBoard=document.getElementById("voteBoard");
    if(voteStatus&&voteCount&&voteBoard){
     const ranked=shops.map(s=>{const rs=reviews.filter(r=>r.shop_id===s.id);return {shop:s,reviews:rs,avg:rs.length?rs.reduce((sum,r)=>sum+Number(r.rating||0),0)/rs.length:0};}).filter(x=>x.reviews.length).sort((a,b)=>b.avg-a.avg||b.reviews.length-a.reviews.length);
     voteCount.textContent=ranked.length+" ร้าน";
-    voteStatus.textContent=ranked.length?"จัดอันดับจากรีวิวที่ผู้ดูแลอนุมัติแล้ว":"ยังไม่มีคะแนนรีวิวที่อนุมัติ";
+    voteStatus.textContent=ranked.length?"จัดอันดับจากรีวิวของสมาชิก":"ยังไม่มีคะแนนรีวิว";
     voteBoard.innerHTML=ranked.map((x,i)=>'<article class="community-card"><h3>#'+(i+1)+' '+esc(x.shop.name)+'</h3><div class="stars">★ '+x.avg.toFixed(1)+' <span class="muted">('+x.reviews.length+' รีวิว)</span></div><div class="muted">🍜 เช็กอิน '+checkins.filter(c=>c.place_id===x.shop.id).length+' ครั้ง</div>'+x.reviews.slice(0,2).map(reviewCard).join("")+'</article>').join("");
    }
   }catch(error){status.textContent="โหลดร้าน/รีวิวไม่สำเร็จ: "+error.message;const vs=document.getElementById("voteStatus");if(vs)vs.textContent="โหลดคะแนนไม่สำเร็จ";}
