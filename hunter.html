@@ -34,13 +34,13 @@ const URL="https://qyibdzjevcwxlofvtrdd.supabase.co",KEY="sb_publishable_aY5Ww4G
 const db=window.supabase.createClient(URL,KEY);
 const ranks=[
 {name:"Rookie Hunter",thai:"มือใหม่",icon:"🍜",min:0,art:"/assets/ramen-hunter-rookie.webp"},
-{name:"Ashigaru Hunter",thai:"อาชิงารุ · พลทหาร",icon:"🛡️",min:300,art:"/assets/ramen-hunter-ashigaru.svg"},
+{name:"Ashigaru Hunter",thai:"อาชิงารุ · พลทหาร",icon:"🛡️",min:300,art:"/assets/ramen-hunter-rookie.webp"},
 {name:"Samurai Hunter",thai:"ซามูไร",icon:"⚔️",min:800,art:"/assets/ramen-hunter-samurai.webp"},
 {name:"Ninja Hunter",thai:"นินจา",icon:"🥷",min:1500,art:"/assets/ramen-hunter-ninja.webp"},
-{name:"Ronin Hunter",thai:"โรนิน",icon:"🗡️",min:2500,art:"/assets/ramen-hunter-ronin.svg"},
-{name:"Daimyo Hunter",thai:"ไดเมียว",icon:"🏯",min:4000,art:"/assets/ramen-hunter-daimyo.svg"},
-{name:"Shogun Hunter",thai:"โชกุน",icon:"👺",min:6000,art:"/assets/ramen-hunter-shogun.svg"},
-{name:"Tenno Hunter",thai:"เท็นโน · ระดับลับ",icon:"👑",min:10000,art:"/assets/ramen-hunter-tenno.svg"}
+{name:"Ronin Hunter",thai:"โรนิน",icon:"🗡️",min:2500,art:"/assets/ramen-hunter-samurai.webp"},
+{name:"Daimyo Hunter",thai:"ไดเมียว",icon:"🏯",min:4000,art:"/assets/ramen-hunter-samurai.webp"},
+{name:"Shogun Hunter",thai:"โชกุน",icon:"👺",min:6000,art:"/assets/ramen-hunter-ninja.webp"},
+{name:"Tenno Hunter",thai:"เท็นโน · ระดับลับ",icon:"👑",min:10000,art:"/assets/ramen-hunter-ninja.webp"}
 ];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function render(xp,checkins,user){
