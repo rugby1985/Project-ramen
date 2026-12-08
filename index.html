@@ -744,6 +744,20 @@ initRamenMap();
  }
  shopLat.addEventListener("change",()=>{if(shopLat.value&&shopLng.value)setShopCoordinates(shopLat.value,shopLng.value);});
  shopLng.addEventListener("change",()=>{if(shopLat.value&&shopLng.value)setShopCoordinates(shopLat.value,shopLng.value);});
+ // Automatically extract coordinates from Google Maps URLs pasted into the map link field.
+ function coordinatesFromMapLink(raw){
+  if(!raw)return null;
+  let url;try{url=new URL(raw.trim());}catch{return null;}
+  const patterns=[/@(-?\\d{1,2}\\.\\d+),\\s*(-?\\d{1,3}\\.\\d+)/,/!3d(-?\\d{1,2}\\.\\d+)!4d(-?\\d{1,3}\\.\\d+)/,/[?&](?:q|query|ll|center)=(-?\\d{1,2}\\.\\d+),\\s*(-?\\d{1,3}\\.\\d+)/i];
+  const text=url.href;
+  for(const re of patterns){const m=text.match(re);if(m){const lat=Number(m[1]),lng=Number(m[2]);if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180)return {lat,lng};}}
+  return null;
+ }
+ shopForm.elements.maps.addEventListener("change",()=>{
+  const coords=coordinatesFromMapLink(shopForm.elements.maps.value);
+  if(coords){initShopPicker();setShopCoordinates(coords.lat,coords.lng);$("shopLocationStatus").textContent="ดึงตำแหน่งจากลิงก์แผนที่แล้ว · Lat "+coords.lat.toFixed(6)+" · Long "+coords.lng.toFixed(6);}
+  else if(shopForm.elements.maps.value.trim()){$("shopLocationStatus").textContent="ไม่พบพิกัดในลิงก์นี้ หากเป็นลิงก์สั้น กรุณาเปิด Google Maps แล้วคัดลอกพิกัด หรือแตะบนแผนที่";}
+ });
  $("shopUseGps").onclick=()=>{
   if(!navigator.geolocation){$("shopLocationStatus").textContent="อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง";return;}
   $("shopLocationStatus").textContent="กำลังค้นหาตำแหน่งปัจจุบัน...";
