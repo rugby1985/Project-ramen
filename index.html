@@ -403,7 +403,6 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
   <div class="hunter-profile-avatar"><img id="hunterMascot" class="hunter-mascot level-1" src="/assets/01_Rookie.png" alt="Rookie Hunter มาสคอตนักล่าราเมง"><div class="mascot-level-label" id="hunterMascotTitle">ROOKIE HUNTER</div></div>
   <div><strong id="hunterVisitedCount">0</strong><span>ร้านที่ไปแล้ว</span></div>
   <div><strong id="hunterLevel">มือใหม่หัดล่า</strong><span>ระดับนักล่า</span></div>
-  <div><strong id="hunterCheckedShopsCount">0</strong><span>ร้านที่มีเช็กอินแล้ว</span></div>
  </div>
  <div class="hunter-progress"><div class="hunter-progress-track"><span id="hunterProgressBar"></span></div><div class="muted" id="hunterNextLevel">เริ่มออกตามล่าร้านแรกกันเลย!</div></div>
  <div class="tools hunter-tools"><input id="hunterSearch" type="search" placeholder="ค้นหาร้านที่อยากไป..."><select id="hunterFilter" class="select"><option value="all">ทุกร้าน</option><option value="todo">ยังไม่เคยไป</option><option value="visited">ไปแล้ว</option></select></div>
@@ -1197,8 +1196,6 @@ function (){
    updateMascot(n);
   document.getElementById('hunterVisitedCount').textContent=n;
   document.getElementById('hunterLevel').textContent=level(n);
-  document.getElementById('hunterCheckedShopsCount').textContent=new Set(checkins.map(x=>String(x.place_id||'')).filter(Boolean)).size;
-  document.getElementById('hunterRemainingCount').textContent=shops.filter(s=>!visited.has(key(s))).length;
   document.getElementById('hunterProgressBar').style.width=(next?Math.min(100,(n-base)/(next-base)*100):100)+'%';
    document.getElementById('hunterNextLevel').textContent=next?'อีก '+Math.max(0,next-n)+' ร้าน จะเลื่อนเป็นระดับ '+level(next):'คุณพิชิตระดับสูงสุด เท็นโน แล้ว!';
  }
