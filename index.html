@@ -959,6 +959,16 @@ document.addEventListener("click",async function(ev){
 body{top:0!important}
 .goog-logo-link,.goog-te-gadget span{display:none!important}
 @media(max-width:560px){.language-picker{margin-left:auto}.language-picker select{max-width:105px}}
+/* Keep admin access visible on narrow screens */
+@media(max-width:560px){
+ .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+ .top>.logo{flex:0 0 auto}
+ .top>nav{display:flex;flex:1 1 100%;width:100%;min-width:0;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 10px;overflow:visible}
+ .top>nav>#adminMenuLink{display:inline-flex!important;order:90;margin-left:auto;padding:8px 12px;border:1px solid #e5d6bd;border-radius:8px;background:#fbf7ef;color:#76552b!important;font-size:13px;font-weight:800}
+ .top>nav>#adminMenuLink .admin-presence{flex:0 0 9px}
+ .top>nav>.language-picker{order:100;margin-left:0}
+}
+@media(min-width:561px){.top>nav>#adminMenuLink{display:inline-flex!important}}
 </style>
 <script>
 /* RAMEN_GOOGLE_TRANSLATE_LANGUAGE_SWITCHER */
