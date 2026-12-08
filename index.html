@@ -293,6 +293,10 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
 #communityShopModal .community-form textarea{min-height:92px;resize:vertical}
 #communityShopModal #shopLocationPicker{height:clamp(190px,30vh,260px)!important;max-height:260px}
 #communityShopModal .shop-location-actions{align-items:center;gap:8px}
+#communityShopModal .shop-coordinates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#communityShopModal .shop-coordinates label{min-width:0}
+#communityShopModal .shop-coordinates input{font-variant-numeric:tabular-nums}
+@media(max-width:380px){#communityShopModal .shop-coordinates{grid-template-columns:1fr}}
 #communityShopModal .shop-location-actions button{min-height:44px;font-size:14px}
 #communityShopModal input[type=file]{min-height:unset;padding:10px!important;background:#fff;border:1px dashed #c9bda9!important}
 #communityShopModal input[type=file]::file-selector-button{border:0;border-radius:8px;padding:10px 13px;margin-right:10px;background:#f3e7d2;color:#684719;font-weight:700}
@@ -353,8 +357,8 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
 <label>ปักหมุดตำแหน่งร้านบนแผนที่ *</label>
 <div class="shop-location-actions"><button type="button" class="select" id="shopUseGps">ใช้ตำแหน่งปัจจุบัน</button><span class="muted">หรือแตะบนแผนที่เพื่อวางหมุด</span></div>
 <div id="shopLocationPicker" aria-label="เลือกพิกัดร้านราเมง"></div>
-<div id="shopLocationStatus" class="map-note">ยังไม่ได้เลือกพิกัดร้าน</div>
-<input type="hidden" name="latitude" required><input type="hidden" name="longitude" required>
+<div id="shopLocationStatus" class="map-note" role="status">แตะบนแผนที่เพื่อปักหมุด หรือใช้ตำแหน่งปัจจุบัน</div>
+<div class="shop-coordinates"><label>ละติจูด (Latitude)<input type="number" name="latitude" step="any" inputmode="decimal" placeholder="เช่น 13.7563" required></label><label>ลองจิจูด (Longitude)<input type="number" name="longitude" step="any" inputmode="decimal" placeholder="เช่น 100.5018" required></label></div>
 <label>รายละเอียดร้าน<textarea name="description" maxlength="1000" rows="3"></textarea></label>
 <label>รูปภาพร้าน (สูงสุด 5 รูป)<input name="shop_photos" type="file" accept="image/jpeg,image/png,image/webp" multiple=""></label><div class="upload-help">JPG, PNG หรือ WebP · ไม่เกิน 5 MB ต่อรูป</div>
 <div class="rowbtn"><button type="button" class="select" id="closeCommunityShop">ยกเลิก</button><button class="btn">ส่งให้ผู้ดูแลตรวจสอบ</button></div>
@@ -690,7 +694,39 @@ initRamenMap();
   $("communityCards").querySelectorAll("[data-review]").forEach(b=>b.addEventListener("click",()=>openReview(b.dataset.review,b.dataset.name)));
  }
  function openReview(id,name){if(!currentUser){openMemberModal();$("memberMessage").textContent="กรุณาสมัครสมาชิกหรือเข้าสู่ระบบก่อนเขียนรีวิว";return;}const form=$("communityReviewForm");const shopField=form.querySelector('[name="shop_id"]');if(!shopField){$("reviewSubmitMessage").textContent="ระบบรีวิวยังไม่พร้อม กรุณารีเฟรชหน้าเว็บ";return;}shopField.value=id;$("reviewShopTitle").textContent="รีวิว: "+name;$("communityReviewForm").elements.shop_id.value=id;$("communityReviewForm").elements.google_place_id.value="";$("communityReviewForm").elements.google_place_name.value="";$("communityReviewForm").elements.google_place_address.value="";$("reviewSubmitMessage").textContent="";$("communityReviewModal").classList.add("open");}
- $("communityAddBtn").onclick=()=>$("communityShopModal").classList.add("open");
+ // Interactive community shop location picker
+ let shopPickerMap=null,shopPickerMarker=null;
+ const shopForm=$("communityShopForm"),shopLat=shopForm.elements.latitude,shopLng=shopForm.elements.longitude;
+ function setShopCoordinates(lat,lng,moveMap=true){
+  lat=Number(lat);lng=Number(lng);
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180){$("shopLocationStatus").textContent="พิกัดไม่ถูกต้อง กรุณาตรวจสอบ Latitude / Longitude";return;}
+  shopLat.value=lat.toFixed(6);shopLng.value=lng.toFixed(6);
+  const point=[lat,lng];
+  if(shopPickerMap){
+   if(shopPickerMarker)shopPickerMarker.setLatLng(point);else shopPickerMarker=L.marker(point,{draggable:true}).addTo(shopPickerMap);
+   shopPickerMarker.off("dragend").on("dragend",()=>{const p=shopPickerMarker.getLatLng();setShopCoordinates(p.lat,p.lng,false);});
+   if(moveMap)shopPickerMap.setView(point,16);
+  }
+  $("shopLocationStatus").textContent="เลือกพิกัดแล้ว · Lat "+lat.toFixed(6)+" · Long "+lng.toFixed(6);
+ }
+ function initShopPicker(){
+  const el=$("shopLocationPicker");if(!el||!window.L)return;
+  if(!shopPickerMap){
+   shopPickerMap=L.map(el).setView([13.2,101],6);
+   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(shopPickerMap);
+   shopPickerMap.on("click",ev=>setShopCoordinates(ev.latlng.lat,ev.latlng.lng,false));
+  }
+  setTimeout(()=>shopPickerMap.invalidateSize(true),180);
+  if(shopLat.value&&shopLng.value)setShopCoordinates(shopLat.value,shopLng.value,false);
+ }
+ shopLat.addEventListener("change",()=>{if(shopLat.value&&shopLng.value)setShopCoordinates(shopLat.value,shopLng.value);});
+ shopLng.addEventListener("change",()=>{if(shopLat.value&&shopLng.value)setShopCoordinates(shopLat.value,shopLng.value);});
+ $("shopUseGps").onclick=()=>{
+  if(!navigator.geolocation){$("shopLocationStatus").textContent="อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง";return;}
+  $("shopLocationStatus").textContent="กำลังค้นหาตำแหน่งปัจจุบัน...";
+  navigator.geolocation.getCurrentPosition(pos=>{initShopPicker();setShopCoordinates(pos.coords.latitude,pos.coords.longitude);},err=>{$("shopLocationStatus").textContent=err.code===1?"กรุณาอนุญาต Location หรือแตะบนแผนที่เพื่อเลือก":"หาตำแหน่งไม่สำเร็จ กรุณาแตะบนแผนที่หรือกรอกพิกัดเอง";},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+ };
+ $("communityAddBtn").onclick=()=>{$("communityShopModal").classList.add("open");setTimeout(initShopPicker,120);};
  $("closeCommunityShop").onclick=()=>$("communityShopModal").classList.remove("open");
  $("closeCommunityReview").onclick=()=>{const m=$("communityReviewModal");m.classList.remove("open");m.style.display="none";m.style.visibility="hidden";m.style.opacity="0";};
  $("communityReviewModal").addEventListener("click",event=>{if(event.target===$("communityReviewModal")){$("closeCommunityReview").click();}});
