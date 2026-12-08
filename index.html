@@ -1459,9 +1459,9 @@ function (){
   const visible=all.filter(card=>{
    const p=norm(card.dataset.approvedProvince||card.textContent);
    if(selected==="ทั้งหมด"||selected==="รายการโปรด")return true;
-   if(selected==="กรุงเทพฯ")return p==="กรุงเทพมหานคร"||p==="กรุงเทพฯ"||p==="bangkok";
-   if(selected==="ชลบุรี")return p==="ชลบุรี"||p==="chonburi";
-   return p===norm(selected);
+   if(selected==="กรุงเทพฯ")return p.includes("กรุงเทพมหานคร")||p.includes("กรุงเทพฯ")||p.includes("bangkok");
+   if(selected==="ชลบุรี")return p.includes("ชลบุรี")||p.includes("chonburi");
+   return p.includes(norm(selected));
   });
   target.innerHTML=visible.map(card=>'<article class="community-card">'+card.innerHTML+'</article>').join("");
   if(count)count.textContent=visible.length+" ร้าน";
