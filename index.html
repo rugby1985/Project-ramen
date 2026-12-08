@@ -564,18 +564,30 @@ initRamenMap();
  function paintMember(session){currentUser=session?.user||null;const link=$("memberMenu");if(link)link.textContent=currentUser?"สมาชิก: "+(currentUser.user_metadata?.display_name||currentUser.email?.split("@")[0]||"บัญชี")+" · ออกจากระบบ":"เข้าสู่ระบบด้วย Google";}
  function openMemberModal(){if(currentUser)return;const modal=$("memberModal");modal.classList.add("open");modal.style.display="flex";$("memberMessage").textContent="";}
  $("memberMenu")?.addEventListener("click",async ev=>{ev.preventDefault();if(currentUser){if(confirm("ต้องการออกจากระบบสมาชิกหรือไม่?")){const {error}=await client.auth.signOut();if(error)alert("ออกจากระบบไม่สำเร็จ: "+error.message);else paintMember(null);}return;}openMemberModal();});
- $("memberGoogle")?.addEventListener("click",async()=>{const button=$("memberGoogle"),msg=$("memberMessage");button.disabled=true;msg.textContent="กำลังเชื่อมต่อ Google...";try{const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname+window.location.search,queryParams:{prompt:"select_account"}}});if(error)throw error;}catch(error){msg.textContent="เข้าสู่ระบบด้วย Google ไม่สำเร็จ: "+(error.message||String(error));button.disabled=false;}});
+ $("memberGoogle")?.addEventListener("click",async()=>{const button=$("memberGoogle"),msg=$("memberMessage");button.disabled=true;msg.textContent="กำลังเชื่อมต่อ Google...";try{
+ const params=new URLSearchParams(window.location.search),requested=params.get("return");
+ const safeReturn=requested&&requested.startsWith("/")&&!requested.startsWith("//")?requested:"";
+ if(safeReturn)localStorage.setItem("ramen_after_google_login",safeReturn);
+ const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/",queryParams:{prompt:"select_account"}}});
+ if(error)throw error;
+}catch(error){msg.textContent="เข้าสู่ระบบด้วย Google ไม่สำเร็จ: "+(error.message||String(error));button.disabled=false;}});
  $("memberClose")?.addEventListener("click",()=>$("memberModal").classList.remove("open"));
-  client.auth.getSession().then(({data})=>{
-paintMember(data.session);
-const params=new URLSearchParams(window.location.search),returnTo=params.get("return");
-if(data.session&&returnTo&&returnTo.startsWith("/")&&!returnTo.startsWith("//")){window.location.replace(returnTo);return;}
+  function returnHunterAfterLogin(session){
+ if(!session)return;
+ let target="";
+ try{target=localStorage.getItem("ramen_after_google_login")||"";}catch(e){}
+ if(target&&target.startsWith("/")&&!target.startsWith("//")){
+  try{localStorage.removeItem("ramen_after_google_login");}catch(e){}
+  if(window.location.pathname+window.location.search!==target)window.location.replace(target);
+ }
+}
+client.auth.getSession().then(({data})=>{
+paintMember(data.session);returnHunterAfterLogin(data.session);
+const params=new URLSearchParams(window.location.search);
 if(!data.session&&params.get("member")==="1")openMemberModal();
 }).catch(()=>paintMember(null));
 client.auth.onAuthStateChange((_event,session)=>{
-paintMember(session);
-const params=new URLSearchParams(window.location.search),returnTo=params.get("return");
-if(session&&returnTo&&returnTo.startsWith("/")&&!returnTo.startsWith("//"))window.location.replace(returnTo);
+paintMember(session);returnHunterAfterLogin(session);
 });
  window.openRamenAdmin=function(event){
   if(event)event.preventDefault();
