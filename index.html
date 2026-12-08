@@ -687,7 +687,8 @@ initRamenMap();
  };
  $("communityReviewForm").onsubmit=async e=>{
   e.preventDefault();const f=new FormData(e.target);
-  const payload={shop_id:f.get("shop_id")||null,google_place_id:f.get("google_place_id")||null,google_place_name:f.get("google_place_name")||null,google_place_address:f.get("google_place_address")||null,rating:Number(f.get("rating")),comment:f.get("comment").trim(),reviewer_name:f.get("reviewer_name").trim()||null,status:"pending"};
+  if(!currentUser){$("reviewSubmitMessage").textContent="กรุณาเข้าสู่ระบบด้วย Google ก่อนส่งรีวิว";openMemberModal();return;}
+  const payload={user_id:currentUser.id,shop_id:f.get("shop_id")||null,google_place_id:f.get("google_place_id")||null,google_place_name:f.get("google_place_name")||null,google_place_address:f.get("google_place_address")||null,rating:Number(f.get("rating")),comment:f.get("comment").trim(),reviewer_name:f.get("reviewer_name").trim()||null,status:"pending"};
   $("reviewSubmitMessage").textContent="กำลังอัปโหลดรูปและส่งรีวิว...";
   try{payload.image_urls=await uploadPhotos(e.target.elements.review_photos,"reviews",3);const {error}=await client.from("ramen_reviews").insert(payload);if(error)throw error;$("reviewSubmitMessage").textContent="ส่งรีวิวและรูปภาพเรียบร้อยแล้ว! รอผู้ดูแลตรวจสอบก่อนเผยแพร่";e.target.reset();setTimeout(()=>$("communityReviewModal").classList.remove("open"),1800);}catch(error){$("reviewSubmitMessage").textContent="ส่งรีวิวไม่สำเร็จ: "+error.message;}
  };
