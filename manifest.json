@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "Ramen Hunter – นักล่าราเมง",
+  "short_name": "Ramen Hunter",
+  "description": "ค้นหาร้านราเมง เช็กอิน และสะสมระดับนักล่า",
+  "lang": "th",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f1e8",
+  "theme_color": "#171714",
+  "icons": [
+    {
+      "src": "/assets/ramen-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
