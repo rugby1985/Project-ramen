@@ -408,7 +408,7 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
  <div class="hunter-progress"><div class="hunter-progress-track"><span id="hunterProgressBar"></span></div><div class="muted" id="hunterNextLevel">เริ่มออกตามล่าร้านแรกกันเลย!</div></div>
  <div class="tools hunter-tools"><input id="hunterSearch" type="search" placeholder="ค้นหาร้านที่อยากไป..."><select id="hunterFilter" class="select"><option value="all">ทุกร้าน</option><option value="todo">ยังไม่เคยไป</option><option value="visited">ไปแล้ว</option></select></div>
  <div class="hunter-list" id="hunterList"><p class="muted">กำลังรวบรวมร้านจากรายการที่แสดงอยู่ด้านบน...</p></div>
- <p class="note">รายการร้านอ้างอิงจากผลค้นหาที่แสดงในหน้า “ค้นหาร้าน” และบันทึกสถานะการไปชิมไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น</p>
+ <p class="note">รายการร้านรวมร้านที่ผู้ดูแลอนุมัติแล้วจากฐานข้อมูล Ramen Guide และผลค้นหาร้านที่แสดงด้านบน · สถานะเช็กอินผูกกับบัญชีสมาชิก</p>
 </section>
 <footer class="footer">RAMEN GUIDE THAILAND · แหล่งรวมร้านราเมงสำหรับคนรักเส้น</footer>
 <div class="modal" id="modal"><div class="dialog"><h2>เพิ่มร้านราเมง</h2><form id="form"><label>ชื่อร้าน *<input name="name" required=""></label><label>จังหวัด *<input name="city" required=""></label><label>ย่าน / ที่ตั้ง<input name="area"></label><label>ประเภท<select name="cat"><option>ทงคตสึ</option><option>โชยุ</option><option>มิโซะ</option><option>สึเคเมง</option><option>อื่น ๆ</option></select></label><label>รายละเอียด<input name="desc"></label><div class="rowbtn"><button type="button" class="select" id="closeAdd">ยกเลิก</button><button class="btn">บันทึกร้าน</button></div></form></div></div>
@@ -1172,7 +1172,7 @@ function (){
  const search=document.getElementById('hunterSearch');
  const filter=document.getElementById('hunterFilter');
  const db=window.ramenSupabaseClient||window.supabase.createClient('https://qyibdzjevcwxlofvtrdd.supabase.co','sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- let visited=new Set(),shops=[],checkins=[];
+ let visited=new Set(),shops=[],checkins=[],approvedCommunityShops=[];
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const key=s=>s.placeId||s.name+'|'+s.address;
   function hunterRank(n){return n>=30?8:n>=25?7:n>=20?6:n>=15?5:n>=10?4:n>=5?3:n>=1?2:1;}
@@ -1200,15 +1200,22 @@ function (){
    const name=title.textContent.trim(),address=(card.querySelector('.muted')||{}).textContent||'',url=(card.querySelector('.pending-actions a')||{}).href||'';
    next.push({name,address,placeId:'',url});
   });
-  const seen=new Set();shops=next.filter(s=>{const k=key(s);if(seen.has(k))return false;seen.add(k);return true;});draw();
+  // Merge live approved community shops into the hunt list, not only the search-result cards.
+  const merged=[...next,...approvedCommunityShops];
+  const seen=new Set();shops=merged.filter(s=>{const normalized=String(s.name||'').normalize('NFKC').toLocaleLowerCase('th').replace(/[^\\p{L}\\p{N}]/gu,'')+'|'+String(s.address||'').normalize('NFKC').toLocaleLowerCase('th').replace(/\\s+/g,'');if(seen.has(normalized))return false;seen.add(normalized);return true;});draw();
  }
  async function refresh(){
-  const {data,error}=await db.from('ramen_checkins').select('id,user_id,place_id,shop_name,shop_address,maps_url,photo_urls,created_at').order('created_at',{ascending:false});
-  if(error){document.getElementById('hunterNextLevel').textContent='';return;}
-  checkins=data||[];
+  const [shopResult,checkinResult]=await Promise.all([
+   db.from('ramen_shops').select('id,name,province,area,address,google_maps_url,latitude,longitude').eq('status','approved').order('created_at',{ascending:false}),
+   db.from('ramen_checkins').select('id,user_id,place_id,shop_name,shop_address,maps_url,photo_urls,created_at').order('created_at',{ascending:false})
+  ]);
+  if(shopResult.error){document.getElementById('hunterNextLevel').textContent='โหลดรายชื่อร้านชุมชนไม่สำเร็จ: '+shopResult.error.message;}
+  approvedCommunityShops=(shopResult.data||[]).map(s=>({name:s.name,address:[s.area,s.province,s.address].filter(Boolean).join(' · '),placeId:s.id,url:s.google_maps_url||'',lat:s.latitude,lng:s.longitude,source:'community'}));
+  if(checkinResult.error){document.getElementById('hunterNextLevel').textContent='โหลดประวัติเช็กอินไม่สำเร็จ: '+checkinResult.error.message;return;}
+  checkins=checkinResult.data||[];
   const {data:{user}}=await db.auth.getUser();
   visited=new Set(checkins.filter(x=>user&&x.user_id===user.id).map(x=>x.place_id));
-  draw();renderRanking();
+  collect();renderRanking();
  }
  function renderRanking(){
   let board=document.getElementById('hunterRanking');
