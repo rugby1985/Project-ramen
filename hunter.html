@@ -19,7 +19,7 @@ main{max-width:1050px;margin:26px auto;padding:0 16px 48px}.hero{background:line
 <header><a class="brand" href="/">🍜 RAMEN <b>THAI</b> · HUNTER</a><a class="back" href="/">← กลับหน้าค้นหาร้าน</a></header>
 <main>
 <section class="hero"><div><div class="kicker">RAMEN HUNTER · MEMBER PROFILE</div><h1>เส้นทางนักล่าราเมง</h1><p id="memberName">กำลังตรวจสอบสมาชิก...</p><div class="pill" id="rankPill">ROOKIE HUNTER</div></div><div class="avatar" id="avatar">🍜</div></section>
-<section class="panel" id="loginPanel"><div class="row"><div><strong>เข้าสู่ระบบเพื่อดูโปรไฟล์นักล่า</strong><div class="muted">ใช้บัญชีสมาชิก RamenThai เดิมของคุณ</div></div><button id="hunterLoginBtn" onclick="window.startHunterLogin()">เข้าสู่ระบบด้วย Google</button></div><div class="muted" id="loginHint" style="margin-top:8px"></div></section>
+<section class="panel" id="loginPanel"><div class="row"><div><strong>เข้าสู่ระบบเพื่อดูโปรไฟล์นักล่า</strong><div class="muted">ใช้บัญชีสมาชิก RamenThai เดิมของคุณ</div></div><button id="hunterLoginBtn" onclick="window.location.href='/?member=1&return=%2Fhunter.html'">เข้าสู่ระบบด้วย Google</button></div><div class="muted" id="loginHint" style="margin-top:8px"></div></section>
 <section class="panel"><div class="row"><div><div class="muted">ยศปัจจุบัน</div><div class="rank" id="rankName">Rookie Hunter</div></div><div style="text-align:right"><div class="muted">คะแนนประสบการณ์</div><strong style="font-size:25px" id="xp">0 XP</strong></div></div><div class="progress"><span id="progressBar" style="width:0%"></span></div><div class="row muted"><span id="progressText">เริ่มต้นการล่าราเมง</span><span id="nextRank">เป้าหมายถัดไป: Ashigaru</span></div>
 <div class="stats"><div class="stat"><strong id="checkins">0</strong><small>เช็กอิน</small></div><div class="stat"><strong id="shops">0</strong><small>ร้านที่พิชิต</small></div><div class="stat"><strong id="badgesCount">0</strong><small>เหรียญรางวัล</small></div></div></section>
 <section class="panel"><div class="row"><h2 style="margin:0">⚔️ เส้นทาง 8 ระดับ</h2><span class="muted">สะสม XP เพื่อปลดล็อกรูป</span></div><div class="avatar-picker-note">เลือกรูปทานูกิที่ปลดล็อกแล้วเพื่อใช้เป็นรูปโปรไฟล์ได้ รูปที่ยังไม่ถึงระดับจะแสดงเป็นล็อก</div><div class="ranks" id="rankGrid"></div><div class="avatar-save" id="avatarSaveStatus" aria-live="polite"></div></section>
@@ -119,18 +119,6 @@ window.toggleHunterBadge=async function(code){
  const {error}=await db.from("hunter_badge_showcase").upsert({user_id:currentUser.id,badge_codes:Array.from(next)},{onConflict:"user_id"});
  if(error){status.textContent="บันทึกไม่สำเร็จ: "+error.message;return;}
  shownBadgeCodes=next;status.textContent="บันทึกแล้ว ✓";render(currentXp,currentCheckins,currentUser);
-};
-window.startHunterLogin=async function(){
- const button=document.getElementById("hunterLoginBtn"),hint=document.getElementById("loginHint");
- button.disabled=true;button.textContent="กำลังเชื่อมต่อ Google...";
- hint.textContent="กำลังเปิดหน้าต่างเข้าสู่ระบบ กรุณารอสักครู่";
- try{
-  const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname,queryParams:{prompt:"select_account"}}});
-  if(error)throw error;
- }catch(error){
-  hint.textContent="เข้าสู่ระบบไม่สำเร็จ: "+(error.message||String(error))+" · ลองเปิดผ่าน Chrome แล้วกดอีกครั้ง";
-  button.disabled=false;button.textContent="ลองเข้าสู่ระบบอีกครั้ง";
- }
 };
 window.selectHunterAvatar=async function(index){
  if(!currentUser||!Number.isInteger(index)||index<0||index>maxUnlockedIndex)return;
