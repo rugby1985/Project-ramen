@@ -682,6 +682,14 @@ initRamenMap();
   const {data:shops,error}=await client.from("ramen_shops").select("id,name,province,area,address,description,google_maps_url,image_urls,latitude,longitude").eq("status","approved").order("created_at",{ascending:false});
   if(error){$("communityStatus").textContent="โหลดข้อมูลไม่สำเร็จ: "+error.message;return}
   communityShops=shops||[];
+  // Make approved community submissions part of the main Discover list and its province filters.
+  added=added.filter(s=>!s.communitySource);
+  communityShops.forEach(s=>{
+   const province=String(s.province||"").trim();
+   const city=province==="กรุงเทพมหานคร"||province==="กรุงเทพฯ"?"กรุงเทพฯ":province;
+   added.push({id:s.id,name:s.name,city,province,area:s.area||"",cat:city,desc:s.description||"",lat:s.latitude==null?null:Number(s.latitude),lng:s.longitude==null?null:Number(s.longitude),mapsUrl:s.google_maps_url||"",photoUrl:Array.isArray(s.image_urls)?s.image_urls[0]||"": "",rating:null,ratingCount:0,communitySource:true});
+  });
+  if(typeof render==="function")render();
   if(typeof showOnMap==="function")showOnMap(communityShops.filter(s=>s.latitude!=null&&s.longitude!=null).map(s=>({name:s.name,address:[s.area,s.province,s.address].filter(Boolean).join(" · "),lat:s.latitude,lng:s.longitude,mapsUrl:s.google_maps_url})),"ร้านที่ผ่านการอนุมัติจากชุมชน");
   const ids=communityShops.map(s=>s.id);
   let reviews=[];
