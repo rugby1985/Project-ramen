@@ -865,6 +865,16 @@ initRamenMap();
    $("communityReviewModal").style.display="flex";
  },true);
  loadCommunity();
+  // Refresh newly approved community shops automatically.
+  let communityRefreshBusy=false;
+  async function refreshApprovedCommunity(){
+   if(communityRefreshBusy||document.visibilityState==="hidden")return;
+   communityRefreshBusy=true;
+   try{await loadCommunity();}finally{communityRefreshBusy=false;}
+  }
+  setInterval(refreshApprovedCommunity,60000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshApprovedCommunity();});
+  window.addEventListener("focus",refreshApprovedCommunity);
  loadVoteBoard();
  document.addEventListener("ramen-google-results",()=>loadVoteBoard());
 })();
