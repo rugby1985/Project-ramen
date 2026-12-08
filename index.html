@@ -544,7 +544,7 @@ initRamenMap();
  const SUPABASE_KEY="sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1";
  const ADMIN_UID="0d5b6117-555e-439e-af51-b0745597115d";
  if(!window.supabase||!window.supabase.createClient){throw new Error("โหลด Supabase JS ไม่สำเร็จ");}
- const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});window.ramenSupabaseClient=client;
  const adminNav=document.getElementById("adminMenuLink");
  if(adminNav){
   const style=document.createElement("style");
@@ -1171,7 +1171,7 @@ function (){
  const list=document.getElementById('hunterList');
  const search=document.getElementById('hunterSearch');
  const filter=document.getElementById('hunterFilter');
- const db=window.supabase.createClient('https://qyibdzjevcwxlofvtrdd.supabase.co','sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1');
+ const db=window.ramenSupabaseClient||window.supabase.createClient('https://qyibdzjevcwxlofvtrdd.supabase.co','sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  let visited=new Set(),shops=[],checkins=[];
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const key=s=>s.placeId||s.name+'|'+s.address;
@@ -1230,8 +1230,9 @@ function (){
  }
  window.openRamenCheckin=async function(button){
   try{
-  const {data:{user},error:authError}=await db.auth.getUser();
+  const {data:{session},error:authError}=await db.auth.getSession();
   if(authError)throw authError;
+  const user=session?.user||null;
   if(!user){
    const loginModal=document.getElementById('memberModal');
    if(loginModal){loginModal.classList.add('open');loginModal.style.display='flex';}
