@@ -1389,4 +1389,39 @@ function (){
 })();
 </script>
 
+
+<script id="approved-shop-map-markers">
+(async()=>{
+ const box=document.getElementById("ramenMap"),status=document.getElementById("mapStatus");
+ if(!box)return;
+ const key="sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1";
+ try{
+  if(!window.L){
+   await new Promise((resolve,reject)=>{
+    const css=document.createElement("link");css.rel="stylesheet";css.href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);
+    const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";script.onload=resolve;script.onerror=()=>reject(new Error("โหลดระบบแผนที่ไม่สำเร็จ"));document.head.appendChild(script);
+   });
+  }
+  const response=await fetch("https://qyibdzjevcwxlofvtrdd.supabase.co/rest/v1/ramen_shops?select=id,name,province,area,address,google_maps_url,latitude,longitude&status=eq.approved&latitude=not.is.null&longitude=not.is.null",{headers:{apikey:key,Authorization:"Bearer "+key},cache:"no-store"});
+  if(!response.ok)throw new Error("โหลดพิกัดร้านไม่สำเร็จ ("+response.status+")");
+  const shops=await response.json();
+  box.innerHTML="";
+  const map=L.map(box).setView([13.2,101],6);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+  const markers=[];
+  shops.forEach(s=>{
+   const lat=Number(s.latitude),lng=Number(s.longitude);
+   if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return;
+   const marker=L.marker([lat,lng]).addTo(map);
+   const safe=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+   marker.bindPopup("<strong>"+safe(s.name)+"</strong><br>"+safe([s.area,s.province,s.address].filter(Boolean).join(" · "))+(s.google_maps_url?'<br><a href="'+safe(s.google_maps_url)+'" target="_blank" rel="noopener">เปิดแผนที่</a>':""));
+   markers.push(marker);
+  });
+  if(markers.length){map.fitBounds(L.featureGroup(markers).getBounds().pad(.2),{maxZoom:14});}
+  setTimeout(()=>map.invalidateSize(),250);
+  if(status)status.textContent="ร้านที่ผ่านการอนุมัติ · แสดงหมุด "+markers.length+" ร้าน";
+ }catch(error){console.error("Approved shop map error",error);if(status)status.textContent="แสดงตำแหน่งร้านไม่สำเร็จ: "+error.message;}
+})();
+</script>
+
 </body></html>
