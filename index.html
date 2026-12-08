@@ -756,6 +756,7 @@ initRamenMap();
  $("communityShopForm").onsubmit=async e=>{
   e.preventDefault();
   const form=e.currentTarget,msg=$("shopSubmitMessage"),btn=$("submitCommunityShop"),f=new FormData(form);
+  msg.style.cssText="display:block;min-height:28px;padding:10px 12px;margin:10px 0;background:#fff8ed;border-radius:8px;color:#684719";
   const name=String(f.get("name")||"").trim(),province=String(f.get("province")||"").trim();
   const latText=String(f.get("latitude")||"").trim(),lngText=String(f.get("longitude")||"").trim();
   const latitude=latText===""?NaN:Number(latText),longitude=lngText===""?NaN:Number(lngText);
@@ -768,11 +769,13 @@ initRamenMap();
    payload.image_urls=await uploadPhotos(form.elements.shop_photos,"shops",5);
    const {error}=await client.from("ramen_shops").insert(payload);
    if(error)throw error;
-   msg.textContent="ส่งร้านสำเร็จแล้ว! ร้าน "+name+" ถูกบันทึกและอยู่ในรายการรอผู้ดูแลอนุมัติ";
+   msg.textContent="✓ ส่งข้อมูลร้าน "+name+" เรียบร้อยแล้ว\nสถานะ: กำลังรอผู้ดูแลอนุมัติ\nร้านจะปรากฏบนเว็บไซต์เมื่อผู้ดูแลกดอนุมัติแล้ว";
+   msg.style.cssText="display:block!important;white-space:pre-line;min-height:76px;padding:16px;margin:14px 0;background:#eaf7ee;border:1px solid #9bd3aa;border-radius:12px;color:#176b35;font-size:16px;font-weight:700;line-height:1.65";
    msg.scrollIntoView({behavior:"smooth",block:"center"});
    form.reset();
    $("shopLocationStatus").textContent="ส่งข้อมูลแล้ว";
-   setTimeout(()=>$("communityShopModal").classList.remove("open"),2600);
+   if(btn){btn.disabled=false;btn.textContent="ส่งร้านอีกแห่ง";}
+   $("closeCommunityShop").textContent="ปิด";
   }catch(error){
    console.error("Community shop submission failed",error);
    msg.textContent="ส่งไม่สำเร็จ: "+(error?.message||"เกิดข้อผิดพลาด กรุณาลองใหม่");
