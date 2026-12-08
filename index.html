@@ -361,8 +361,8 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
 <div class="shop-coordinates"><label>ละติจูด (Latitude)<input type="number" name="latitude" step="any" inputmode="decimal" placeholder="เช่น 13.7563" required></label><label>ลองจิจูด (Longitude)<input type="number" name="longitude" step="any" inputmode="decimal" placeholder="เช่น 100.5018" required></label></div>
 <label>รายละเอียดร้าน<textarea name="description" maxlength="1000" rows="3"></textarea></label>
 <label>รูปภาพร้าน (สูงสุด 5 รูป)<input name="shop_photos" type="file" accept="image/jpeg,image/png,image/webp" multiple=""></label><div class="upload-help">JPG, PNG หรือ WebP · ไม่เกิน 5 MB ต่อรูป</div>
+<div id="shopSubmitMessage" class="status" role="status" aria-live="polite" style="display:block;min-height:28px;padding:10px 12px;margin:10px 0;background:#fff8ed;border-radius:8px;color:#684719"></div>
 <div class="rowbtn"><button type="button" class="select" id="closeCommunityShop">ยกเลิก</button><button type="submit" class="btn" id="submitCommunityShop">ส่งให้ผู้ดูแลตรวจสอบ</button></div>
-<div id="shopSubmitMessage" class="status"></div>
 </form></div></div>
 <div class="modal" id="communityReviewModal"><div class="dialog"><h2 id="reviewShopTitle">เขียนรีวิว</h2>
 <form id="communityReviewForm" class="community-form">
@@ -743,9 +743,9 @@ initRamenMap();
   msg.textContent="กำลังอัปโหลดรูปและบันทึกร้าน กรุณารอสักครู่...";
   try{
    payload.image_urls=await uploadPhotos(form.elements.shop_photos,"shops",5);
-   const {data,error}=await client.from("ramen_shops").insert(payload).select("id,name,status").single();
+   const {error}=await client.from("ramen_shops").insert(payload);
    if(error)throw error;
-   msg.textContent="ส่งร้านสำเร็จแล้ว! ร้าน "+(data?.name||name)+" อยู่ในรายการรอผู้ดูแลอนุมัติ";
+   msg.textContent="ส่งร้านสำเร็จแล้ว! ร้าน "+name+" ถูกบันทึกและอยู่ในรายการรอผู้ดูแลอนุมัติ";
    msg.scrollIntoView({behavior:"smooth",block:"center"});
    form.reset();
    $("shopLocationStatus").textContent="ส่งข้อมูลแล้ว";
