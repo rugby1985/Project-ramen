@@ -32,7 +32,7 @@ main{max-width:1050px;margin:26px auto;padding:0 16px 48px}.hero{background:line
 (function(){
 const URL="https://qyibdzjevcwxlofvtrdd.supabase.co",KEY="sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1",ADMIN="0d5b6117-555e-439e-af51-b0745597115d";
 const db=window.supabase.createClient(URL,KEY);
-let selectedAvatar=0,maxUnlockedIndex=0,currentUser=null,currentXp=0,currentCheckins=[];
+let selectedAvatar=0,maxUnlockedIndex=0,currentUser=null,currentXp=0,currentCheckins=[],hasBetaTesterBadge=false;
 const ranks=[
 {name:"Rookie Hunter",thai:"มือใหม่",icon:"🍜",min:0,art:"/assets/01_Rookie.png"},
 {name:"Ashigaru Hunter",thai:"อาชิงารุ · พลทหาร",icon:"🛡️",min:300,art:"/assets/02_Ashigaru.png"},
@@ -97,7 +97,7 @@ const badgeData=[
 ];
 document.getElementById("badgesCount").textContent=badgeData.filter(b=>b[3]).length;
 document.getElementById("rankGrid").innerHTML=ranks.map((r,i)=>{const unlocked=i<=idx,selected=i===selectedAvatar;return '<button type="button" class="rank-card '+(i===idx?'active ':'')+(unlocked?'selectable ':'locked ')+(selected?'selected':'')+'" '+(unlocked?'onclick="window.selectHunterAvatar('+i+')" aria-label="เลือกรูปทานูกิระดับ '+esc(r.thai)+'"':'disabled aria-label="ล็อกรูปทานูกิระดับ '+esc(r.thai)+'"')+'><img class="tanuki" src="'+(unlocked?r.art:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 68 76%22%3E%3Ctext x=%2234%22 y=%2252%22 text-anchor=%22middle%22 font-size=%2228%22%3E🔒%3C/text%3E%3C/svg%3E')+'" alt="'+(unlocked?'ทานูกิระดับ '+esc(r.thai):'ล็อกอยู่')+'"><strong>Lv.'+(i+1)+' '+esc(r.name)+'</strong><small>'+esc(r.thai)+' · '+r.min.toLocaleString()+' XP</small><small>'+(selected?'✓ กำลังใช้งาน':unlocked?'แตะเพื่อเลือก':'ล็อกอยู่')+'</small></button>';}).join("");
-document.getElementById("badgeGrid").innerHTML=badgeData.map(b=>b[3]?'<div class="badge badge-earned" style="border-color:#d9a441"><span>'+b[0]+'</span><strong>'+b[1]+'</strong><div class="muted">'+b[2]+'</div><div class="muted" style="font-size:10px;margin-top:3px">'+b[4]+'</div><div class="done">ได้รับแล้ว ✓</div></div>':'<div class="badge badge-hidden" aria-label="เหรียญตราที่ยังไม่ปลดล็อก"><span class="badge-lock">🔒</span><strong>เหรียญที่ถูกล็อก</strong><div class="muted">ทำภารกิจเพื่อปลดล็อก</div></div>').join("");
+document.getElementById("badgeGrid").innerHTML=badgeData.map(b=>b[3]?'<div class="badge badge-earned" style="border-color:#d9a441"><span>'+b[0]+'</span><strong>'+b[1]+'</strong><div class="muted">'+b[2]+'</div><div class="muted" style="font-size:10px;margin-top:3px">'+b[4]+'</div><div class="done">ได้รับแล้ว ✓</div></div>':'<div class="badge badge-hidden" aria-label="เหรียญตราที่ยังไม่ปลดล็อก"><span class="badge-lock">🔒</span><strong>เหรียญที่ถูกล็อก</strong><div class="muted">ทำภารกิจเพื่อปลดล็อก</div></div>').join("")+(hasBetaTesterBadge?'<div class="badge" style="border:2px solid #d6a23a;background:linear-gradient(145deg,#fff8df,#fff);box-shadow:0 5px 16px #b8892a22"><span>🎖️</span><strong>Beta Tester</strong><div class="muted">ผู้ร่วมทดสอบระบบ Ramen Hunter</div><div class="done">เหรียญรุ่นพิเศษ ✓</div></div>':"");
 const ms=[["เช็กอินร้านแรก",1],["เช็กอินครบ 5 ครั้ง",5],["เช็กอินครบ 10 ครั้ง",10],["พิชิต 20 ร้าน",20]];
 document.getElementById("missions").innerHTML=ms.map(m=>'<div class="mission"><span>'+m[0]+'</span><span class="'+(checkins.length>=m[1]?'done':'muted')+'">'+Math.min(checkins.length,m[1])+'/'+m[1]+' '+(checkins.length>=m[1]?'✓':'')+'</span></div>').join("");
 if(user&&user.id===ADMIN)document.getElementById("founderPanel").style.display="block";
@@ -109,7 +109,7 @@ document.getElementById("loginPanel").style.display="none";document.getElementBy
 const savedAvatar=Number(user.user_metadata?.hunter_avatar);selectedAvatar=Number.isInteger(savedAvatar)&&savedAvatar>=0&&savedAvatar<ranks.length?savedAvatar:0;
 const {data,error}=await db.from("ramen_checkins").select("id,place_id,created_at,photo_urls").eq("user_id",user.id).order("created_at",{ascending:false});
 if(error){document.getElementById("memberName").textContent+=" · โหลดข้อมูลไม่สำเร็จ";render(0,[],user);return;}
-const rows=data||[];render(rows.length*100,rows,user);
+const rows=data||[];const badge=await db.from("beta_tester_badges").select("badge_code").eq("user_id",user.id).maybeSingle();hasBetaTesterBadge=!badge.error&&!!badge.data;render(rows.length*100,rows,user);
 }
 window.selectHunterAvatar=async function(index){
  if(!currentUser||!Number.isInteger(index)||index<0||index>maxUnlockedIndex)return;
