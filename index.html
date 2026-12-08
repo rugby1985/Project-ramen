@@ -564,9 +564,19 @@ initRamenMap();
  function paintMember(session){currentUser=session?.user||null;const link=$("memberMenu");if(link)link.textContent=currentUser?"สมาชิก: "+(currentUser.user_metadata?.display_name||currentUser.email?.split("@")[0]||"บัญชี")+" · ออกจากระบบ":"เข้าสู่ระบบด้วย Google";}
  function openMemberModal(){if(currentUser)return;const modal=$("memberModal");modal.classList.add("open");modal.style.display="flex";$("memberMessage").textContent="";}
  $("memberMenu")?.addEventListener("click",async ev=>{ev.preventDefault();if(currentUser){if(confirm("ต้องการออกจากระบบสมาชิกหรือไม่?")){const {error}=await client.auth.signOut();if(error)alert("ออกจากระบบไม่สำเร็จ: "+error.message);else paintMember(null);}return;}openMemberModal();});
- $("memberGoogle")?.addEventListener("click",async()=>{const button=$("memberGoogle"),msg=$("memberMessage");button.disabled=true;msg.textContent="กำลังเชื่อมต่อ Google...";try{const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname,queryParams:{prompt:"select_account"}}});if(error)throw error;}catch(error){msg.textContent="เข้าสู่ระบบด้วย Google ไม่สำเร็จ: "+(error.message||String(error));button.disabled=false;}});
+ $("memberGoogle")?.addEventListener("click",async()=>{const button=$("memberGoogle"),msg=$("memberMessage");button.disabled=true;msg.textContent="กำลังเชื่อมต่อ Google...";try{const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname+window.location.search,queryParams:{prompt:"select_account"}}});if(error)throw error;}catch(error){msg.textContent="เข้าสู่ระบบด้วย Google ไม่สำเร็จ: "+(error.message||String(error));button.disabled=false;}});
  $("memberClose")?.addEventListener("click",()=>$("memberModal").classList.remove("open"));
-  client.auth.getSession().then(({data})=>paintMember(data.session)).catch(()=>paintMember(null));client.auth.onAuthStateChange((_event,session)=>paintMember(session));
+  client.auth.getSession().then(({data})=>{
+paintMember(data.session);
+const params=new URLSearchParams(window.location.search),returnTo=params.get("return");
+if(data.session&&returnTo&&returnTo.startsWith("/")&&!returnTo.startsWith("//")){window.location.replace(returnTo);return;}
+if(!data.session&&params.get("member")==="1")openMemberModal();
+}).catch(()=>paintMember(null));
+client.auth.onAuthStateChange((_event,session)=>{
+paintMember(session);
+const params=new URLSearchParams(window.location.search),returnTo=params.get("return");
+if(session&&returnTo&&returnTo.startsWith("/")&&!returnTo.startsWith("//"))window.location.replace(returnTo);
+});
  window.openRamenAdmin=function(event){
   if(event)event.preventDefault();
   const modal=document.getElementById("adminModal");
