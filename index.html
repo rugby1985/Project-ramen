@@ -1202,7 +1202,7 @@ function (){
   });
   // Merge live approved community shops into the hunt list, not only the search-result cards.
   const merged=[...next,...approvedCommunityShops];
-  const seen=new Set();shops=merged.filter(s=>{const normalized=String(s.name||'').normalize('NFKC').toLocaleLowerCase('th').replace(/[^\\p{L}\\p{N}]/gu,'')+'|'+String(s.address||'').normalize('NFKC').toLocaleLowerCase('th').replace(/\\s+/g,'');if(seen.has(normalized))return false;seen.add(normalized);return true;});draw();
+  const seen=new Set();shops=merged.filter(s=>{const normalized=String(s.name||'').normalize('NFKC').toLocaleLowerCase('th').replaceAll(' ','').replaceAll('-','')+'|'+String(s.address||'').normalize('NFKC').toLocaleLowerCase('th').replaceAll(' ','');if(seen.has(normalized))return false;seen.add(normalized);return true;});draw();
  }
  async function refresh(){
   const [shopResult,checkinResult]=await Promise.all([
