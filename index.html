@@ -1454,10 +1454,10 @@ function (){
   if(!source||!target)return;
   const active=document.querySelector('.chip.active[data-cat],button[data-cat].active');
   const selected=provinceFor(active);
-  const all=[...source.querySelectorAll('.community-card[data-approved-province]')];
+  const all=[...source.querySelectorAll('.community-card')];
   if(!all.length)return;
   const visible=all.filter(card=>{
-   const p=norm(card.dataset.approvedProvince);
+   const p=norm(card.dataset.approvedProvince||card.textContent);
    if(selected==="ทั้งหมด"||selected==="รายการโปรด")return true;
    if(selected==="กรุงเทพฯ")return p==="กรุงเทพมหานคร"||p==="กรุงเทพฯ"||p==="bangkok";
    if(selected==="ชลบุรี")return p==="ชลบุรี"||p==="chonburi";
