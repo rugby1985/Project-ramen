@@ -1264,4 +1264,59 @@ function (){
  collect();refresh();db.auth.onAuthStateChange(()=>refresh());
 })();
 </script>
+
+<script id="reliable-community-shop-submit">
+(() => {
+ const form=document.getElementById("communityShopForm");
+ if(!form || !window.supabase?.createClient) return;
+ const db=window.supabase.createClient("https://qyibdzjevcwxlofvtrdd.supabase.co","sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1");
+ form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const msg=document.getElementById("shopSubmitMessage");
+  const btn=document.getElementById("submitCommunityShop");
+  const data=new FormData(form);
+  const say=(text,ok=false)=>{
+   msg.textContent=text;
+   msg.style.cssText="display:block!important;white-space:pre-line;min-height:50px;padding:14px;margin:12px 0;background:"+(ok?"#eaf7ee":"#fff3e8")+";border:1px solid "+(ok?"#9bd3aa":"#e8c49d")+";border-radius:12px;color:"+(ok?"#176b35":"#78451e")+";font-size:15px;font-weight:600;line-height:1.6";
+   msg.scrollIntoView({behavior:"smooth",block:"center"});
+  };
+  const name=String(data.get("name")||"").trim();
+  const province=String(data.get("province")||"").trim();
+  const area=String(data.get("area")||"").trim();
+  const latitude=Number(data.get("latitude"));
+  const longitude=Number(data.get("longitude"));
+  if(!name||!province||!area){say("กรุณากรอกชื่อร้าน จังหวัด และอำเภอ/เขตให้ครบ");return;}
+  if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180){say("กรุณาตรวจสอบ Latitude และ Longitude");return;}
+  const files=Array.from(form.elements.shop_photos.files||[]);
+  if(files.length>5){say("เลือกรูปภาพได้ไม่เกิน 5 รูป");return;}
+  btn.disabled=true;btn.textContent="กำลังส่งข้อมูล...";
+  try{
+   const urls=[];
+   for(const file of files){
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("รองรับเฉพาะ JPG, PNG และ WebP");
+    if(file.size>5*1024*1024)throw new Error("รูป "+file.name+" มีขนาดเกิน 5 MB");
+    const ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];
+    const path="shops/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+    const upload=await db.storage.from("ramen-photos").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+    if(upload.error)throw upload.error;
+    urls.push(db.storage.from("ramen-photos").getPublicUrl(path).data.publicUrl);
+   }
+   const payload={name,province,area,address:String(data.get("address")||"").trim()||null,google_maps_url:String(data.get("maps")||"").trim()||null,description:String(data.get("description")||"").trim()||null,latitude,longitude,country:"Thailand",data_source:"community",status:"pending",image_urls:urls};
+   const {error}=await db.from("ramen_shops").insert(payload);
+   if(error)throw error;
+   say("✓ ส่งข้อมูลร้าน "+name+" สำเร็จแล้ว\nสถานะ: รอผู้ดูแลอนุมัติ\nร้านจะแสดงบนเว็บไซต์หลังผู้ดูแลอนุมัติ",true);
+   form.reset();
+   document.getElementById("shopLocationStatus").textContent="ส่งข้อมูลร้านเรียบร้อยแล้ว";
+   btn.textContent="ส่งร้านอีกแห่ง";
+   document.getElementById("closeCommunityShop").textContent="ปิด";
+  }catch(error){
+   console.error("Reliable shop submission failed",error);
+   say("ส่งร้านไม่สำเร็จ: "+(error?.message||String(error)));
+   btn.textContent="ลองส่งอีกครั้ง";
+  }finally{btn.disabled=false;}
+ },true);
+})();
+</script>
+
 </body></html>
