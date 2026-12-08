@@ -279,7 +279,7 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
 
 #adminMenuLink.admin-online .admin-presence { background: rgb(22, 163, 74); box-shadow: rgba(22, 163, 74, 0.133) 0px 0px 0px 3px; }
 
-#adminMenuLink.admin-offline .admin-presence { background: rgb(156, 163, 175); }</style><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><title>RAMEN GUIDE Thailand</title>
+#adminMenuLink.admin-offline .admin-presence { background: rgb(156, 163, 175); }</style><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css"><title>RAMEN GUIDE Thailand</title>
 <style id="COMMUNITY_SHOP_MAP_STYLE">
 #shopLocationPicker{height:230px;width:100%;border:1px solid #e5e1da;border-radius:8px;margin:8px 0;z-index:1}
 .shop-location-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
@@ -411,15 +411,15 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
 </section>
 <footer class="footer">RAMEN GUIDE THAILAND · แหล่งรวมร้านราเมงสำหรับคนรักเส้น</footer>
 <div class="modal" id="modal"><div class="dialog"><h2>เพิ่มร้านราเมง</h2><form id="form"><label>ชื่อร้าน *<input name="name" required=""></label><label>จังหวัด *<input name="city" required=""></label><label>ย่าน / ที่ตั้ง<input name="area"></label><label>ประเภท<select name="cat"><option>ทงคตสึ</option><option>โชยุ</option><option>มิโซะ</option><option>สึเคเมง</option><option>อื่น ๆ</option></select></label><label>รายละเอียด<input name="desc"></label><div class="rowbtn"><button type="button" class="select" id="closeAdd">ยกเลิก</button><button class="btn">บันทึกร้าน</button></div></form></div></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 const seed=[];
 let cat="ทั้งหมด";
 let ramenMap=null,mapMarkers=[],ramenUserLocation=(()=>{try{const p=JSON.parse(localStorage.getItem("rg-user-location")||"null");return p&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lng))?{lat:Number(p.lat),lng:Number(p.lng)}:null;}catch(e){return null;}})();
 let added=JSON.parse(localStorage.getItem("rg-added")||"[]"),favs=JSON.parse(localStorage.getItem("rg-favs")||"[]"),favoriteShops=JSON.parse(localStorage.getItem("rg-favorite-shops")||"[]");
 function esc(x){return String(x||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function initRamenMap(){if(ramenMap||!window.L)return;ramenMap=L.map("ramenMap").setView([13.2,101.0],6);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(ramenMap);}
-function showOnMap(places,label){initRamenMap();if(!ramenMap)return;mapMarkers.forEach(m=>ramenMap.removeLayer(m));mapMarkers=[];const valid=(places||[]).filter(p=>Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lng)));valid.forEach(p=>{const marker=L.marker([Number(p.lat),Number(p.lng)]).addTo(ramenMap);marker.bindPopup('<div class="map-popup"><strong>'+esc(p.name)+'</strong><br>'+esc(p.address||"")+(p.mapsUrl?'<br><a target="_blank" rel="noopener" href="'+esc(p.mapsUrl)+'">เปิดแผนที่</a>':"")+'</div>');mapMarkers.push(marker);});if(valid.length){const group=L.featureGroup(mapMarkers);ramenMap.fitBounds(group.getBounds().pad(.18),{maxZoom:14});}document.getElementById("mapStatus").textContent=label+" · แสดงหมุด "+valid.length+" ร้าน"+(valid.length<(places||[]).length?" (บางร้านไม่มีพิกัด)":"");setTimeout(()=>ramenMap.invalidateSize(),100);}
+function initRamenMap(){if(ramenMap||!window.maplibregl)return;const box=document.getElementById("ramenMap");if(!box)return;box.innerHTML="";box.classList.remove("leaflet-container","leaflet-touch","leaflet-fade-anim","leaflet-grab","leaflet-touch-drag","leaflet-touch-zoom");ramenMap=new maplibregl.Map({container:box,style:"https://tiles.openfreemap.org/styles/liberty",center:[101,13.2],zoom:5.5,attributionControl:true,cooperativeGestures:true});ramenMap.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");}
+function showOnMap(places,label){initRamenMap();if(!ramenMap)return;mapMarkers.forEach(m=>m.remove());mapMarkers=[];const valid=(places||[]).filter(p=>Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lng))&&Math.abs(Number(p.lat))<=90&&Math.abs(Number(p.lng))<=180);valid.forEach(p=>{const popup=new maplibregl.Popup({offset:24}).setHTML('<div class="map-popup"><strong>'+esc(p.name)+'</strong><br>'+esc(p.address||"")+(p.mapsUrl?'<br><a target="_blank" rel="noopener" href="'+esc(p.mapsUrl)+'">เปิดแผนที่</a>':"")+'</div>');const marker=new maplibregl.Marker({color:"#b84a35"}).setLngLat([Number(p.lng),Number(p.lat)]).setPopup(popup).addTo(ramenMap);mapMarkers.push(marker);});if(valid.length){const bounds=new maplibregl.LngLatBounds();valid.forEach(p=>bounds.extend([Number(p.lng),Number(p.lat)]));ramenMap.fitBounds(bounds,{padding:48,maxZoom:13,duration:500});}const status=document.getElementById("mapStatus");if(status)status.textContent=label+" · แสดงหมุด "+valid.length+" ร้าน"+(valid.length<(places||[]).length?" (บางร้านไม่มีพิกัด)":"");setTimeout(()=>ramenMap.resize(),150);}
 function render(){
  let q=(document.getElementById("q")?.value||"").toLowerCase();
  let base=cat==="รายการโปรด"?favoriteShops:[...seed,...added,...(typeof communityShops!=="undefined"?communityShops.map(s=>({id:s.id,name:s.name,city:s.province||"",province:s.province||"",area:s.area||"",cat:s.province==="กรุงเทพมหานคร"||s.province==="กรุงเทพฯ"?"กรุงเทพฯ":s.province||"",desc:s.description||"",lat:s.latitude==null?null:Number(s.latitude),lng:s.longitude==null?null:Number(s.longitude),mapsUrl:s.google_maps_url||"",photoUrl:Array.isArray(s.image_urls)?s.image_urls[0]||"": "",rating:null,ratingCount:0,communitySource:true})):[])];
@@ -1404,37 +1404,16 @@ function (){
 
 <script id="approved-shop-map-markers">
 (async()=>{
- const box=document.getElementById("ramenMap"),status=document.getElementById("mapStatus");
- if(!box)return;
+ const status=document.getElementById("mapStatus");if(!document.getElementById("ramenMap"))return;
  const key="sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1";
  try{
-  if(!window.L){
-   await new Promise((resolve,reject)=>{
-    const css=document.createElement("link");css.rel="stylesheet";css.href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);
-    const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";script.onload=resolve;script.onerror=()=>reject(new Error("โหลดระบบแผนที่ไม่สำเร็จ"));document.head.appendChild(script);
-   });
-  }
+  if(!window.maplibregl)throw new Error("โหลด MapLibre ไม่สำเร็จ");
   const response=await fetch("https://qyibdzjevcwxlofvtrdd.supabase.co/rest/v1/ramen_shops?select=id,name,province,area,address,google_maps_url,latitude,longitude&status=eq.approved&latitude=not.is.null&longitude=not.is.null",{headers:{apikey:key,Authorization:"Bearer "+key},cache:"no-store"});
   if(!response.ok)throw new Error("โหลดพิกัดร้านไม่สำเร็จ ("+response.status+")");
   const shops=await response.json();
-  // Reuse the existing Leaflet map created by the homepage; never initialize the same DOM element twice.
-  const mapInstance=(typeof ramenMap!=="undefined"&&ramenMap)?ramenMap:L.map(box).setView([13.2,101],6);
-  if(typeof ramenMap!=="undefined"&&!ramenMap)ramenMap=mapInstance;
-  if(typeof mapMarkers!=="undefined"){mapMarkers.forEach(marker=>mapInstance.removeLayer(marker));mapMarkers.length=0;}
-  const markers=[];
-  shops.forEach(s=>{
-   const lat=Number(s.latitude),lng=Number(s.longitude);
-   if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return;
-   const marker=L.marker([lat,lng]).addTo(mapInstance);
-   const safe=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-   marker.bindPopup("<strong>"+safe(s.name)+"</strong><br>"+safe([s.area,s.province,s.address].filter(Boolean).join(" · "))+(s.google_maps_url?'<br><a href="'+safe(s.google_maps_url)+'" target="_blank" rel="noopener">เปิดแผนที่</a>':""));
-   markers.push(marker);
-   if(typeof mapMarkers!=="undefined")mapMarkers.push(marker);
-  });
-  if(markers.length){mapInstance.fitBounds(L.featureGroup(markers).getBounds().pad(.2),{maxZoom:14});}
-  setTimeout(()=>mapInstance.invalidateSize(),250);
-  if(status)status.textContent="ร้านที่ผ่านการอนุมัติ · แสดงหมุด "+markers.length+" ร้าน";
- }catch(error){console.error("Approved shop map error",error);if(status)status.textContent="แสดงตำแหน่งร้านไม่สำเร็จ: "+error.message;}
+  if(typeof showOnMap==="function")showOnMap(shops.map(s=>({id:s.id,name:s.name,lat:Number(s.latitude),lng:Number(s.longitude),address:[s.area,s.province,s.address].filter(Boolean).join(" · "),mapsUrl:s.google_maps_url||""})),"ร้านที่ผ่านการอนุมัติ");
+  if(status&&!shops.length)status.textContent="ยังไม่มีร้านที่มีพิกัดในระบบ";
+ }catch(error){console.error("Approved shop MapLibre error",error);if(status)status.textContent="แสดงตำแหน่งร้านไม่สำเร็จ: "+error.message;}
 })();
 </script>
 <script id="unified-favorites-fix">
