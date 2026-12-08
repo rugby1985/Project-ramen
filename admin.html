@@ -8,10 +8,9 @@
 <main class="wrap"><div class="head"><div><h1>พื้นที่ผู้ดูแล</h1><div class="muted">จัดการร้านราเมงและตรวจสอบรีวิวจากสมาชิก</div></div><div id="connection" class="state busy"><span class="dot"></span><span id="connectionText">กำลังตรวจสอบสถานะ</span></div></div>
 <section id="loginPanel" class="panel login"><h2>เข้าสู่ระบบผู้ดูแล</h2><label class="field">อีเมลผู้ดูแล<input id="email" type="email" autocomplete="username" placeholder="อีเมล"></label><label class="field">รหัสผ่าน<input id="password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน"></label><button id="loginBtn" class="btn">เข้าสู่ระบบ</button><div id="loginMsg" class="msg" role="status"></div></section>
 <section id="dashboard" class="panel hidden"><div class="head"><div><strong id="identity">เข้าสู่ระบบแล้ว</strong><div class="muted">สถานะบัญชีผู้ดูแล: ออนไลน์</div></div><button id="logoutBtn" class="btn secondary">ออกจากระบบ</button></div>
-<div class="tabs"><button class="tab active" data-view="reviews">รีวิวที่รอตรวจสอบ</button><button class="tab" data-view="shops">ร้านที่รออนุมัติ</button><button class="tab" data-view="approved">รีวิวที่อนุมัติแล้ว</button></div>
-<div id="reviewsView"><h3>รีวิวที่รอตรวจสอบ</h3><div id="pendingReviews" class="empty">กำลังโหลด...</div></div>
+<div class="tabs"><button class="tab active" data-view="reviews">จัดการรีวิว</button><button class="tab" data-view="shops">ร้านที่รออนุมัติ</button></div>
+<div id="reviewsView"><h3>รีวิวทั้งหมด · เผยแพร่อัตโนมัติ</h3><div id="allReviews" class="empty">กำลังโหลด...</div></div>
 <div id="shopsView" class="hidden"><h3>ร้านที่รออนุมัติ</h3><div id="pendingShops" class="empty">กำลังโหลด...</div></div>
-<div id="approvedView" class="hidden"><h3>รีวิวที่อนุมัติแล้ว</h3><div id="approvedReviews" class="empty">กำลังโหลด...</div></div>
 <div id="dashboardMsg" class="msg"></div></section></main>
 <script>
 (function(){
@@ -33,19 +32,18 @@
    const info=kind==="shop"?[x.area,x.province,x.address].filter(Boolean).join(" · "):((x.rating||"-")+"/5 ดาว · "+(x.reviewer_name||"สมาชิก"));
    const body=kind==="shop"?(x.description||x.address||""):x.comment;
    const photos=Array.isArray(x.image_urls)?x.image_urls.map(u=>'<a href="'+esc(u)+'" target="_blank"><img src="'+esc(u)+'" style="width:90px;height:75px;object-fit:cover;border-radius:8px;margin:4px"></a>').join(""):"";
-   const buttons=kind==="approved"?'<button class="btn secondary" data-delete="'+esc(x.id)+'">ลบรีวิว</button>':'<button class="btn" data-kind="'+kind+'" data-id="'+esc(x.id)+'" data-status="approved">อนุมัติ</button><button class="btn secondary" data-kind="'+kind+'" data-id="'+esc(x.id)+'" data-status="rejected">ปฏิเสธ</button>';
+   const buttons=kind==="review"?'<button class="btn secondary" data-delete="'+esc(x.id)+'">ลบรีวิว</button>':'<button class="btn" data-kind="'+kind+'" data-id="'+esc(x.id)+'" data-status="approved">อนุมัติร้าน</button><button class="btn secondary" data-kind="'+kind+'" data-id="'+esc(x.id)+'" data-status="rejected">ปฏิเสธร้าน</button>';
    return '<article class="item"><strong>'+esc(title)+'</strong><div class="muted">'+esc(info)+'</div><p>'+esc(body||"")+'</p><div>'+photos+'</div><div class="actions">'+buttons+'</div></article>';
   }).join("");
  }
  async function load(){
   $("dashboardMsg").textContent="กำลังโหลดรายการ...";
-  const [reviews,shops,approved]=await Promise.all([
-   db.from("ramen_reviews").select("*,ramen_shops(name)").eq("status","pending").order("created_at",{ascending:true}),
-   db.from("ramen_shops").select("*").eq("status","pending").order("created_at",{ascending:true}),
-   db.from("ramen_reviews").select("id,google_place_name,rating,comment,reviewer_name,image_urls,ramen_shops(name)").eq("status","approved").order("created_at",{ascending:false}).limit(100)
+  const [reviews,shops]=await Promise.all([
+   db.from("ramen_reviews").select("*,ramen_shops(name)").order("created_at",{ascending:false}).limit(200),
+   db.from("ramen_shops").select("*").eq("status","pending").order("created_at",{ascending:true})
   ]);
-  await renderRows("pendingReviews",reviews,"review");await renderRows("pendingShops",shops,"shop");await renderRows("approvedReviews",approved,"approved");
-  $("dashboardMsg").textContent=[reviews.error,shops.error,approved.error].filter(Boolean).map(e=>e.message).join(" | ");
+  await renderRows("allReviews",reviews,"review");await renderRows("pendingShops",shops,"shop");
+  $("dashboardMsg").textContent=[reviews.error,shops.error].filter(Boolean).map(e=>e.message).join(" | ");
  }
  function showSession(session){
   if(session&&session.user.id===ADMIN_UID){
@@ -60,9 +58,9 @@
   }catch(e){$("loginMsg").textContent="เข้าสู่ระบบไม่สำเร็จ: "+e.message;setState("","ออฟไลน์ · เข้าสู่ระบบไม่สำเร็จ");}finally{$("loginBtn").disabled=false;}
  });
  $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();showSession(null);$("password").value="";});
- document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["reviews","shops","approved"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==b.dataset.view));}));
+ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["reviews","shops"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==b.dataset.view));}));
  document.addEventListener("click",async ev=>{
-  const b=ev.target.closest("[data-kind]");if(b){b.disabled=true;const table=b.dataset.kind==="shop"?"ramen_shops":"ramen_reviews";const {error}=await db.from(table).update({status:b.dataset.status}).eq("id",b.dataset.id);if(error)alert("ทำรายการไม่สำเร็จ: "+error.message);else await load();b.disabled=false;return;}
+  const b=ev.target.closest("[data-kind]");if(b){b.disabled=true;const {error}=await db.from("ramen_shops").update({status:b.dataset.status}).eq("id",b.dataset.id);if(error)alert("ทำรายการไม่สำเร็จ: "+error.message);else await load();b.disabled=false;return;}
   const d=ev.target.closest("[data-delete]");if(d){if(!confirm("ยืนยันลบรีวิวนี้?"))return;d.disabled=true;const {error}=await db.from("ramen_reviews").delete().eq("id",d.dataset.delete);if(error)alert("ลบไม่สำเร็จ: "+error.message);else await load();}
  });
  db.auth.onAuthStateChange((_event,session)=>{if(session?.user?.id===ADMIN_UID)showSession(session);});
