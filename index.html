@@ -1216,11 +1216,11 @@ body{top:0!important}
  let visited=new Set(),shops=[],checkins=[],approvedCommunityShops=[];
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const key=s=>s.placeId||s.name+'|'+s.address;
-  function hunterRank(n){return n>=30?8:n>=25?7:n>=20?6:n>=15?5:n>=10?4:n>=5?3:n>=1?2:1;}
+  function hunterRank(n){return n>=150?8:n>=100?7:n>=75?6:n>=50?5:n>=30?4:n>=15?3:n>=5?2:1;}
   function level(n){return ['','มือใหม่หัดล่า','อาชิงารุ','ซามูไร','นินจา','โรนิน','ไดเมียว','โชกุน','เท็นโน'][hunterRank(n)];}
    function updateMascot(n){const el=document.getElementById('hunterMascot'),title=document.getElementById('hunterMascotTitle');if(!el||!title)return;const lv=hunterRank(n);const art=['','/assets/01_Rookie.png','/assets/02_Ashigaru.png','/assets/03_Samurai.png','/assets/04_Ninja.png','/assets/05_Ronin.png','/assets/06_Daimyo.png','/assets/07_Shogun.png','/assets/08_Tenno.png'];const names=['','ROOKIE HUNTER','ASHIGARU HUNTER','SAMURAI HUNTER','NINJA HUNTER','RONIN HUNTER','DAIMYO HUNTER','SHOGUN HUNTER','TENNO HUNTER'];el.src=art[lv];el.alt=names[lv]+' มาสคอตนักล่าราเมง';el.setAttribute('class','hunter-mascot level-'+lv);title.textContent=names[lv];}
  function summary(){
-   const n=visited.size,thresholds=[0,1,5,10,15,20,25,30],lv=hunterRank(n),base=thresholds[lv-1],next=lv<8?thresholds[lv]:null;
+   const n=visited.size,thresholds=[0,5,15,30,50,75,100,150],lv=hunterRank(n),base=thresholds[lv-1],next=lv<8?thresholds[lv]:null;
    updateMascot(n);
   document.getElementById('hunterVisitedCount').textContent=n;
   document.getElementById('hunterLevel').textContent=level(n);
