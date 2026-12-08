@@ -403,7 +403,6 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
   <div class="hunter-profile-avatar"><img id="hunterMascot" class="hunter-mascot level-1" src="/assets/01_Rookie.png" alt="Rookie Hunter มาสคอตนักล่าราเมง"><div class="mascot-level-label" id="hunterMascotTitle">ROOKIE HUNTER</div></div>
   <div><strong id="hunterVisitedCount">0</strong><span>ร้านที่ไปแล้ว</span></div>
   <div><strong id="hunterLevel">มือใหม่หัดล่า</strong><span>ระดับนักล่า</span></div>
-  <div><strong id="hunterRemainingCount">0</strong><span>ร้านที่แสดงให้ตามล่า</span></div>
  </div>
  <div class="hunter-progress"><div class="hunter-progress-track"><span id="hunterProgressBar"></span></div><div class="muted" id="hunterNextLevel">เริ่มออกตามล่าร้านแรกกันเลย!</div></div>
  <div class="tools hunter-tools"><input id="hunterSearch" type="search" placeholder="ค้นหาร้านที่อยากไป..."><select id="hunterFilter" class="select"><option value="all">ทุกร้าน</option><option value="todo">ยังไม่เคยไป</option><option value="visited">ไปแล้ว</option></select></div>
@@ -1439,9 +1438,40 @@ function (){
  }catch(error){console.error("Approved shop map error",error);if(status)status.textContent="แสดงตำแหน่งร้านไม่สำเร็จ: "+error.message;}
 })();
 </script>
-
-
-
+<script id="unified-favorites-fix">
+(()=>{
+ const STORE="rg-community-favorites-v1";
+ const read=()=>{try{return JSON.parse(localStorage.getItem(STORE)||"[]").map(String)}catch(e){return[]}};
+ const write=ids=>localStorage.setItem(STORE,JSON.stringify([...new Set(ids.map(String))]));
+ function toggle(id){
+  id=String(id||"");if(!id)return;
+  const saved=read(),next=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];write(next);
+  try{
+   let old=JSON.parse(localStorage.getItem("rg-favs")||"[]").map(String);
+   old=next.includes(id)?[...new Set([...old,id])]:old.filter(x=>x!==id);
+   localStorage.setItem("rg-favs",JSON.stringify(old));
+   let shops=JSON.parse(localStorage.getItem("rg-favorite-shops")||"[]");
+   if(!next.includes(id))shops=shops.filter(x=>String(x.id)!==id);
+   else{
+    const all=[...JSON.parse(localStorage.getItem("rg-added")||"[]"),...shops];
+    const found=all.find(x=>String(x.id)===id);
+    if(found&&!shops.some(x=>String(x.id)===id))shops.push(found);
+   }
+   localStorage.setItem("rg-favorite-shops",JSON.stringify(shops));
+  }catch(e){}
+  document.querySelectorAll('[data-favorite-shop]').forEach(b=>{if(String(b.dataset.favoriteShop)===id){b.textContent=next.includes(id)?"♥":"♡";b.setAttribute("aria-pressed",next.includes(id)?"true":"false");}});
+  if(typeof window.renderCommunityProvinceFilter==="function")window.renderCommunityProvinceFilter();
+  if(typeof window.render==="function")window.render();
+ }
+ document.addEventListener("click",ev=>{
+  const heart=ev.target.closest("[data-favorite-shop]");
+  if(heart){ev.preventDefault();ev.stopImmediatePropagation();toggle(heart.dataset.favoriteShop);return;}
+  const legacyHeart=ev.target.closest(".card .fav");
+  if(legacyHeart){ev.preventDefault();ev.stopImmediatePropagation();const onclick=legacyHeart.getAttribute("onclick")||"";const m=onclick.match(/favorite\(['"]([^'"]+)['"]\)/);if(m)toggle(m[1]);}
+ });
+ window.toggleRamenFavorite=toggle;
+})();
+</script>
 <script id="community-favorites-and-discovery">
 (()=>{
  const STORE="rg-community-favorites-v1";
