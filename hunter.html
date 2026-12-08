@@ -11,7 +11,7 @@ main{max-width:1050px;margin:26px auto;padding:0 16px 48px}.hero{background:line
 .panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:19px;margin-top:17px;box-shadow:0 5px 18px #6c3b1609}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.muted{color:var(--muted);font-size:13px}.rank{font-size:20px;font-weight:900}.pill{display:inline-block;background:#fff0d4;color:#925d12;border-radius:30px;padding:5px 10px;font-size:12px;font-weight:800}
 .progress{height:12px;border-radius:20px;background:#f4eadb;overflow:hidden;margin:12px 0 7px}.progress span{height:100%;display:block;background:linear-gradient(90deg,#f4a126,#d94c2e);border-radius:20px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}.stat{background:#fff8ed;border:1px solid var(--line);border-radius:13px;padding:13px;text-align:center}.stat strong{display:block;font-size:24px;color:#b44a2e}.stat small{color:var(--muted)}
-.ranks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.rank-card{border:1px solid var(--line);background:#fffdf8;border-radius:13px;padding:12px 7px;text-align:center;min-width:0}.rank-card .icon{font-size:31px}.rank-card strong{display:block;font-size:12px}.rank-card small{font-size:11px;color:var(--muted)}.rank-card.active{border:2px solid var(--orange);background:#fff5df;box-shadow:0 4px 12px #edaa3822}.rank-card.locked{opacity:.58}
+.ranks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.rank-card{border:1px solid var(--line);background:#fffdf8;border-radius:13px;padding:12px 7px;text-align:center;min-width:0}.rank-card .icon{font-size:31px}.rank-card strong{display:block;font-size:12px}.rank-card small{font-size:11px;color:var(--muted)}.rank-card.active{border:2px solid var(--orange);background:#fff5df;box-shadow:0 4px 12px #edaa3822}.rank-card.locked{opacity:.48;filter:grayscale(1);cursor:not-allowed}.rank-card{cursor:pointer;transition:transform .15s,border-color .15s}.rank-card.selectable:hover{transform:translateY(-2px);border-color:var(--orange)}.rank-card.selected{outline:3px solid #d9a441;outline-offset:2px}.rank-lock{height:79px;display:grid;place-items:center;font-size:25px;color:#a99b8b}.avatar-picker-note{font-size:12px;color:var(--muted);margin:7px 0 0}.avatar-save{font-size:12px;color:#21834a;min-height:18px;margin-top:5}
 .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.badge{background:#fff9ef;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}.badge span{font-size:28px;display:block}.badge strong{font-size:12px}
 .mission{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #f4eadb}.mission:last-child{border:0}.done{color:#21834a;font-weight:800}.msg{padding:18px;text-align:center;color:var(--muted)}button{border:0;border-radius:9px;padding:10px 15px;background:#fff;color:#8c3b29;font-weight:800;cursor:pointer}.login{background:#fff4e4}
 @media(max-width:650px){.hero{grid-template-columns:1fr auto;padding:18px}.avatar{width:78px;height:78px;font-size:43px}.ranks{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(3,1fr)}.badges{grid-template-columns:repeat(2,1fr)}}
@@ -22,7 +22,7 @@ main{max-width:1050px;margin:26px auto;padding:0 16px 48px}.hero{background:line
 <section class="panel" id="loginPanel"><div class="row"><div><strong>เข้าสู่ระบบเพื่อดูโปรไฟล์นักล่า</strong><div class="muted">ใช้บัญชีสมาชิก RamenThai เดิมของคุณ</div></div><button onclick="location.href='/?member=1'">เข้าสู่ระบบ / สมัครสมาชิก</button></div><div class="muted" id="loginHint" style="margin-top:8px"></div></section>
 <section class="panel"><div class="row"><div><div class="muted">ยศปัจจุบัน</div><div class="rank" id="rankName">Rookie Hunter</div></div><div style="text-align:right"><div class="muted">คะแนนประสบการณ์</div><strong style="font-size:25px" id="xp">0 XP</strong></div></div><div class="progress"><span id="progressBar" style="width:0%"></span></div><div class="row muted"><span id="progressText">เริ่มต้นการล่าราเมง</span><span id="nextRank">เป้าหมายถัดไป: Ashigaru</span></div>
 <div class="stats"><div class="stat"><strong id="checkins">0</strong><small>เช็กอิน</small></div><div class="stat"><strong id="shops">0</strong><small>ร้านที่พิชิต</small></div><div class="stat"><strong id="badgesCount">0</strong><small>เหรียญรางวัล</small></div></div></section>
-<section class="panel"><div class="row"><h2 style="margin:0">⚔️ เส้นทาง 8 ระดับ</h2><span class="muted">สะสม XP เพื่อปลดล็อกยศ</span></div><div class="ranks" id="rankGrid"></div></section>
+<section class="panel"><div class="row"><h2 style="margin:0">⚔️ เส้นทาง 8 ระดับ</h2><span class="muted">สะสม XP เพื่อปลดล็อกรูป</span></div><div class="avatar-picker-note">เลือกรูปทานูกิที่ปลดล็อกแล้วเพื่อใช้เป็นรูปโปรไฟล์ได้ รูปที่ยังไม่ถึงระดับจะแสดงเป็นล็อก</div><div class="ranks" id="rankGrid"></div><div class="avatar-save" id="avatarSaveStatus" aria-live="polite"></div></section>
 <section class="panel"><h2 style="margin:0 0 12px">🏅 เหรียญรางวัล</h2><div class="badges" id="badgeGrid"></div></section>
 <section class="panel"><h2 style="margin:0 0 8px">📜 ภารกิจนักล่า</h2><div id="missions"></div></section>
 <section class="panel" id="founderPanel" style="display:none;background:#2d211d;color:#ffe6a6;border-color:#bd8b35"><div class="row"><div><div class="kicker">ADMIN ONLY</div><h2 style="margin:4px 0">👑 Founder · Master Hunter</h2><div style="color:#f4d9a0">สิทธิ์พิเศษสำหรับผู้ก่อตั้ง RamenThai</div></div><div style="font-size:48px">👑</div></div></section>
@@ -32,6 +32,7 @@ main{max-width:1050px;margin:26px auto;padding:0 16px 48px}.hero{background:line
 (function(){
 const URL="https://qyibdzjevcwxlofvtrdd.supabase.co",KEY="sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1",ADMIN="0d5b6117-555e-439e-af51-b0745597115d";
 const db=window.supabase.createClient(URL,KEY);
+let selectedAvatar=0,maxUnlockedIndex=0,currentUser=null,currentXp=0,currentCheckins=[];
 const ranks=[
 {name:"Rookie Hunter",thai:"มือใหม่",icon:"🍜",min:0,sprite:0},
 {name:"Ashigaru Hunter",thai:"อาชิงารุ · พลทหาร",icon:"🛡️",min:300,sprite:1},
@@ -45,7 +46,10 @@ const ranks=[
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function render(xp,checkins,user){
 const idx=ranks.reduce((n,r,i)=>xp>=r.min?i:n,0),cur=ranks[idx],next=ranks[idx+1],progress=next?Math.max(0,Math.min(100,(xp-cur.min)/(next.min-cur.min)*100)):100;
-document.getElementById("rankName").textContent=cur.name;document.getElementById("rankPill").textContent=cur.name.toUpperCase();document.getElementById("avatar").innerHTML='<div class="tanuki-sprite" style="background-position:'+((cur.sprite%4)*100/3)+'% '+(cur.sprite<4?'0%':'100%')+'" role="img" aria-label="ทานูกินักล่าราเมง '+esc(cur.thai)+'"></div>';document.getElementById("xp").textContent=xp.toLocaleString()+" XP";
+maxUnlockedIndex=idx;currentUser=user||null;currentXp=xp;currentCheckins=checkins;
+if(!Number.isInteger(selectedAvatar)||selectedAvatar<0||selectedAvatar>idx)selectedAvatar=idx;
+const chosen=ranks[selectedAvatar];
+document.getElementById("rankName").textContent=cur.name;document.getElementById("rankPill").textContent=cur.name.toUpperCase();document.getElementById("avatar").innerHTML='<div class="tanuki-sprite" style="background-position:'+((chosen.sprite%4)*100/3)+'% '+(chosen.sprite<4?'0%':'100%')+'" role="img" aria-label="ทานูกิโปรไฟล์ '+esc(chosen.thai)+'"></div>';document.getElementById("xp").textContent=xp.toLocaleString()+" XP";
 document.getElementById("progressBar").style.width=progress+"%";document.getElementById("progressText").textContent=next?(next.min-xp).toLocaleString()+" XP เพื่อเลื่อนระดับ":"ปลดล็อกครบทุกระดับแล้ว";document.getElementById("nextRank").textContent=next?"เป้าหมายถัดไป: "+next.name:"ระดับสูงสุด";
 document.getElementById("checkins").textContent=checkins.length;
 const uniqueShops=new Set(checkins.map(x=>x.place_id).filter(Boolean)).size;
@@ -92,7 +96,7 @@ const badgeData=[
 ["✨","Dragon Hunter","พิชิต 50 ร้าน",uniqueShops>=50,"Secret"]
 ];
 document.getElementById("badgesCount").textContent=badgeData.filter(b=>b[3]).length;
-document.getElementById("rankGrid").innerHTML=ranks.map((r,i)=>'<div class="rank-card '+(i===idx?'active':i>idx?'locked':'')+'"><div class="tanuki-sprite" style="background-position:'+((r.sprite%4)*100/3)+'% '+(r.sprite<4?'0%':'100%')+'" role="img" aria-label="ทานูกิระดับ '+esc(r.thai)+'"></div><strong>Lv.'+(i+1)+' '+esc(r.name)+'</strong><small>'+esc(r.thai)+' · '+r.min.toLocaleString()+' XP</small></div>').join("");
+document.getElementById("rankGrid").innerHTML=ranks.map((r,i)=>{const unlocked=i<=idx,selected=i===selectedAvatar;return '<button type="button" class="rank-card '+(i===idx?'active ':'')+(unlocked?'selectable ':'locked ')+(selected?'selected':'')+'" '+(unlocked?'onclick="window.selectHunterAvatar('+i+')" aria-label="เลือกรูปทานูกิระดับ '+esc(r.thai)+'"':'disabled aria-label="ล็อกรูปทานูกิระดับ '+esc(r.thai)+'"')+'><div class="'+(unlocked?'tanuki-sprite':'rank-lock')+'" '+(unlocked?'style="background-position:'+((r.sprite%4)*100/3)+'% '+(r.sprite<4?'0%' :'100%')+'" role="img" aria-label="ทานูกิระดับ '+esc(r.thai)+'"':'aria-hidden="true"')+'">'+(unlocked?'':'🔒')+'</div><strong>Lv.'+(i+1)+' '+esc(r.name)+'</strong><small>'+esc(r.thai)+' · '+r.min.toLocaleString()+' XP</small><small>'+(selected?'✓ กำลังใช้งาน':unlocked?'แตะเพื่อเลือก':'ล็อกอยู่')+'</small></button>';}).join("");
 document.getElementById("badgeGrid").innerHTML=badgeData.map(b=>'<div class="badge" style="opacity:'+(b[3]?1:.48)+';border-color:'+(b[3]?'#d9a441':'var(--line)')+'"><span>'+b[0]+'</span><strong>'+b[1]+'</strong><div class="muted">'+b[2]+'</div><div class="muted" style="font-size:10px;margin-top:3px">'+b[4]+'</div>'+(b[3]?'<div class="done">ได้รับแล้ว ✓</div>':'<div class="muted">ยังไม่ปลดล็อก</div>')+'</div>').join("");
 const ms=[["เช็กอินร้านแรก",1],["เช็กอินครบ 5 ครั้ง",5],["เช็กอินครบ 10 ครั้ง",10],["พิชิต 20 ร้าน",20]];
 document.getElementById("missions").innerHTML=ms.map(m=>'<div class="mission"><span>'+m[0]+'</span><span class="'+(checkins.length>=m[1]?'done':'muted')+'">'+Math.min(checkins.length,m[1])+'/'+m[1]+' '+(checkins.length>=m[1]?'✓':'')+'</span></div>').join("");
@@ -102,10 +106,19 @@ async function init(){
 const {data:{user}}=await db.auth.getUser();
 if(!user){document.getElementById("memberName").textContent="ยังไม่ได้เข้าสู่ระบบ";document.getElementById("loginHint").textContent="หลังเข้าสู่ระบบแล้วกลับมาหน้านี้เพื่อดูคะแนนและยศ";render(0,[],null);return;}
 document.getElementById("loginPanel").style.display="none";document.getElementById("memberName").textContent=user.user_metadata?.display_name||user.email||"นักล่าราเมง";
+const savedAvatar=Number(user.user_metadata?.hunter_avatar);selectedAvatar=Number.isInteger(savedAvatar)&&savedAvatar>=0&&savedAvatar<ranks.length?savedAvatar:0;
 const {data,error}=await db.from("ramen_checkins").select("id,place_id,created_at,photo_urls").eq("user_id",user.id).order("created_at",{ascending:false});
 if(error){document.getElementById("memberName").textContent+=" · โหลดข้อมูลไม่สำเร็จ";render(0,[],user);return;}
 const rows=data||[];render(rows.length*100,rows,user);
 }
+window.selectHunterAvatar=async function(index){
+ if(!currentUser||!Number.isInteger(index)||index<0||index>maxUnlockedIndex)return;
+ const status=document.getElementById("avatarSaveStatus"),previous=selectedAvatar;
+ selectedAvatar=index;render(currentXp,currentCheckins,currentUser);status.textContent="กำลังบันทึกรูปโปรไฟล์...";
+ const {error}=await db.auth.updateUser({data:{hunter_avatar:index}});
+ if(error){selectedAvatar=previous;render(currentXp,currentCheckins,currentUser);status.textContent="บันทึกไม่สำเร็จ: "+error.message;return;}
+ status.textContent="บันทึกรูปโปรไฟล์แล้ว ✓";
+};
 init();db.auth.onAuthStateChange(()=>init());
 })();
 </script></body></html>
