@@ -350,8 +350,8 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
 <div class="modal" id="communityShopModal"><div class="dialog"><h2>ส่งร้านราเมงใหม่</h2>
 <form id="communityShopForm" class="community-form" novalidate>
 <label>ชื่อร้าน *<input name="name" maxlength="150" required=""></label>
-<label>จังหวัด *<input name="province" maxlength="100" required=""></label>
-<label>ย่าน / ที่ตั้ง<input name="area" maxlength="150"></label>
+<label>จังหวัด *<select name="province" id="shopProvince" required=""><option value="">กำลังโหลดรายชื่อจังหวัด...</option></select></label>
+<label>อำเภอ / เขต *<select name="area" id="shopDistrict" required="" disabled><option value="">เลือกจังหวัดก่อน</option></select></label>
 <label>ที่อยู่<input name="address" maxlength="300"></label>
 <label>ลิงก์แผนที่ (ถ้ามี)<input name="maps" type="url" maxlength="500" placeholder="https://..."></label>
 <label>ปักหมุดตำแหน่งร้านบนแผนที่ *</label>
@@ -697,6 +697,29 @@ initRamenMap();
  // Interactive community shop location picker
  let shopPickerMap=null,shopPickerMarker=null;
  const shopForm=$("communityShopForm"),shopLat=shopForm.elements.latitude,shopLng=shopForm.elements.longitude;
+  // Thai province -> district cascading dropdowns (GeoThai DOPA-coded dataset, free static JSON)
+  const shopProvince=$("shopProvince"),shopDistrict=$("shopDistrict");
+  let thailandAddressTree=[];
+  async function loadThailandAddressTree(){
+   try{
+    const response=await fetch("https://cdn.jsdelivr.net/gh/GeoThai/data@v2026.10.23/json/tree.json");
+    if(!response.ok)throw new Error("โหลดข้อมูลจังหวัดไม่สำเร็จ ("+response.status+")");
+    thailandAddressTree=await response.json();
+    shopProvince.innerHTML='<option value="">เลือกจังหวัด</option>'+thailandAddressTree.map(p=>'<option value="'+p.name_th.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")+'">'+p.name_th+'</option>').join("");
+    shopDistrict.disabled=true;
+    shopProvince.addEventListener("change",()=>{
+     const province=thailandAddressTree.find(p=>p.name_th===shopProvince.value);
+     shopDistrict.innerHTML='<option value="">เลือกอำเภอ / เขต</option>';
+     if(province){shopDistrict.innerHTML+=province.districts.map(d=>'<option value="'+d.name_th.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")+'">'+d.name_th+'</option>').join("");shopDistrict.disabled=false;}
+     else shopDistrict.disabled=true;
+    });
+   }catch(error){
+    console.error("Thailand address data unavailable",error);
+    shopProvince.innerHTML='<option value="">โหลดรายชื่อจังหวัดไม่สำเร็จ กรุณารีเฟรช</option>';
+    shopDistrict.innerHTML='<option value="">เลือกจังหวัดก่อน</option>';shopDistrict.disabled=true;
+   }
+  }
+  loadThailandAddressTree();
  function setShopCoordinates(lat,lng,moveMap=true){
   lat=Number(lat);lng=Number(lng);
   if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180){$("shopLocationStatus").textContent="พิกัดไม่ถูกต้อง กรุณาตรวจสอบ Latitude / Longitude";return;}
