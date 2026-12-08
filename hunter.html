@@ -7,7 +7,7 @@
 header{background:#fff;border-bottom:1px solid var(--line);padding:13px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
 .brand{font-weight:950;letter-spacing:.4px}.brand b{color:var(--red)}a{color:inherit;text-decoration:none}.back{font-size:13px;color:var(--muted)}
 main{max-width:1050px;margin:26px auto;padding:0 16px 48px}.hero{background:linear-gradient(125deg,#8f2e20,#e66b28 65%,#f7b94f);border-radius:22px;color:#fff;padding:24px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;box-shadow:0 12px 30px #a64c2625}
-.kicker{font-size:11px;letter-spacing:2px;font-weight:900;opacity:.85}.hero h1{margin:5px 0;font-size:clamp(27px,5vw,40px)}.hero p{margin:4px 0;opacity:.9}.avatar{width:132px;height:132px;border:3px solid #fff9;border-radius:22px;background:#fff2;display:grid;place-items:center;overflow:hidden}.tanuki{width:100%;height:100%;object-fit:contain;padding:4px}.rank-card .tanuki{width:68px;height:76px;display:block;margin:0 auto 3px;padding:0}/* Keep the original Ramen Hunter tanuki face and fur colors identical at every rank; rank SVGs add outfits only. */
+.kicker{font-size:11px;letter-spacing:2px;font-weight:900;opacity:.85}.hero h1{margin:5px 0;font-size:clamp(27px,5vw,40px)}.hero p{margin:4px 0;opacity:.9}.avatar{width:132px;height:132px;border:3px solid #fff9;border-radius:22px;background:#fff2;display:grid;place-items:center;overflow:hidden}.tanuki{width:100%;height:100%;object-fit:contain;padding:4px}.rank-card .tanuki{width:68px;height:76px;display:block;margin:0 auto 3px;padding:0}.tanuki-sprite{width:68px;height:76px;margin:0 auto 3px;background-image:url("/assets/hunter-ranks-sprite.webp");background-size:400% 200%;background-repeat:no-repeat}.avatar .tanuki-sprite{width:100%;height:100%;margin:0;background-size:400% 200%;}
 .panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:19px;margin-top:17px;box-shadow:0 5px 18px #6c3b1609}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.muted{color:var(--muted);font-size:13px}.rank{font-size:20px;font-weight:900}.pill{display:inline-block;background:#fff0d4;color:#925d12;border-radius:30px;padding:5px 10px;font-size:12px;font-weight:800}
 .progress{height:12px;border-radius:20px;background:#f4eadb;overflow:hidden;margin:12px 0 7px}.progress span{height:100%;display:block;background:linear-gradient(90deg,#f4a126,#d94c2e);border-radius:20px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}.stat{background:#fff8ed;border:1px solid var(--line);border-radius:13px;padding:13px;text-align:center}.stat strong{display:block;font-size:24px;color:#b44a2e}.stat small{color:var(--muted)}
@@ -33,19 +33,19 @@ main{max-width:1050px;margin:26px auto;padding:0 16px 48px}.hero{background:line
 const URL="https://qyibdzjevcwxlofvtrdd.supabase.co",KEY="sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1",ADMIN="0d5b6117-555e-439e-af51-b0745597115d";
 const db=window.supabase.createClient(URL,KEY);
 const ranks=[
-{name:"Rookie Hunter",thai:"มือใหม่",icon:"🍜",min:0,art:"/assets/ramen-hunter-rookie.webp"},
-{name:"Ashigaru Hunter",thai:"อาชิงารุ · พลทหาร",icon:"🛡️",min:300,art:"/assets/ramen-hunter-rookie.webp"},
-{name:"Samurai Hunter",thai:"ซามูไร",icon:"⚔️",min:800,art:"/assets/ramen-hunter-samurai.webp"},
-{name:"Ninja Hunter",thai:"นินจา",icon:"🥷",min:1500,art:"/assets/ramen-hunter-ninja.webp"},
-{name:"Ronin Hunter",thai:"โรนิน",icon:"🗡️",min:2500,art:"/assets/ramen-hunter-samurai.webp"},
-{name:"Daimyo Hunter",thai:"ไดเมียว",icon:"🏯",min:4000,art:"/assets/ramen-hunter-samurai.webp"},
-{name:"Shogun Hunter",thai:"โชกุน",icon:"👺",min:6000,art:"/assets/ramen-hunter-ninja.webp"},
-{name:"Tenno Hunter",thai:"เท็นโน · ระดับลับ",icon:"👑",min:10000,art:"/assets/ramen-hunter-ninja.webp"}
+{name:"Rookie Hunter",thai:"มือใหม่",icon:"🍜",min:0,sprite:0},
+{name:"Ashigaru Hunter",thai:"อาชิงารุ · พลทหาร",icon:"🛡️",min:300,sprite:1},
+{name:"Samurai Hunter",thai:"ซามูไร",icon:"⚔️",min:800,sprite:2},
+{name:"Ninja Hunter",thai:"นินจา",icon:"🥷",min:1500,sprite:3},
+{name:"Ronin Hunter",thai:"โรนิน",icon:"🗡️",min:2500,sprite:4},
+{name:"Daimyo Hunter",thai:"ไดเมียว",icon:"🏯",min:4000,sprite:5},
+{name:"Shogun Hunter",thai:"โชกุน",icon:"👺",min:6000,sprite:6},
+{name:"Tenno Hunter",thai:"เท็นโน · ระดับลับ",icon:"👑",min:10000,sprite:7}
 ];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function render(xp,checkins,user){
 const idx=ranks.reduce((n,r,i)=>xp>=r.min?i:n,0),cur=ranks[idx],next=ranks[idx+1],progress=next?Math.max(0,Math.min(100,(xp-cur.min)/(next.min-cur.min)*100)):100;
-document.getElementById("rankName").textContent=cur.name;document.getElementById("rankPill").textContent=cur.name.toUpperCase();document.getElementById("avatar").innerHTML='<img class="tanuki" src="'+cur.art+'" alt="ทานูกินักล่าราเมง '+esc(cur.thai)+'">';document.getElementById("xp").textContent=xp.toLocaleString()+" XP";
+document.getElementById("rankName").textContent=cur.name;document.getElementById("rankPill").textContent=cur.name.toUpperCase();document.getElementById("avatar").innerHTML='<div class="tanuki-sprite" style="background-position:'+((cur.sprite%4)*100/3)+'% '+(cur.sprite<4?'0%':'100%')+'" role="img" aria-label="ทานูกินักล่าราเมง '+esc(cur.thai)+'"></div>';document.getElementById("xp").textContent=xp.toLocaleString()+" XP";
 document.getElementById("progressBar").style.width=progress+"%";document.getElementById("progressText").textContent=next?(next.min-xp).toLocaleString()+" XP เพื่อเลื่อนระดับ":"ปลดล็อกครบทุกระดับแล้ว";document.getElementById("nextRank").textContent=next?"เป้าหมายถัดไป: "+next.name:"ระดับสูงสุด";
 document.getElementById("checkins").textContent=checkins.length;
 const uniqueShops=new Set(checkins.map(x=>x.place_id).filter(Boolean)).size;
@@ -92,7 +92,7 @@ const badgeData=[
 ["✨","Dragon Hunter","พิชิต 50 ร้าน",uniqueShops>=50,"Secret"]
 ];
 document.getElementById("badgesCount").textContent=badgeData.filter(b=>b[3]).length;
-document.getElementById("rankGrid").innerHTML=ranks.map((r,i)=>'<div class="rank-card '+(i===idx?'active':i>idx?'locked':'')+'"><img class="tanuki" src="'+r.art+'" alt="ทานูกิระดับ '+esc(r.thai)+'"><strong>Lv.'+(i+1)+' '+esc(r.name)+'</strong><small>'+esc(r.thai)+' · '+r.min.toLocaleString()+' XP</small></div>').join("");
+document.getElementById("rankGrid").innerHTML=ranks.map((r,i)=>'<div class="rank-card '+(i===idx?'active':i>idx?'locked':'')+'"><div class="tanuki-sprite" style="background-position:'+((r.sprite%4)*100/3)+'% '+(r.sprite<4?'0%':'100%')+'" role="img" aria-label="ทานูกิระดับ '+esc(r.thai)+'"></div><strong>Lv.'+(i+1)+' '+esc(r.name)+'</strong><small>'+esc(r.thai)+' · '+r.min.toLocaleString()+' XP</small></div>').join("");
 document.getElementById("badgeGrid").innerHTML=badgeData.map(b=>'<div class="badge" style="opacity:'+(b[3]?1:.48)+';border-color:'+(b[3]?'#d9a441':'var(--line)')+'"><span>'+b[0]+'</span><strong>'+b[1]+'</strong><div class="muted">'+b[2]+'</div><div class="muted" style="font-size:10px;margin-top:3px">'+b[4]+'</div>'+(b[3]?'<div class="done">ได้รับแล้ว ✓</div>':'<div class="muted">ยังไม่ปลดล็อก</div>')+'</div>').join("");
 const ms=[["เช็กอินร้านแรก",1],["เช็กอินครบ 5 ครั้ง",5],["เช็กอินครบ 10 ครั้ง",10],["พิชิต 20 ร้าน",20]];
 document.getElementById("missions").innerHTML=ms.map(m=>'<div class="mission"><span>'+m[0]+'</span><span class="'+(checkins.length>=m[1]?'done':'muted')+'">'+Math.min(checkins.length,m[1])+'/'+m[1]+' '+(checkins.length>=m[1]?'✓':'')+'</span></div>').join("");
