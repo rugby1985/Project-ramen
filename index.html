@@ -707,7 +707,7 @@ initRamenMap();
    $("communityStatus").textContent=visible.length?(selected==="ทั้งหมด"?"แสดงเฉพาะร้านที่ผ่านการอนุมัติแล้ว":"แสดงร้านในจังหวัด"+selected):"ไม่พบร้านที่ผ่านการอนุมัติในจังหวัด"+selected;
    $("communityCards").innerHTML=visible.map(s=>{
    const rs=reviews.filter(r=>r.shop_id===s.id),avg=rs.length?(rs.reduce((a,b)=>a+b.rating,0)/rs.length).toFixed(1):"ยังไม่มีคะแนน";
-   return '<article class="community-card"><h3>'+escHtml(s.name)+'</h3><div class="muted">📍 '+escHtml([s.area,s.province].filter(Boolean).join(" · "))+'</div>'+photoGallery(s.image_urls)+'<p>'+escHtml(s.description||"")+'</p><div class="stars">★ '+avg+' <span class="muted">('+rs.length+' รีวิว)</span></div><div class="review-list">'+rs.slice(0,2).map(r=>'<p><span class="stars">'+('★'.repeat(Number(r.rating)))+'</span> — '+escHtml(r.comment)+'<br><span class="muted">'+escHtml(r.reviewer_name||"สมาชิก")+'</span></p>'+photoGallery(r.image_urls)).join("")+'</div><div class="pending-actions"><button class="btn" data-checkin-shop="'+s.id+'" data-name="'+escHtml(s.name)+'" data-address="'+escHtml([s.area,s.province,s.address].filter(Boolean).join(" · "))+'" data-maps="'+escHtml(s.google_maps_url||"")+'">🍜 เช็กอิน + ให้คะแนน</button>'+(s.google_maps_url?'<a class="secondary" target="_blank" rel="noopener" href="'+escHtml(s.google_maps_url)+'">แผนที่</a>':"")+'</div></article>';
+   return '<article class="community-card" data-approved-province="'+escHtml(s.province||"")+'"><h3>'+escHtml(s.name)+'</h3><div class="muted">📍 '+escHtml([s.area,s.province].filter(Boolean).join(" · "))+'</div>'+photoGallery(s.image_urls)+'<p>'+escHtml(s.description||"")+'</p><div class="stars">★ '+avg+' <span class="muted">('+rs.length+' รีวิว)</span></div><div class="review-list">'+rs.slice(0,2).map(r=>'<p><span class="stars">'+('★'.repeat(Number(r.rating)))+'</span> — '+escHtml(r.comment)+'<br><span class="muted">'+escHtml(r.reviewer_name||"สมาชิก")+'</span></p>'+photoGallery(r.image_urls)).join("")+'</div><div class="pending-actions"><button class="btn" data-checkin-shop="'+s.id+'" data-name="'+escHtml(s.name)+'" data-address="'+escHtml([s.area,s.province,s.address].filter(Boolean).join(" · "))+'" data-maps="'+escHtml(s.google_maps_url||"")+'">🍜 เช็กอิน + ให้คะแนน</button>'+(s.google_maps_url?'<a class="secondary" target="_blank" rel="noopener" href="'+escHtml(s.google_maps_url)+'">แผนที่</a>':"")+'</div></article>';
    }).join("");
   };
   window.renderCommunityProvinceFilter();
@@ -1442,6 +1442,43 @@ function (){
   setTimeout(()=>mapInstance.invalidateSize(),250);
   if(status)status.textContent="ร้านที่ผ่านการอนุมัติ · แสดงหมุด "+markers.length+" ร้าน";
  }catch(error){console.error("Approved shop map error",error);if(status)status.textContent="แสดงตำแหน่งร้านไม่สำเร็จ: "+error.message;}
+})();
+</script>
+
+<script id="approved-community-discovery-filter">
+(()=>{
+ const norm=v=>String(v||"").trim().toLocaleLowerCase("th").replace(/\s+/g,"");
+ const provinceFor=button=>button?.dataset?.cat||button?.textContent?.trim()||"ทั้งหมด";
+ function sync(){
+  const source=document.getElementById("communityCards"),target=document.getElementById("cards"),count=document.getElementById("count"),status=document.getElementById("communityStatus"),counter=document.getElementById("communityCount");
+  if(!source||!target)return;
+  const active=document.querySelector('.chip.active[data-cat],button[data-cat].active');
+  const selected=provinceFor(active);
+  const all=[...source.querySelectorAll('.community-card[data-approved-province]')];
+  if(!all.length)return;
+  const visible=all.filter(card=>{
+   const p=norm(card.dataset.approvedProvince);
+   if(selected==="ทั้งหมด"||selected==="รายการโปรด")return true;
+   if(selected==="กรุงเทพฯ")return p==="กรุงเทพมหานคร"||p==="กรุงเทพฯ"||p==="bangkok";
+   if(selected==="ชลบุรี")return p==="ชลบุรี"||p==="chonburi";
+   return p===norm(selected);
+  });
+  target.innerHTML=visible.map(card=>'<article class="community-card">'+card.innerHTML+'</article>').join("");
+  if(count)count.textContent=visible.length+" ร้าน";
+  if(counter)counter.textContent=visible.length+" ร้าน";
+  if(status)status.textContent=visible.length?(selected==="ทั้งหมด"?"แสดงร้านที่ผ่านการอนุมัติแล้ว":"แสดงร้านในจังหวัด "+selected):"ไม่พบร้านที่ผ่านการอนุมัติในจังหวัด "+selected;
+  target.querySelectorAll("[data-checkin-shop]").forEach(button=>button.addEventListener("click",()=>{
+   if(window.openRamenCheckin)window.openRamenCheckin({dataset:{placeId:button.dataset.checkinShop,placeName:button.dataset.name,placeAddress:button.dataset.address,mapsUrl:button.dataset.maps}});
+   else alert("ระบบเช็กอินกำลังโหลด กรุณารีเฟรชหน้าเว็บ");
+  }));
+ }
+ document.addEventListener("click",event=>{
+  const button=event.target.closest('button[data-cat],.chip');
+  if(!button)return;
+  setTimeout(sync,0);
+ });
+ const watch=()=>{const source=document.getElementById("communityCards");if(source){new MutationObserver(()=>sync()).observe(source,{childList:true,subtree:true});sync();return true;}return false;};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watch,{once:true});else watch();
 })();
 </script>
 
