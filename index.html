@@ -348,7 +348,7 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
   </div>
 </section></div>
 <div class="modal" id="communityShopModal"><div class="dialog"><h2>ส่งร้านราเมงใหม่</h2>
-<form id="communityShopForm" class="community-form">
+<form id="communityShopForm" class="community-form" novalidate>
 <label>ชื่อร้าน *<input name="name" maxlength="150" required=""></label>
 <label>จังหวัด *<input name="province" maxlength="100" required=""></label>
 <label>ย่าน / ที่ตั้ง<input name="area" maxlength="150"></label>
@@ -361,7 +361,7 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
 <div class="shop-coordinates"><label>ละติจูด (Latitude)<input type="number" name="latitude" step="any" inputmode="decimal" placeholder="เช่น 13.7563" required></label><label>ลองจิจูด (Longitude)<input type="number" name="longitude" step="any" inputmode="decimal" placeholder="เช่น 100.5018" required></label></div>
 <label>รายละเอียดร้าน<textarea name="description" maxlength="1000" rows="3"></textarea></label>
 <label>รูปภาพร้าน (สูงสุด 5 รูป)<input name="shop_photos" type="file" accept="image/jpeg,image/png,image/webp" multiple=""></label><div class="upload-help">JPG, PNG หรือ WebP · ไม่เกิน 5 MB ต่อรูป</div>
-<div class="rowbtn"><button type="button" class="select" id="closeCommunityShop">ยกเลิก</button><button class="btn">ส่งให้ผู้ดูแลตรวจสอบ</button></div>
+<div class="rowbtn"><button type="button" class="select" id="closeCommunityShop">ยกเลิก</button><button type="submit" class="btn" id="submitCommunityShop">ส่งให้ผู้ดูแลตรวจสอบ</button></div>
 <div id="shopSubmitMessage" class="status"></div>
 </form></div></div>
 <div class="modal" id="communityReviewModal"><div class="dialog"><h2 id="reviewShopTitle">เขียนรีวิว</h2>
@@ -731,11 +731,32 @@ initRamenMap();
  $("closeCommunityReview").onclick=()=>{const m=$("communityReviewModal");m.classList.remove("open");m.style.display="none";m.style.visibility="hidden";m.style.opacity="0";};
  $("communityReviewModal").addEventListener("click",event=>{if(event.target===$("communityReviewModal")){$("closeCommunityReview").click();}});
  $("communityShopForm").onsubmit=async e=>{
-  e.preventDefault();const f=new FormData(e.target);
-  const payload={name:f.get("name").trim(),province:f.get("province").trim(),area:f.get("area").trim()||null,address:f.get("address").trim()||null,google_maps_url:f.get("maps").trim()||null,description:f.get("description").trim()||null,latitude:Number(f.get("latitude")),longitude:Number(f.get("longitude")),country:"Thailand",data_source:"community",status:"pending"};
-  if(!Number.isFinite(payload.latitude)||!Number.isFinite(payload.longitude)){$("shopSubmitMessage").textContent="กรุณาปักหมุดตำแหน่งร้านบนแผนที่ก่อนส่ง";return;}
-  $("shopSubmitMessage").textContent="กำลังอัปโหลดรูปและส่งข้อมูล...";
-  try{payload.image_urls=await uploadPhotos(e.target.elements.shop_photos,"shops",5);const {error}=await client.from("ramen_shops").insert(payload);if(error)throw error;$("shopSubmitMessage").textContent="ส่งร้านเรียบร้อยแล้ว! ข้อมูลและรูปภาพอยู่ระหว่างรอผู้ดูแลอนุมัติ";e.target.reset();setTimeout(()=>$("communityShopModal").classList.remove("open"),1800);}catch(error){$("shopSubmitMessage").textContent="ส่งไม่สำเร็จ: "+error.message;}
+  e.preventDefault();
+  const form=e.currentTarget,msg=$("shopSubmitMessage"),btn=$("submitCommunityShop"),f=new FormData(form);
+  const name=String(f.get("name")||"").trim(),province=String(f.get("province")||"").trim();
+  const latText=String(f.get("latitude")||"").trim(),lngText=String(f.get("longitude")||"").trim();
+  const latitude=latText===""?NaN:Number(latText),longitude=lngText===""?NaN:Number(lngText);
+  if(!name||!province){msg.textContent="กรุณากรอกชื่อร้านและจังหวัดให้ครบ";msg.scrollIntoView({behavior:"smooth",block:"center"});return;}
+  if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||latitude < -90||latitude > 90||longitude < -180||longitude > 180){msg.textContent="กรุณาเลือกหมุดบนแผนที่ หรือกรอก Latitude และ Longitude ให้ถูกต้อง";$("shopLocationPicker").scrollIntoView({behavior:"smooth",block:"center"});return;}
+  const payload={name,province,area:String(f.get("area")||"").trim()||null,address:String(f.get("address")||"").trim()||null,google_maps_url:String(f.get("maps")||"").trim()||null,description:String(f.get("description")||"").trim()||null,latitude,longitude,country:"Thailand",data_source:"community",status:"pending"};
+  if(btn){btn.disabled=true;btn.textContent="กำลังส่งข้อมูล...";}
+  msg.textContent="กำลังอัปโหลดรูปและบันทึกร้าน กรุณารอสักครู่...";
+  try{
+   payload.image_urls=await uploadPhotos(form.elements.shop_photos,"shops",5);
+   const {data,error}=await client.from("ramen_shops").insert(payload).select("id,name,status").single();
+   if(error)throw error;
+   msg.textContent="ส่งร้านสำเร็จแล้ว! ร้าน "+(data?.name||name)+" อยู่ในรายการรอผู้ดูแลอนุมัติ";
+   msg.scrollIntoView({behavior:"smooth",block:"center"});
+   form.reset();
+   $("shopLocationStatus").textContent="ส่งข้อมูลแล้ว";
+   setTimeout(()=>$("communityShopModal").classList.remove("open"),2600);
+  }catch(error){
+   console.error("Community shop submission failed",error);
+   msg.textContent="ส่งไม่สำเร็จ: "+(error?.message||"เกิดข้อผิดพลาด กรุณาลองใหม่");
+   msg.scrollIntoView({behavior:"smooth",block:"center"});
+  }finally{
+   if(btn){btn.disabled=false;btn.textContent="ส่งให้ผู้ดูแลตรวจสอบ";}
+  }
  };
  $("communityReviewForm").onsubmit=async e=>{
   e.preventDefault();const f=new FormData(e.target);
