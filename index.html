@@ -702,7 +702,7 @@ initRamenMap();
    $("communityStatus").textContent=visible.length?(selected==="ทั้งหมด"?"แสดงเฉพาะร้านที่ผ่านการอนุมัติแล้ว":"แสดงร้านในจังหวัด"+selected):"ไม่พบร้านที่ผ่านการอนุมัติในจังหวัด"+selected;
    $("communityCards").innerHTML=visible.map(s=>{
    const rs=reviews.filter(r=>r.shop_id===s.id),avg=rs.length?(rs.reduce((a,b)=>a+b.rating,0)/rs.length).toFixed(1):"ยังไม่มีคะแนน";
-   return '<article class="community-card" data-approved-province="'+escHtml(s.province||"")+'"><h3>'+escHtml(s.name)+'</h3><div class="muted">📍 '+escHtml([s.area,s.province].filter(Boolean).join(" · "))+'</div>'+photoGallery(s.image_urls)+'<p>'+escHtml(s.description||"")+'</p><div class="stars">★ '+avg+' <span class="muted">('+rs.length+' รีวิว)</span></div><div class="review-list">'+rs.slice(0,2).map(r=>'<p><span class="stars">'+('★'.repeat(Number(r.rating)))+'</span> — '+escHtml(r.comment)+'<br><span class="muted">'+escHtml(r.reviewer_name||"สมาชิก")+'</span></p>'+photoGallery(r.image_urls)).join("")+'</div><div class="pending-actions"><button class="btn" data-checkin-shop="'+s.id+'" data-name="'+escHtml(s.name)+'" data-address="'+escHtml([s.area,s.province,s.address].filter(Boolean).join(" · "))+'" data-maps="'+escHtml(s.google_maps_url||"")+'">🍜 เช็กอิน + ให้คะแนน</button>'+(s.google_maps_url?'<a class="secondary" target="_blank" rel="noopener" href="'+escHtml(s.google_maps_url)+'">แผนที่</a>':"")+'</div></article>';
+   return '<article class="community-card" data-shop-id="'+escHtml(s.id)+'" data-approved-province="'+escHtml(s.province||"")+'"><h3>'+escHtml(s.name)+'</h3><div class="muted">📍 '+escHtml([s.area,s.province].filter(Boolean).join(" · "))+'</div>'+photoGallery(s.image_urls)+'<p>'+escHtml(s.description||"")+'</p><div class="stars">★ '+avg+' <span class="muted">('+rs.length+' รีวิว)</span></div><div class="review-list">'+rs.slice(0,2).map(r=>'<p><span class="stars">'+('★'.repeat(Number(r.rating)))+'</span> — '+escHtml(r.comment)+'<br><span class="muted">'+escHtml(r.reviewer_name||"สมาชิก")+'</span></p>'+photoGallery(r.image_urls)).join("")+'</div><div class="pending-actions"><button class="btn" data-checkin-shop="'+s.id+'" data-name="'+escHtml(s.name)+'" data-address="'+escHtml([s.area,s.province,s.address].filter(Boolean).join(" · "))+'" data-maps="'+escHtml(s.google_maps_url||"")+'">🍜 เช็กอิน + ให้คะแนน</button>'+(s.google_maps_url?'<a class="secondary" target="_blank" rel="noopener" href="'+escHtml(s.google_maps_url)+'">แผนที่</a>':"")+'</div></article>';
    }).join("");
   };
   window.renderCommunityProvinceFilter();
@@ -1441,5 +1441,40 @@ function (){
 </script>
 
 
+
+<script id="community-favorites-and-discovery">
+(()=>{
+ const STORE="rg-community-favorites-v1";
+ const read=()=>{try{return JSON.parse(localStorage.getItem(STORE)||"[]").map(String)}catch(e){return[]}};
+ const write=ids=>localStorage.setItem(STORE,JSON.stringify([...new Set(ids.map(String))]));
+ const norm=v=>String(v||"").trim().toLocaleLowerCase("th").replace(/\s+/g,"");
+ const getSelected=()=>document.querySelector('button[data-cat].active')?.dataset.cat||"ทั้งหมด";
+ function render(){
+  const cards=[...document.querySelectorAll("#communityCards .community-card[data-shop-id]")],selected=getSelected(),saved=read(),visible=cards.filter(card=>{
+   const id=String(card.dataset.shopId||""),p=norm(card.dataset.approvedProvince||card.textContent);
+   if(selected==="รายการโปรด")return saved.includes(id);
+   if(selected==="ทั้งหมด")return true;
+   if(selected==="กรุงเทพฯ")return p.includes("กรุงเทพมหานคร")||p.includes("กรุงเทพฯ")||p.includes("bangkok");
+   if(selected==="ชลบุรี")return p.includes("ชลบุรี")||p.includes("chonburi");
+   return p.includes(norm(selected));
+  });
+  const target=document.getElementById("cards"),count=document.getElementById("count"),status=document.getElementById("status");if(!target)return;
+  target.innerHTML=visible.map(card=>{
+   const copy=card.cloneNode(true),id=String(card.dataset.shopId||"");
+   const h=document.createElement("button");h.type="button";h.className="community-favorite-toggle";h.dataset.favoriteShop=id;h.textContent=saved.includes(id)?"♥ ร้านโปรดแล้ว":"♡ บันทึกร้านโปรด";h.style.cssText="margin:10px 0;padding:9px 14px;border:1px solid #d8c9ad;border-radius:10px;background:#fff;color:#79551e;font:inherit";
+   copy.insertBefore(h,copy.firstChild);return copy.outerHTML;
+  }).join("")||(selected==="รายการโปรด"?"<div class='empty'>ยังไม่มีร้านโปรด กด ♡ บันทึกร้านโปรดบนการ์ดร้าน</div>":"<div class='empty'>ไม่พบร้านในจังหวัดนี้</div>");
+  if(count)count.textContent=visible.length+" ร้าน";
+  if(status)status.textContent=selected==="รายการโปรด"?"ร้านโปรดของฉัน · "+visible.length+" ร้าน":selected==="ทั้งหมด"?"ร้านที่ผ่านการอนุมัติแล้ว":"ร้านในจังหวัด "+selected;
+ }
+ document.addEventListener("click",ev=>{
+  const heart=ev.target.closest("[data-favorite-shop]");
+  if(heart){ev.preventDefault();ev.stopPropagation();const id=String(heart.dataset.favoriteShop),saved=read();write(saved.includes(id)?saved.filter(x=>x!==id):[...saved,id]);render();return;}
+  const chip=ev.target.closest("button[data-cat]");if(chip)setTimeout(render,0);
+ });
+ const start=()=>{const el=document.getElementById("communityCards");if(!el)return;new MutationObserver(()=>render()).observe(el,{childList:true,subtree:true});render();};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script>
 
 </body></html>
