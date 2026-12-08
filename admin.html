@@ -39,12 +39,16 @@
  }
  async function load(){
   $("dashboardMsg").textContent="กำลังโหลดรายการ...";
-  const [reviews,shops]=await Promise.all([
+  $("coverShops").textContent="กำลังโหลด...";
+  const [reviews,shops,allShops]=await Promise.all([
    db.from("ramen_reviews").select("*,ramen_shops(name)").order("created_at",{ascending:false}).limit(200),
-   db.from("ramen_shops").select("*").eq("status","pending").order("created_at",{ascending:true})
+   db.from("ramen_shops").select("*").eq("status","pending").order("created_at",{ascending:true}),
+   db.from("ramen_shops").select("*").eq("status","approved").order("name",{ascending:true})
   ]);
-  await renderRows("allReviews",reviews,"review");await renderRows("pendingShops",shops,"shop");
-  $("dashboardMsg").textContent=[reviews.error,shops.error].filter(Boolean).map(e=>e.message).join(" | ");
+  await renderRows("allReviews",reviews,"review");
+  await renderRows("pendingShops",shops,"shop");
+  await renderCoverShops(allShops,reviews);
+  $("dashboardMsg").textContent=[reviews.error,shops.error,allShops.error].filter(Boolean).map(e=>e.message).join(" | ");
  }
  async function renderCoverShops(shopResult,reviewResult){
   const el=$("coverShops");coverChoices.clear();
