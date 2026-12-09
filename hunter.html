@@ -27,6 +27,26 @@ main{max-width:1050px;margin:26px auto;padding:0 16px 48px}.hero{background:line
 <section class="panel"><h2 style="margin:0 0 8px">📜 ภารกิจนักล่า</h2><div id="missions"></div></section>
 <section class="panel" id="founderPanel" style="display:none;background:#2d211d;color:#ffe6a6;border-color:#bd8b35"><div class="row"><div><div class="kicker">ADMIN ONLY</div><h2 style="margin:4px 0">👑 Founder · Master Hunter</h2><div style="color:#f4d9a0">สิทธิ์พิเศษสำหรับผู้ก่อตั้ง RamenThai</div></div><div style="font-size:48px">👑</div></div></section>
 <div class="muted" style="text-align:center;margin:18px 0">XP ในรุ่นเริ่มต้นนี้คำนวณจากเช็กอินที่บันทึกในบัญชีสมาชิก · รีวิวจะเริ่มนับเมื่อระบบรีวิวผูกกับบัญชีผู้เขียนอย่างสมบูรณ์</div>
+
+<section class="panel" id="shareHunterPanel">
+ <div class="row"><div><h2 style="margin:0">📣 แชร์เส้นทางนักล่า</h2><div class="muted">สร้างการ์ดของคุณ แล้วชวนเพื่อนมาเป็นนักล่าราเมงด้วยกัน</div></div><span class="pill">SHARE YOUR HUNT</span></div>
+ <div class="share-actions">
+  <button type="button" data-hunter-card="profile">🦝 การ์ดนักล่า</button>
+  <button type="button" data-hunter-card="achievement">🏅 การ์ดความสำเร็จ</button>
+  <button type="button" data-hunter-card="checkin">🍜 การ์ดเช็กอินล่าสุด</button>
+ </div>
+ <canvas id="hunterShareCanvas" width="1080" height="1350" aria-label="ตัวอย่างการ์ดสำหรับแชร์"></canvas>
+ <div class="share-actions"><button type="button" id="hunterShareButton" class="share-primary" disabled>แชร์ / บันทึกภาพ</button><button type="button" id="hunterCopyButton" disabled>คัดลอกลิงก์ชวนเพื่อน</button></div>
+ <div class="muted" id="hunterShareStatus" role="status">เลือกประเภทการ์ดเพื่อสร้างภาพสำหรับแชร์</div>
+</section>
+<style>
+#shareHunterPanel .share-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+#shareHunterPanel button{border:1px solid #ead9bd;background:#fff8ed;color:#7d422b}
+#shareHunterPanel button.share-primary{background:#b84a35;color:#fff;border-color:#b84a35}
+#hunterShareCanvas{display:none;width:min(100%,360px);height:auto;margin:12px auto;border-radius:14px;box-shadow:0 8px 25px #5b321522;background:#17243a}
+#hunterShareCanvas.ready{display:block}
+#shareHunterPanel button:disabled{opacity:.45;cursor:not-allowed}
+</style>
 </main>
 <script>
 (function(){
@@ -130,4 +150,76 @@ window.selectHunterAvatar=async function(index){
 };
 init();db.auth.onAuthStateChange(()=>init());
 })();
-</script></body></html>
+</script>
+<script id="hunter-social-share">
+(()=> {
+ const URL="https://qyibdzjevcwxlofvtrdd.supabase.co",KEY="sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1";
+ const canvas=document.getElementById("hunterShareCanvas"),ctx=canvas?.getContext("2d"),status=document.getElementById("hunterShareStatus");
+ if(!canvas||!ctx)return;
+ const db=window.supabase.createClient(URL,KEY);
+ const site=location.origin+"/";
+ let latestShop="ร้านราเมงที่คุณไปพิชิต",latestDate="",latestPhoto="",userName="นักล่าราเมง",shareType="profile";
+ let ready=false;
+ const $=id=>document.getElementById(id);
+ const text=(id,fallback)=>$(id)?.textContent?.trim()||fallback;
+ const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ function rounded(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();}
+ function wrap(value,maxWidth,lineHeight,maxLines=3){const words=String(value||"").split(" ");let line="",lines=[];for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);lines.slice(0,maxLines).forEach((v,i)=>ctx.fillText(v,90,770+i*lineHeight));}
+ function draw(kind){
+  shareType=kind;ready=false;ctx.clearRect(0,0,1080,1350);
+  const bg=ctx.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,"#17243a");bg.addColorStop(.65,"#26364d");bg.addColorStop(1,"#5b442b");ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
+  ctx.fillStyle="#e9bb61";ctx.font="900 34px system-ui";ctx.fillText("RAMEN HUNTER",78,105);
+  ctx.fillStyle="#ffffff";ctx.font="800 68px system-ui";ctx.fillText(kind==="profile"?"MY HUNTER CARD":kind==="achievement"?"HUNTER ACHIEVEMENT":"LATEST CHECK-IN",78,205);
+  rounded(65,265,950,690,38,"#ffffff");
+  const img=new Image();img.onload=()=>{ctx.drawImage(img,115,320,330,360);finish();};img.onerror=finish;
+  const avatar=$("avatar")?.querySelector("img")?.src||site+"assets/01_Rookie.png";img.src=avatar;
+  function finish(){
+   ctx.fillStyle="#2b3443";ctx.font="900 48px system-ui";ctx.fillText(userName.slice(0,22),490,385);
+   ctx.fillStyle="#a56e22";ctx.font="700 30px system-ui";ctx.fillText(text("rankName","Rookie Hunter"),490,445);
+   ctx.fillStyle="#242321";ctx.font="800 38px system-ui";
+   if(kind==="profile"){
+    ctx.fillText(text("shops","0")+" ร้านที่พิชิต",115,770);
+    ctx.fillText(text("checkins","0")+" เช็กอิน",115,840);
+    ctx.fillText(text("xp","0 XP"),115,910);
+   }else if(kind==="achievement"){
+    ctx.fillText("ปลดล็อก "+text("badgesCount","0")+" เหรียญรางวัล",115,770);
+    ctx.font="700 31px system-ui";ctx.fillText("ยศปัจจุบัน · "+text("rankName","Rookie Hunter"),115,845);
+    ctx.fillText("เดินหน้าพิชิตราเมงต่อไป!",115,910);
+   }else{
+    ctx.fillText("พิชิตแล้ว: "+latestShop.slice(0,24),115,770);
+    ctx.font="700 30px system-ui";ctx.fillText(latestDate||"บันทึกการเดินทางของฉัน",115,840);
+    ctx.fillText("อีกหนึ่งร้านในเส้นทางนักล่า",115,910);
+   }
+   rounded(65,1010,950,245,28,"#f6e8c9");
+   ctx.fillStyle="#493522";ctx.font="800 38px system-ui";ctx.fillText("ออกล่าราเมงไปด้วยกัน!",105,1090);
+   ctx.font="600 27px system-ui";ctx.fillText("ร่วมเป็นนักล่าคนต่อไปที่ Ramen Hunter",105,1145);
+   ctx.fillStyle="#9b4a31";ctx.font="700 27px system-ui";ctx.fillText("ramen-guide-thailand.vercel.app",105,1205);
+   ctx.fillStyle="#e9bb61";ctx.font="800 27px system-ui";ctx.fillText("EAT  •  EXPLORE  •  CONQUER",245,1310);
+   canvas.classList.add("ready");$("hunterShareButton").disabled=false;$("hunterCopyButton").disabled=false;ready=true;
+   status.textContent="สร้างการ์ดเรียบร้อยแล้ว · กดแชร์ / บันทึกภาพได้เลย";
+  }
+ }
+ async function loadLatest(){
+  try{
+   const {data:{user}}=await db.auth.getUser();if(!user)return;
+   userName=user.user_metadata?.display_name||user.user_metadata?.full_name||user.email?.split("@")[0]||"นักล่าราเมง";
+   const {data}=await db.from("ramen_checkins").select("place_id,created_at,photo_urls").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+   if(data){latestDate=new Date(data.created_at).toLocaleDateString("th-TH",{dateStyle:"medium"});latestPhoto=Array.isArray(data.photo_urls)?data.photo_urls[0]||"":"";if(data.place_id){const shop=await db.from("ramen_shops").select("name").eq("id",data.place_id).maybeSingle();if(shop.data?.name)latestShop=shop.data.name;}}
+  }catch(e){console.warn("Could not load latest hunter check-in",e);}
+ }
+ document.querySelectorAll("[data-hunter-card]").forEach(b=>b.addEventListener("click",()=>draw(b.dataset.hunterCard)));
+ $("hunterShareButton")?.addEventListener("click",async()=>{
+  if(!ready)return;canvas.toBlob(async blob=>{
+   if(!blob){status.textContent="สร้างไฟล์ภาพไม่สำเร็จ";return;}
+   const file=new File([blob],"ramen-hunter-card.png",{type:"image/png"});
+   try{
+    if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({files:[file],title:"My Ramen Hunter Card",text:"มาร่วมเป็นนักล่าราเมงด้วยกัน! "+site});status.textContent="เปิดเมนูแชร์แล้ว";}
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ramen-hunter-card.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);status.textContent="บันทึกภาพลงอุปกรณ์แล้ว สามารถนำไปแชร์ต่อได้";}
+   }catch(e){if(e.name!=="AbortError")status.textContent="แชร์ไม่สำเร็จ กรุณาลองบันทึกภาพอีกครั้ง";}
+  },"image/png");
+ });
+ $("hunterCopyButton")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(site+"?member=1");status.textContent="คัดลอกลิงก์ชวนเพื่อนแล้ว ✓";}catch(e){status.textContent="คัดลอกไม่สำเร็จ กรุณาคัดลอกลิงก์นี้: "+site;}});
+ loadLatest().then(()=>{draw("profile");});
+})();
+</script>
+</body></html>
