@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171714"><title>โปสเตอร์ชวนล่าราเมง | Ramen Hunter</title>
+<style>
+:root{--ink:#201f1b;--gold:#e9bb61;--red:#b84a35;--paper:#faf7ef}
+*{box-sizing:border-box}body{margin:0;background:#eeeae1;color:var(--ink);font-family:system-ui,"Noto Sans Thai",sans-serif}
+.top{background:#171714;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}.top a{color:inherit;text-decoration:none;font-weight:800}.wrap{max-width:900px;margin:24px auto;padding:0 16px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.btn{border:0;border-radius:8px;padding:11px 16px;font-weight:800;cursor:pointer;background:var(--red);color:#fff}.btn.alt{background:#292821}
+.poster{position:relative;overflow:hidden;min-height:680px;background:var(--paper);border:10px solid #201f1b;padding:34px 28px;display:grid;grid-template-columns:1fr 230px;gap:20px;align-items:center;box-shadow:0 12px 36px #0002}
+.poster:before{content:"";position:absolute;inset:12px;border:1px solid #c9a15e;pointer-events:none}
+.kicker{color:#a06d2e;letter-spacing:4px;font-size:13px;font-weight:900}.brand{font-size:clamp(36px,7vw,66px);line-height:1;font-weight:1000;letter-spacing:1px;margin:18px 0}.brand span{color:var(--red)}h1{font-size:clamp(29px,5vw,48px);line-height:1.2;margin:0 0 18px}.lead{font-size:19px;line-height:1.7;color:#514b40}.steps{margin:25px 0;padding:0;list-style:none;display:grid;gap:13px;font-size:17px;font-weight:750}.steps li{display:flex;gap:12px;align-items:center}.num{background:#201f1b;color:var(--gold);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;flex:none}.qrbox{background:#fff;padding:15px;border:2px solid #d6c49f;border-radius:12px;text-align:center;position:relative;z-index:1}.qrbox img{width:100%;height:auto;display:block;image-rendering:pixelated}.qrbox strong{display:block;margin-top:10px;font-size:16px}.url{font-size:11px;color:#777;overflow-wrap:anywhere;margin-top:5px}.mascot{font-size:74px;text-align:center;margin:10px 0}.bottom{grid-column:1/-1;border-top:1px solid #d8c9ad;padding-top:16px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:800}.bottom span{color:var(--red)}
+@media(max-width:650px){.poster{grid-template-columns:1fr;min-height:unset;padding:28px 22px}.qrbox{max-width:220px;margin:auto}.bottom{grid-column:auto;flex-direction:column;text-align:center}.mascot{font-size:56px}}
+@media print{body{background:#fff}.top,.actions{display:none!important}.wrap{max-width:none;margin:0;padding:0}.poster{min-height:100vh;box-shadow:none;border-width:8px;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head>
+<body>
+<header class="top"><a href="/">🍜 RAMEN HUNTER</a><a href="/">กลับหน้าเว็บไซต์ ←</a></header>
+<main class="wrap">
+<div class="actions"><button class="btn" onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button><button class="btn alt" onclick="navigator.clipboard?.writeText(location.origin).then(()=>alert('คัดลอกลิงก์เว็บไซต์แล้ว')).catch(()=>alert(location.origin))">คัดลอกลิงก์เว็บไซต์</button></div>
+<section class="poster" aria-label="โปสเตอร์ Ramen Hunter">
+<div>
+<div class="kicker">THE RAMEN HUNTER COMMUNITY</div>
+<div class="brand">RAMEN <span>HUNTER</span></div>
+<h1>ชามนี้…<br>คุณต้องไปพิชิต! 🍜</h1>
+<p class="lead">ค้นหาร้านราเมง เช็กอิน แชร์รูปชามโปรด และสะสมประสบการณ์นักล่าราเมงไปด้วยกัน</p>
+<ul class="steps"><li><span class="num">1</span> สแกน QR Code เพื่อเข้าเว็บไซต์</li><li><span class="num">2</span> ค้นหาร้านราเมงใกล้คุณ</li><li><span class="num">3</span> เช็กอินและแบ่งปันรีวิว</li></ul>
+</div>
+<div>
+<div class="mascot">🦝</div>
+<div class="qrbox"><img id="qr" alt="QR Code เข้าเว็บไซต์ Ramen Hunter"><strong>สแกนเพื่อเริ่มล่า!</strong><div class="url" id="siteUrl"></div></div>
+</div>
+<div class="bottom"><div>ค้นพบร้านใหม่ · เช็กอิน · สะสมอันดับ</div><div><span>YOUR NEXT BOWL</span> IS WAITING.</div></div>
+</section>
+<p style="text-align:center;color:#6f6a60;font-size:13px">หน้านี้ออกแบบสำหรับพิมพ์ติดหน้าร้านหรือแชร์ออนไลน์ · ใช้ปุ่ม “พิมพ์ / บันทึกเป็น PDF” เพื่อบันทึกโปสเตอร์</p>
+</main>
+<script>
+const target=new URL("/",location.origin).href;
+document.getElementById("siteUrl").textContent=location.host;
+document.getElementById("qr").src="https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=8&data="+encodeURIComponent(target);
+</script></body></html>
