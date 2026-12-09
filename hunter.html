@@ -84,6 +84,7 @@ const weekend=checkins.filter(x=>[0,6].includes(new Date(x.created_at).getDay())
 const morning=checkins.filter(x=>new Date(x.created_at).getHours()<9).length;
 const midnight=checkins.filter(x=>new Date(x.created_at).getHours()>=22).length;
 const badgeData=[
+["📣","First Share","แชร์การ์ด Ramen Hunter ครั้งแรก",!!user?.user_metadata?.hunter_first_share_at,"Bronze"],
 ["📍","First Hunt","เช็กอินร้านแรก",checkins.length>=1,"Bronze"],
 ["🍜","Ramen Rookie","เช็กอิน 5 ครั้ง",checkins.length>=5,"Bronze"],
 ["🔥","Noodle Lover","เช็กอิน 10 ครั้ง",checkins.length>=10,"Silver"],
@@ -148,6 +149,7 @@ window.selectHunterAvatar=async function(index){
  if(error){selectedAvatar=previous;render(currentXp,currentCheckins,currentUser);status.textContent="บันทึกไม่สำเร็จ: "+error.message;return;}
  status.textContent="บันทึกรูปโปรไฟล์แล้ว ✓";
 };
+window.addEventListener("hunter:first-share-earned",()=>init());
 init();db.auth.onAuthStateChange(()=>init());
 })();
 </script>
@@ -207,14 +209,15 @@ init();db.auth.onAuthStateChange(()=>init());
    if(data){latestDate=new Date(data.created_at).toLocaleDateString("th-TH",{dateStyle:"medium"});latestPhoto=Array.isArray(data.photo_urls)?data.photo_urls[0]||"":"";if(data.place_id){const shop=await db.from("ramen_shops").select("name").eq("id",data.place_id).maybeSingle();if(shop.data?.name)latestShop=shop.data.name;}}
   }catch(e){console.warn("Could not load latest hunter check-in",e);}
  }
+ async function recordFirstShare(){try{const {data:{user}}=await db.auth.getUser();if(!user||user.user_metadata?.hunter_first_share_at)return;const {error}=await db.auth.updateUser({data:{hunter_first_share_at:new Date().toISOString()}});if(!error)window.dispatchEvent(new Event("hunter:first-share-earned"));}catch(e){console.warn("Could not record first share badge",e);}}
  document.querySelectorAll("[data-hunter-card]").forEach(b=>b.addEventListener("click",()=>draw(b.dataset.hunterCard)));
  $("hunterShareButton")?.addEventListener("click",async()=>{
   if(!ready)return;canvas.toBlob(async blob=>{
    if(!blob){status.textContent="สร้างไฟล์ภาพไม่สำเร็จ";return;}
    const file=new File([blob],"ramen-hunter-card.png",{type:"image/png"});
    try{
-    if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({files:[file],title:"My Ramen Hunter Card",text:"มาร่วมเป็นนักล่าราเมงด้วยกัน! "+site});status.textContent="เปิดเมนูแชร์แล้ว";}
-    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ramen-hunter-card.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);status.textContent="บันทึกภาพลงอุปกรณ์แล้ว สามารถนำไปแชร์ต่อได้";}
+    if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({files:[file],title:"My Ramen Hunter Card",text:"มาร่วมเป็นนักล่าราเมงด้วยกัน! "+site});await recordFirstShare();status.textContent="เปิดเมนูแชร์แล้ว";}
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ramen-hunter-card.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);await recordFirstShare();status.textContent="บันทึกภาพลงอุปกรณ์แล้ว สามารถนำไปแชร์ต่อได้";}
    }catch(e){if(e.name!=="AbortError")status.textContent="แชร์ไม่สำเร็จ กรุณาลองบันทึกภาพอีกครั้ง";}
   },"image/png");
  });
