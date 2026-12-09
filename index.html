@@ -344,7 +344,7 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
   <div id="adminDashboard" style="display:none">
     <div class="tools"><strong id="adminIdentity"></strong><button class="secondary" id="adminLogout">ออกจากระบบ</button></div>
     <h3>ร้านที่รออนุมัติ</h3><div id="pendingShops">กำลังโหลด...</div>
-    <h3>รีวิวที่รออนุมัติ</h3><div id="pendingReviews">กำลังโหลด...</div>
+    <h3>รีวิวเก่าที่ค้างจากระบบเดิม · ลบได้เท่านั้น</h3><div id="pendingReviews">กำลังโหลด...</div>
 <h3>รีวิว</h3><p class="muted">ลบรีวิวที่ไม่ต้องการเผยแพร่ได้</p><div id="approvedReviews">กำลังโหลด...</div>
   </div>
 </section></div>
@@ -831,7 +831,7 @@ paintMember(session);returnHunterAfterLogin(session);
   const latitude=latText===""?NaN:Number(latText),longitude=lngText===""?NaN:Number(lngText);
   if(!name||!province){msg.textContent="กรุณากรอกชื่อร้านและจังหวัดให้ครบ";msg.scrollIntoView({behavior:"smooth",block:"center"});return;}
   if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||latitude < -90||latitude > 90||longitude < -180||longitude > 180){msg.textContent="กรุณาเลือกหมุดบนแผนที่ หรือกรอก Latitude และ Longitude ให้ถูกต้อง";$("shopLocationPicker").scrollIntoView({behavior:"smooth",block:"center"});return;}
-  const payload={name,province,area:String(f.get("area")||"").trim()||null,address:String(f.get("address")||"").trim()||null,google_maps_url:String(f.get("maps")||"").trim()||null,description:String(f.get("description")||"").trim()||null,latitude,longitude,country:"Thailand",data_source:"community",status:"pending"};
+  const payload={name,province,area:String(f.get("area")||"").trim()||null,address:String(f.get("address")||"").trim()||null,google_maps_url:String(f.get("maps")||"").trim()||null,description:String(f.get("description")||"").trim()||null,latitude,longitude,country:"Thailand",data_source:"community",status:"approved"};
   if(btn){btn.disabled=true;btn.textContent="กำลังส่งข้อมูล...";}
   msg.textContent="กำลังอัปโหลดรูปและบันทึกร้าน กรุณารอสักครู่...";
   try{
@@ -858,7 +858,7 @@ paintMember(session);returnHunterAfterLogin(session);
   if(!currentUser){$("reviewSubmitMessage").textContent="กรุณาเข้าสู่ระบบด้วย Google ก่อนส่งรีวิว";openMemberModal();return;}
   const payload={user_id:currentUser.id,shop_id:f.get("shop_id")||null,google_place_id:f.get("google_place_id")||null,google_place_name:f.get("google_place_name")||null,google_place_address:f.get("google_place_address")||null,rating:Number(f.get("rating")),comment:f.get("comment").trim(),reviewer_name:f.get("reviewer_name").trim()||null,status:"pending"};
   $("reviewSubmitMessage").textContent="กำลังอัปโหลดรูปและส่งรีวิว...";
-  try{payload.image_urls=await uploadPhotos(e.target.elements.review_photos,"reviews",3);const {error}=await client.from("ramen_reviews").insert(payload);if(error)throw error;$("reviewSubmitMessage").textContent="ส่งรีวิวและรูปภาพเรียบร้อยแล้ว! รอผู้ดูแลตรวจสอบก่อนเผยแพร่";e.target.reset();setTimeout(()=>$("communityReviewModal").classList.remove("open"),1800);}catch(error){$("reviewSubmitMessage").textContent="ส่งรีวิวไม่สำเร็จ: "+error.message;}
+  try{payload.image_urls=await uploadPhotos(e.target.elements.review_photos,"reviews",3);const {error}=await client.from("ramen_reviews").insert(payload);if(error)throw error;$("reviewSubmitMessage").textContent="ส่งรีวิวและรูปภาพเรียบร้อยแล้ว เผยแพร่บนเว็บไซต์ทันที";e.target.reset();setTimeout(()=>$("communityReviewModal").classList.remove("open"),1800);}catch(error){$("reviewSubmitMessage").textContent="ส่งรีวิวไม่สำเร็จ: "+error.message;}
  };
  async function loadPending(){
   const [shops,reviews]=await Promise.all([
@@ -866,15 +866,16 @@ paintMember(session);returnHunterAfterLogin(session);
    client.from("ramen_reviews").select("*,ramen_shops(name)").eq("status","pending").order("created_at",{ascending:true})
   ]);
   $("pendingShops").innerHTML=shops.error?"โหลดรายการร้านไม่ได้: "+escHtml(shops.error.message):(shops.data||[]).length?(shops.data||[]).map(s=>'<div class="pending-item"><strong>'+escHtml(s.name)+'</strong><div class="muted">'+escHtml([s.area,s.province,s.address].filter(Boolean).join(" · "))+'</div>'+photoGallery(s.image_urls)+'<p>'+escHtml(s.description||"")+'</p><div class="pending-actions"><button class="btn" data-kind="shop" data-id="'+s.id+'" data-status="approved">อนุมัติ</button><button class="secondary" data-kind="shop" data-id="'+s.id+'" data-status="rejected">ปฏิเสธ</button></div></div>').join(""):"ไม่มีร้านรออนุมัติ";
-  $("pendingReviews").innerHTML=reviews.error?"โหลดรีวิวไม่ได้: "+escHtml(reviews.error.message):(reviews.data||[]).length?(reviews.data||[]).map(v=>'<div class="pending-item"><strong>'+escHtml(v.ramen_shops?.name||v.google_place_name||"ร้านราเมง")+' · '+v.rating+'/5 ดาว</strong><p>'+escHtml(v.comment)+'</p>'+photoGallery(v.image_urls)+'<div class="muted">'+escHtml(v.reviewer_name||"สมาชิก")+'</div><div class="pending-actions"><button class="btn" data-kind="review" data-id="'+v.id+'" data-status="approved">อนุมัติ</button><button class="secondary" data-kind="review" data-id="'+v.id+'" data-status="rejected">ปฏิเสธ</button></div></div>').join(""):"ไม่มีรีวิวรออนุมัติ";
+  $("pendingReviews").innerHTML=reviews.error?"โหลดรีวิวเก่าไม่ได้: "+escHtml(reviews.error.message):(reviews.data||[]).length?(reviews.data||[]).map(v=>'<div class="pending-item"><strong>'+escHtml(v.ramen_shops?.name||v.google_place_name||"ร้านราเมง")+' · '+v.rating+'/5 ดาว</strong><p>'+escHtml(v.comment)+'</p>'+photoGallery(v.image_urls)+'<div class="muted">'+escHtml(v.reviewer_name||"สมาชิก")+'</div><div class="pending-actions"><button class="secondary" data-delete-review="'+v.id+'">ลบรีวิวเก่าที่ค้าง</button></div></div>').join(""):"ไม่มีรีวิวเก่าค้างอยู่";
   document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>moderate(b.dataset.kind,b.dataset.id,b.dataset.status));
+  document.querySelectorAll("#pendingReviews [data-delete-review]").forEach(b=>b.onclick=()=>deleteApprovedReview(b.dataset.deleteReview));
   const approved=await client.from("ramen_reviews").select("id,shop_id,google_place_name,google_place_address,google_place_id,rating,comment,reviewer_name,created_at,image_urls,ramen_shops(name)").eq("status","approved").order("created_at",{ascending:false}).limit(100);
   $("approvedReviews").innerHTML=approved.error?"โหลดรีวิวไม่ได้: "+escHtml(approved.error.message):(approved.data||[]).length?approved.data.map(v=>'<div class="pending-item"><strong>'+escHtml(v.ramen_shops?.name||v.google_place_name||"ร้านราเมง")+' · '+v.rating+'/5 ดาว</strong><p>'+escHtml(v.comment)+'</p>'+photoGallery(v.image_urls)+'<div class="muted">'+escHtml(v.reviewer_name||"สมาชิก")+'</div><div class="pending-actions"><button class="secondary" data-delete-review="'+v.id+'">ลบรีวิว</button></div></div>').join(""):"ยังไม่มีรีวิว";
   document.querySelectorAll("[data-delete-review]").forEach(b=>b.onclick=()=>deleteApprovedReview(b.dataset.deleteReview));
  }
  async function deleteApprovedReview(id){
   if(!confirm("ยืนยันลบรีวิวนี้ใช่หรือไม่? การลบไม่สามารถกู้คืนจากหน้าเว็บได้"))return;
-  const {error}=await client.from("ramen_reviews").delete().eq("id",id).eq("status","approved");
+  const {error}=await client.from("ramen_reviews").delete().eq("id",id);
   if(error){alert("ลบรีวิวไม่สำเร็จ: "+error.message+" โปรดตรวจสอบ DELETE policy ใน Supabase");return;}
   alert("ลบรีวิวเรียบร้อยแล้ว");
   await loadPending();await loadCommunity();
