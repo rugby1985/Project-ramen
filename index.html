@@ -352,15 +352,23 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
 <form id="communityShopForm" class="community-form" novalidate>
 <label>ชื่อร้าน *<input name="name" maxlength="150" required=""></label>
 <label>จังหวัด *<select name="province" id="shopProvince" required=""><option value="">กำลังโหลดรายชื่อจังหวัด...</option></select></label>
-<label>อำเภอ / เขต *<select name="area" id="shopDistrict" required="" disabled><option value="">เลือกจังหวัดก่อน</option></select></label>
-<label>ที่อยู่<input name="address" maxlength="300"></label>
-<label>ลิงก์แผนที่ (ถ้ามี)<input name="maps" type="url" maxlength="500" placeholder="https://..."></label>
-<label>ปักหมุดตำแหน่งร้านบนแผนที่ *</label>
+<label>อำเภอ / เขต (ถ้าทราบ)<select name="area" id="shopDistrict" disabled><option value="">ข้ามได้ หรือเลือกจังหวัดก่อน</option></select></label>
+<label>ที่อยู่ / ย่าน (ไม่บังคับ)<input name="address" maxlength="300" placeholder="เช่น ใกล้สถานีรถไฟฟ้า..."></label>
+<details class="shop-location-details"><summary>เพิ่มตำแหน่งร้านบนแผนที่ (ไม่บังคับ)</summary>
+<p class="muted">ไม่จำเป็นต้องอยู่ที่ร้าน เลือกจากแผนที่หรือวางลิงก์ก็ได้</p>
+<label>ลิงก์ Google Maps (ถ้ามี)<input name="maps" type="url" maxlength="500" placeholder="วางลิงก์แผนที่"></label>
 <div class="shop-location-actions"><button type="button" class="select" id="shopUseGps">ใช้ตำแหน่งปัจจุบัน</button><span class="muted">หรือแตะบนแผนที่เพื่อวางหมุด</span></div>
 <div id="shopLocationPicker" aria-label="เลือกพิกัดร้านราเมง"></div>
-<div id="shopLocationStatus" class="map-note" role="status">แตะบนแผนที่เพื่อปักหมุด หรือใช้ตำแหน่งปัจจุบัน</div>
-<div class="shop-coordinates"><label>ละติจูด (Latitude)<input type="number" name="latitude" step="any" inputmode="decimal" placeholder="เช่น 13.7563" required></label><label>ลองจิจูด (Longitude)<input type="number" name="longitude" step="any" inputmode="decimal" placeholder="เช่น 100.5018" required></label></div>
-<label>รายละเอียดร้าน<textarea name="description" maxlength="1000" rows="3"></textarea></label>
+<div id="shopLocationStatus" class="map-note" role="status">ยังไม่ได้ระบุตำแหน่ง สามารถกลับมาเพิ่มภายหลังได้</div>
+<div class="shop-coordinates"><label>Latitude<input type="number" name="latitude" step="any" inputmode="decimal" placeholder="ไม่บังคับ"></label><label>Longitude<input type="number" name="longitude" step="any" inputmode="decimal" placeholder="ไม่บังคับ"></label></div>
+</details>
+<details class="shop-hours-details"><summary>เพิ่มเวลาเปิด–ปิด (ไม่บังคับ)</summary>
+<p class="muted">เว้นว่างได้ หากยังไม่ทราบเวลา</p>
+<div class="shop-hours-grid">
+<div class="shop-hours-row"><strong>จันทร์</strong><input type="time" name="hours_mon_open" aria-label="จันทร์ เวลาเปิด"><span>ถึง</span><input type="time" name="hours_mon_close" aria-label="จันทร์ เวลาปิด"><label><input type="checkbox" name="hours_mon_closed" value="1"> ปิด</label></div><div class="shop-hours-row"><strong>อังคาร</strong><input type="time" name="hours_tue_open" aria-label="อังคาร เวลาเปิด"><span>ถึง</span><input type="time" name="hours_tue_close" aria-label="อังคาร เวลาปิด"><label><input type="checkbox" name="hours_tue_closed" value="1"> ปิด</label></div><div class="shop-hours-row"><strong>พุธ</strong><input type="time" name="hours_wed_open" aria-label="พุธ เวลาเปิด"><span>ถึง</span><input type="time" name="hours_wed_close" aria-label="พุธ เวลาปิด"><label><input type="checkbox" name="hours_wed_closed" value="1"> ปิด</label></div><div class="shop-hours-row"><strong>พฤหัสบดี</strong><input type="time" name="hours_thu_open" aria-label="พฤหัสบดี เวลาเปิด"><span>ถึง</span><input type="time" name="hours_thu_close" aria-label="พฤหัสบดี เวลาปิด"><label><input type="checkbox" name="hours_thu_closed" value="1"> ปิด</label></div><div class="shop-hours-row"><strong>ศุกร์</strong><input type="time" name="hours_fri_open" aria-label="ศุกร์ เวลาเปิด"><span>ถึง</span><input type="time" name="hours_fri_close" aria-label="ศุกร์ เวลาปิด"><label><input type="checkbox" name="hours_fri_closed" value="1"> ปิด</label></div><div class="shop-hours-row"><strong>เสาร์</strong><input type="time" name="hours_sat_open" aria-label="เสาร์ เวลาเปิด"><span>ถึง</span><input type="time" name="hours_sat_close" aria-label="เสาร์ เวลาปิด"><label><input type="checkbox" name="hours_sat_closed" value="1"> ปิด</label></div><div class="shop-hours-row"><strong>อาทิตย์</strong><input type="time" name="hours_sun_open" aria-label="อาทิตย์ เวลาเปิด"><span>ถึง</span><input type="time" name="hours_sun_close" aria-label="อาทิตย์ เวลาปิด"><label><input type="checkbox" name="hours_sun_closed" value="1"> ปิด</label></div>
+</div>
+</details>
+<label>รายละเอียดร้าน (ไม่บังคับ)<textarea name="description" maxlength="1000" rows="3" placeholder="เมนูแนะนำ หรือข้อมูลเพิ่มเติม"></textarea></label>
 <label>รูปภาพร้าน (สูงสุด 5 รูป)<input name="shop_photos" type="file" accept="image/jpeg,image/png,image/webp" multiple=""></label><div class="upload-help">JPG, PNG หรือ WebP · ไม่เกิน 5 MB ต่อรูป</div>
 <div id="shopSubmitMessage" class="status" role="status" aria-live="polite" style="display:block;min-height:28px;padding:10px 12px;margin:10px 0;background:#fff8ed;border-radius:8px;color:#684719"></div>
 <div class="rowbtn"><button type="button" class="select" id="closeCommunityShop">ยกเลิก</button><button type="submit" class="btn" id="submitCommunityShop">ส่งให้ผู้ดูแลตรวจสอบ</button></div>
@@ -1363,10 +1371,10 @@ body{top:0!important}
   const name=String(data.get("name")||"").trim();
   const province=String(data.get("province")||"").trim();
   const area=String(data.get("area")||"").trim();
-  const latitude=Number(data.get("latitude"));
-  const longitude=Number(data.get("longitude"));
-  if(!name||!province||!area){say("กรุณากรอกชื่อร้าน จังหวัด และอำเภอ/เขตให้ครบ");return;}
-  if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180){say("กรุณาตรวจสอบ Latitude และ Longitude");return;}
+  const latText=String(data.get("latitude")||"").trim(),lngText=String(data.get("longitude")||"").trim();
+  const latitude=latText?Number(latText):null,longitude=lngText?Number(lngText):null;
+  if(!name||!province){say("กรุณากรอกชื่อร้านและจังหวัดให้ครบ");return;}
+  if((latitude===null)!==(longitude===null)|| (latitude!==null&&(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180))){say("กรุณากรอกพิกัดให้ครบทั้ง Latitude และ Longitude หรือเว้นว่างทั้งคู่");return;}
   const files=Array.from(form.elements.shop_photos.files||[]);
   if(files.length>5){say("เลือกรูปภาพได้ไม่เกิน 5 รูป");return;}
   btn.disabled=true;btn.textContent="กำลังส่งข้อมูล...";
@@ -1381,7 +1389,12 @@ body{top:0!important}
     if(upload.error)throw upload.error;
     urls.push(db.storage.from("ramen-photos").getPublicUrl(path).data.publicUrl);
    }
-   const payload={name,province,area,address:String(data.get("address")||"").trim()||null,google_maps_url:String(data.get("maps")||"").trim()||null,description:String(data.get("description")||"").trim()||null,latitude,longitude,country:"Thailand",data_source:"community",status:"approved",image_urls:urls};
+   const opening_hours={};
+   for(const day of ["mon","tue","wed","thu","fri","sat","sun"]){
+    const open=String(data.get("hours_"+day+"_open")||"").trim(),close=String(data.get("hours_"+day+"_close")||"").trim(),closed=data.get("hours_"+day+"_closed")==="1";
+    if(closed||open||close)opening_hours[day]=closed?{closed:true}:{open:open||null,close:close||null};
+   }
+   const payload={name,province,area:area||null,address:String(data.get("address")||"").trim()||null,google_maps_url:String(data.get("maps")||"").trim()||null,description:String(data.get("description")||"").trim()||null,latitude,longitude,opening_hours:Object.keys(opening_hours).length?opening_hours:null,country:"Thailand",data_source:"community",status:"approved",image_urls:urls};
    const {error}=await db.from("ramen_shops").insert(payload);
    if(error)throw error;
    say("✓ ส่งข้อมูลร้าน "+name+" สำเร็จแล้ว\nสถานะ: รอผู้ดูแลอนุมัติ\nร้านจะแสดงบนเว็บไซต์หลังผู้ดูแลอนุมัติ",true);
@@ -1530,4 +1543,12 @@ body{top:0!important}
 })();
 </script>
 
-<style>#pwaInstallBar{position:fixed;left:12px;right:12px;bottom:14px;z-index:99998;display:none;align-items:center;gap:10px;padding:12px 14px;background:#201f1b;color:#fff;border:1px solid #c89b3c;border-radius:14px;box-shadow:0 8px 30px #0004}#pwaInstallBar.show{display:flex}#pwaInstallBar .pwa-copy{flex:1;font-size:13px;line-height:1.45}#pwaInstallBar button{border:0;border-radius:8px;padding:9px 12px;font-weight:800;cursor:pointer}#pwaInstallBtn{background:#e9bb61;color:#201f1b}#pwaInstallClose{background:transparent;color:#fff;font-size:18px;padding:4px!important}</style><div id="pwaInstallBar" role="region" aria-label="ติดตั้ง Ramen Hunter"><div class="pwa-copy"><strong>🍜 ติดตั้ง Ramen Hunter</strong><br><span id="pwaInstallHint">เพิ่มไอคอนไว้บนหน้าจอโทรศัพท์ เปิดใช้งานได้เหมือนแอป</span></div><button id="pwaInstallBtn" type="button">ติดตั้ง</button><button id="pwaInstallClose" type="button" aria-label="ปิด">×</button></div><script>(function(){let deferred=null;const bar=document.getElementById('pwaInstallBar'),btn=document.getElementById('pwaInstallBtn'),hint=document.getElementById('pwaInstallHint');if(!bar||!btn)return;const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;if(standalone)return;const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);if(isIOS){bar.classList.add('show');hint.textContent='แตะปุ่มแชร์ใน Safari แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”';btn.textContent='วิธีติดตั้ง';btn.addEventListener('click',()=>{hint.textContent='1. เปิดเว็บนี้ด้วย Safari  2. แตะปุ่มแชร์  3. เลือก “เพิ่มไปยังหน้าจอโฮม”'});}else{window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;bar.classList.add('show')});btn.addEventListener('click',async()=>{if(!deferred){hint.textContent='เปิดเมนู ⋮ ของ Chrome แล้วเลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก”';return;}deferred.prompt();await deferred.userChoice;deferred=null;bar.classList.remove('show')});}document.getElementById('pwaInstallClose').addEventListener('click',()=>bar.classList.remove('show'));if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));})();</script></body></html>
+<style>
+.shop-location-details,.shop-hours-details{border:1px solid #e6e1dc;border-radius:12px;padding:12px;margin:10px 0}
+.shop-location-details summary,.shop-hours-details summary{font-weight:700;cursor:pointer;padding:4px}
+.shop-hours-grid{display:grid;gap:8px}
+.shop-hours-row{display:grid;grid-template-columns:75px 1fr auto 1fr auto;gap:6px;align-items:center;font-size:13px}
+.shop-hours-row input[type=time]{min-width:0;width:100%;padding:8px;border:1px solid #ddd;border-radius:8px}
+.shop-hours-row label{display:flex;align-items:center;gap:3px;white-space:nowrap}
+@media(max-width:480px){.shop-hours-row{grid-template-columns:65px 1fr auto 1fr}.shop-hours-row label{grid-column:2/-1}}
+</style><style>#pwaInstallBar{position:fixed;left:12px;right:12px;bottom:14px;z-index:99998;display:none;align-items:center;gap:10px;padding:12px 14px;background:#201f1b;color:#fff;border:1px solid #c89b3c;border-radius:14px;box-shadow:0 8px 30px #0004}#pwaInstallBar.show{display:flex}#pwaInstallBar .pwa-copy{flex:1;font-size:13px;line-height:1.45}#pwaInstallBar button{border:0;border-radius:8px;padding:9px 12px;font-weight:800;cursor:pointer}#pwaInstallBtn{background:#e9bb61;color:#201f1b}#pwaInstallClose{background:transparent;color:#fff;font-size:18px;padding:4px!important}</style><div id="pwaInstallBar" role="region" aria-label="ติดตั้ง Ramen Hunter"><div class="pwa-copy"><strong>🍜 ติดตั้ง Ramen Hunter</strong><br><span id="pwaInstallHint">เพิ่มไอคอนไว้บนหน้าจอโทรศัพท์ เปิดใช้งานได้เหมือนแอป</span></div><button id="pwaInstallBtn" type="button">ติดตั้ง</button><button id="pwaInstallClose" type="button" aria-label="ปิด">×</button></div><script>(function(){let deferred=null;const bar=document.getElementById('pwaInstallBar'),btn=document.getElementById('pwaInstallBtn'),hint=document.getElementById('pwaInstallHint');if(!bar||!btn)return;const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;if(standalone)return;const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);if(isIOS){bar.classList.add('show');hint.textContent='แตะปุ่มแชร์ใน Safari แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”';btn.textContent='วิธีติดตั้ง';btn.addEventListener('click',()=>{hint.textContent='1. เปิดเว็บนี้ด้วย Safari  2. แตะปุ่มแชร์  3. เลือก “เพิ่มไปยังหน้าจอโฮม”'});}else{window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;bar.classList.add('show')});btn.addEventListener('click',async()=>{if(!deferred){hint.textContent='เปิดเมนู ⋮ ของ Chrome แล้วเลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก”';return;}deferred.prompt();await deferred.userChoice;deferred=null;bar.classList.remove('show')});}document.getElementById('pwaInstallClose').addEventListener('click',()=>bar.classList.remove('show'));if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));})();</script></body></html>
