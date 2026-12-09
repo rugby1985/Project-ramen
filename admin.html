@@ -8,10 +8,10 @@
 <main class="wrap"><div class="head"><div><h1>พื้นที่ผู้ดูแล</h1><div class="muted">จัดการร้านราเมงและตรวจสอบรีวิวจากสมาชิก</div></div><div id="connection" class="state busy"><span class="dot"></span><span id="connectionText">กำลังตรวจสอบสถานะ</span></div></div>
 <section id="loginPanel" class="panel login"><h2>เข้าสู่ระบบผู้ดูแล</h2><label class="field">อีเมลผู้ดูแล<input id="email" type="email" autocomplete="username" placeholder="อีเมล"></label><label class="field">รหัสผ่าน<input id="password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน"></label><button id="loginBtn" class="btn">เข้าสู่ระบบ</button><div id="loginMsg" class="msg" role="status"></div></section>
 <section id="dashboard" class="panel hidden"><div class="head"><div><strong id="identity">เข้าสู่ระบบแล้ว</strong><div class="muted">สถานะบัญชีผู้ดูแล: ออนไลน์</div></div><button id="logoutBtn" class="btn secondary">ออกจากระบบ</button></div>
-<div class="admin-quick-links" style="margin:14px 0 18px"><a class="btn" href="/promo-poster.html">📣 จัดการโปสเตอร์ / QR</a></div><div class="tabs"><button class="tab active" data-view="reviews">จัดการรีวิว</button><button class="tab" data-view="shops">ร้านที่รออนุมัติ</button><button class="tab" data-view="covers">จัดการรูปหน้าปก</button><button class="tab" data-view="testers">เหรียญผู้ทดสอบ</button><button class="tab" data-view="checkins">จัดการเช็กอิน</button></div>
+<div class="admin-quick-links" style="margin:14px 0 18px"><a class="btn" href="/promo-poster.html">📣 จัดการโปสเตอร์ / QR</a></div><div class="tabs"><button class="tab active" data-view="reviews">จัดการรีวิว</button><button class="tab" data-view="shops">ร้านที่รออนุมัติ</button><button class="tab" data-view="covers">จัดการรูปหน้าปก</button><button class="tab" data-view="testers">เหรียญผู้ทดสอบ</button><button class="tab" data-view="checkins">จัดการเช็กอิน</button><button class="tab" data-view="hunterReset">รีเซ็ตนักล่า</button></div>
 <div id="reviewsView"><h3>รีวิวทั้งหมด · เผยแพร่อัตโนมัติ</h3><div id="allReviews" class="empty">กำลังโหลด...</div></div>
 <div id="shopsView" class="hidden"><h3>ร้านที่รออนุมัติ</h3><div id="pendingShops" class="empty">กำลังโหลด...</div></div><div id="coversView" class="hidden"><h3>เลือกรูปหน้าปกร้าน</h3><p class="muted">เลือกรูปหน้าร้านหรือรูปจากรีวิว แล้วกดบันทึก รูปที่เลือกจะถูกนำไปแสดงเป็นรูปแรกของร้าน</p><div id="coverShops" class="empty">กำลังโหลด...</div></div><div id="checkinsView" class="hidden"><h3>ประวัติการเช็กอิน</h3><p class="muted">ผู้ดูแลสามารถลบรายการเช็กอินได้ การลบจะมีผลต่อจำนวนเช็กอินและอันดับร้านที่ถูกพิชิต</p><div id="allCheckins" class="empty">กำลังโหลด...</div></div><div id="testersView" class="hidden"><h3>🎖️ มอบเหรียญ Beta Tester</h3><p class="muted">ค้นหาสมาชิก แล้วมอบหรือถอนเหรียญรุ่นผู้ร่วมทดสอบระบบ</p><input id="testerSearch" type="search" placeholder="ค้นหาชื่อหรืออีเมล" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;font-size:15px"><div id="testerMembers" class="empty">กำลังโหลดรายชื่อสมาชิก...</div></div>
-<div id="dashboardMsg" class="msg"></div></section></main>
+<div id="hunterResetView" class="hidden"><h3>♻️ รีเซ็ตค่านักล่าราเมง</h3><p class="muted">รีเซ็ต XP จำนวนร้านที่พิชิต ประวัติเช็กอิน มาสคอต และเหรียญที่แสดงบนโปรไฟล์ของสมาชิกที่เลือก รีวิวและบัญชีสมาชิกจะไม่ถูกลบ</p><input id="hunterResetSearch" type="search" placeholder="ค้นหาชื่อหรืออีเมลสมาชิก" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;font-size:15px"><div id="hunterResetMembers" class="empty">กำลังโหลดรายชื่อ...</div></div><div id="dashboardMsg" class="msg"></div></section></main>
 <script>
 (function(){
  const SUPABASE_URL="https://qyibdzjevcwxlofvtrdd.supabase.co";
@@ -37,6 +37,19 @@
    return '<article class="item"><strong>'+esc(title)+'</strong><div class="muted">'+esc(info)+'</div><p>'+esc(body||"")+'</p><div>'+photos+'</div><div class="actions">'+buttons+'</div></article>';
   }).join("");
  }
+ let hunterProgressRows=[];
+ async function loadHunterProgress(){
+  const box=$("hunterResetMembers");box.textContent="กำลังโหลดรายชื่อนักล่า...";
+  const {data,error}=await db.rpc("admin_list_hunter_progress");
+  if(error){box.textContent="โหลดรายชื่อไม่สำเร็จ: "+error.message;return;}
+  hunterProgressRows=data||[];renderHunterProgress();
+ }
+ function renderHunterProgress(){
+  const q=($("hunterResetSearch").value||"").trim().toLowerCase();
+  const rows=hunterProgressRows.filter(x=>(x.display_name||"").toLowerCase().includes(q)||(x.email||"").toLowerCase().includes(q));
+  $("hunterResetMembers").innerHTML=rows.length?rows.map(x=>'<article class="item"><strong>'+esc(x.display_name)+'</strong><div class="muted">'+esc(x.email||"ไม่มีอีเมล")+'</div><div class="muted">เช็กอิน '+Number(x.checkins||0)+' ครั้ง · ร้านที่พิชิต '+Number(x.unique_shops||0)+' ร้าน · '+Number(x.xp||0)+' XP · มาสคอต '+Number(x.hunter_avatar||0)+'</div><div class="actions"><button class="btn secondary" data-hunter-reset="'+esc(x.user_id)+'" data-hunter-name="'+esc(x.display_name)+'">รีเซ็ตค่านักล่าคนนี้</button></div></article>').join(""):'<div class="empty">ไม่พบสมาชิก</div>';
+ }
+ $("hunterResetSearch").addEventListener("input",renderHunterProgress);
  async function load(){
   $("dashboardMsg").textContent="กำลังโหลดรายการ...";
   $("coverShops").textContent="กำลังโหลด...";
@@ -122,9 +135,19 @@
   }catch(e){$("loginMsg").textContent="เข้าสู่ระบบไม่สำเร็จ: "+e.message;setState("","ออฟไลน์ · เข้าสู่ระบบไม่สำเร็จ");}finally{$("loginBtn").disabled=false;}
  });
  $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();showSession(null);$("password").value="";});
- document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["reviews","shops","covers","testers","checkins"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==b.dataset.view));if(b.dataset.view==="testers")loadTesterMembers();}));
+ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["reviews","shops","covers","testers","checkins","hunterReset"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==b.dataset.view));if(b.dataset.view==="testers")loadTesterMembers();if(b.dataset.view==="hunterReset")loadHunterProgress();}));
  document.addEventListener("click",async ev=>{
   const b=ev.target.closest("[data-kind]");if(b){b.disabled=true;const {error}=await db.from("ramen_shops").update({status:b.dataset.status}).eq("id",b.dataset.id);if(error)alert("ทำรายการไม่สำเร็จ: "+error.message);else await load();b.disabled=false;return;}
+  const hunterReset=ev.target.closest("[data-hunter-reset]");
+  if(hunterReset){
+   const memberName=hunterReset.dataset.hunterName||"สมาชิก";
+   if(!confirm("ยืนยันรีเซ็ตค่านักล่าของ "+memberName+"? จะลบประวัติเช็กอินทั้งหมด รีเซ็ต XP/จำนวนร้านที่พิชิต มาสคอต และเหรียญแสดงบนโปรไฟล์ แต่ไม่ลบรีวิวหรือบัญชีสมาชิก"))return;
+   hunterReset.disabled=true;hunterReset.textContent="กำลังรีเซ็ต...";
+   const {data,error}=await db.rpc("admin_reset_hunter_progress",{target_user_id:hunterReset.dataset.hunterReset});
+   if(error){alert("รีเซ็ตไม่สำเร็จ: "+error.message);hunterReset.disabled=false;hunterReset.textContent="รีเซ็ตค่านักล่าคนนี้";}
+   else{alert("รีเซ็ตสำเร็จ ลบประวัติเช็กอิน "+(data?.deleted_checkins??0)+" รายการ");await loadHunterProgress();await load();}
+   return;
+  }
   const reset=ev.target.closest("[data-checkin-delete]");
   if(reset){
    if(!confirm("ยืนยันรีเซตเช็กอินนี้? รายการจะถูกลบจากประวัติ และจำนวนเช็กอินของร้านจะลดลง"))return;
