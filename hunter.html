@@ -50,8 +50,8 @@ main{max-width:1050px;margin:26px auto;padding:0 16px 48px}.hero{background:line
 </main>
 <script>
 (function(){
-const URL="https://qyibdzjevcwxlofvtrdd.supabase.co",KEY="sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1",ADMIN="0d5b6117-555e-439e-af51-b0745597115d";
-const db=window.supabase.createClient(URL,KEY);
+const SUPABASE_URL="https://qyibdzjevcwxlofvtrdd.supabase.co",KEY="sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1",ADMIN="0d5b6117-555e-439e-af51-b0745597115d";
+const db=window.supabase.createClient(SUPABASE_URL,KEY);
 let selectedAvatar=0,maxUnlockedIndex=0,currentUser=null,currentXp=0,currentCheckins=[],hasBetaTesterBadge=false;
 const ranks=[
 {name:"Rookie Hunter",thai:"มือใหม่",icon:"🍜",min:0,art:"/assets/01_Rookie.png"},
