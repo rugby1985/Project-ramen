@@ -525,20 +525,19 @@ function ramenDistanceKm(lat1,lon1,lat2,lon2){
 }
 document.getElementById("sort").onchange=function(){
  if(this.value!=="3"){render();return;}
- const status=document.getElementById("status");
- if(ramenUserLocation){render();return;}
- if(!navigator.geolocation){status.textContent="อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง";this.value="0";render();return;}
- status.textContent="กำลังขอตำแหน่ง เพื่อเรียงร้านที่ใกล้ที่สุด...";
+ const sort=this,status=document.getElementById("status");
+ if(!navigator.geolocation){status.textContent="อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง";sort.value="0";render();return;}
+ status.textContent="กำลังอัปเดตตำแหน่งปัจจุบัน เพื่อเรียงร้านที่ใกล้ที่สุด...";
  navigator.geolocation.getCurrentPosition(pos=>{
   ramenUserLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};
   localStorage.setItem("rg-user-location",JSON.stringify(ramenUserLocation));
   render();
   const count=document.getElementById("count").textContent;
-  status.textContent=count==="0 ร้าน"?"ร้านที่แสดงไม่มีพิกัดสำหรับคำนวณระยะทาง":"เรียงร้านตามระยะทางจากตำแหน่งของคุณแล้ว";
+  status.textContent=count==="0 ร้าน"?"ร้านที่แสดงไม่มีพิกัดสำหรับคำนวณระยะทาง":"อัปเดตตำแหน่งแล้ว · เรียงร้านตามระยะทางจริงจากตำแหน่งปัจจุบัน";
  },err=>{
-  status.textContent=err.code===1?"ยังไม่ได้รับอนุญาต Location กรุณาอนุญาตตำแหน่งเพื่อใช้การเรียงใกล้ฉัน":"ระบุตำแหน่งไม่สำเร็จ กรุณาลองใหม่";
-  this.value="0";render();
- },{enableHighAccuracy:true,timeout:15000,maximumAge:300000});
+  status.textContent=err.code===1?"ยังไม่ได้รับอนุญาต Location กรุณาอนุญาตตำแหน่งเพื่อใช้การเรียงใกล้ฉัน":"อัปเดตตำแหน่งไม่สำเร็จ กรุณาลองใหม่";
+  sort.value="0";render();
+ },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
 };
 document.getElementById("openAdd").onclick=()=>document.getElementById("communityShopModal").classList.add("open");
 // Direct share link: open the add-shop form automatically for anyone visiting /?add=1
