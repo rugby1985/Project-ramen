@@ -727,7 +727,7 @@ paintMember(session);returnHunterAfterLogin(session);
    }).join("");
   };
   window.renderCommunityProvinceFilter();
-  $("communityCards").querySelectorAll("[data-checkin-shop]").forEach(b=>b.addEventListener("click",()=>{if(window.openRamenCheckin)window.openRamenCheckin({dataset:{placeId:b.dataset.checkinShop,placeName:b.dataset.name,placeAddress:b.dataset.address,mapsUrl:b.dataset.maps}});else alert("ระบบเช็กอินกำลังโหลด กรุณารีเฟรชหน้าเว็บ");}));
+
  }
  function openReview(id,name){if(!currentUser){openMemberModal();$("memberMessage").textContent="กรุณาสมัครสมาชิกหรือเข้าสู่ระบบก่อนเขียนรีวิว";return;}const form=$("communityReviewForm");const shopField=form.querySelector('[name="shop_id"]');if(!shopField){$("reviewSubmitMessage").textContent="ระบบรีวิวยังไม่พร้อม กรุณารีเฟรชหน้าเว็บ";return;}shopField.value=id;$("reviewShopTitle").textContent="รีวิว: "+name;$("communityReviewForm").elements.shop_id.value=id;$("communityReviewForm").elements.google_place_id.value="";$("communityReviewForm").elements.google_place_name.value="";$("communityReviewForm").elements.google_place_address.value="";$("reviewSubmitMessage").textContent="";$("communityReviewModal").classList.add("open");}
  // Interactive community shop location picker
@@ -1276,6 +1276,21 @@ body{top:0!important}
   m.querySelector('form').addEventListener('submit',saveCheckin);
   return m;
  }
+ document.addEventListener('click',function(event){
+  const button=event.target.closest('[data-checkin-shop]');
+  if(!button)return;
+  event.preventDefault();
+  if(typeof window.openRamenCheckin!=='function'){
+   alert('ระบบเช็กอินยังโหลดไม่เสร็จ กรุณาลองใหม่อีกครั้ง');
+   return;
+  }
+  window.openRamenCheckin({dataset:{
+   placeId:button.dataset.checkinShop,
+   placeName:button.dataset.name,
+   placeAddress:button.dataset.address,
+   mapsUrl:button.dataset.maps
+  }});
+ });
  window.openRamenCheckin=async function(button){
   try{
   const {data:{session},error:authError}=await db.auth.getSession();
@@ -1414,7 +1429,7 @@ body{top:0!important}
     const visits=checkins.filter(x=>x.place_id===s.id).length;
     return '<article class="community-card" data-shop-id="'+esc(s.id)+'" data-approved-province="'+esc(s.province||"")+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>'+esc(s.name)+'</h3><button type="button" class="fav" data-favorite-shop="'+esc(s.id)+'" aria-label="บันทึกร้านโปรด" aria-pressed="'+(favs.includes(String(s.id))?'true':'false')+'" style="font-size:24px;border:0;background:transparent;cursor:pointer;color:#c75a28">'+(favs.includes(String(s.id))?'♥':'♡')+'</button></div><div class="muted">📍 '+esc([s.area,s.province,s.address].filter(Boolean).join(" · "))+'</div><div>'+photos+'</div><p>'+esc(s.description||"")+'</p><div class="stars">★ '+avg+' <span class="muted">('+rs.length+' รีวิว)</span></div><div class="muted">🍜 เช็กอินแล้ว '+visits+' ครั้ง</div><section class="shop-reviews"><strong>รีวิวจากนักล่าราเมง</strong>'+(rs.length?reviewCard(rs[0])+(rs.length>1?'<details class="all-reviews"><summary>ดูรีวิวทั้งหมดอีก '+(rs.length-1)+' รายการ</summary>'+rs.slice(1).map(reviewCard).join("")+'</details>':""):'<p class="muted">ยังไม่มีรีวิว</p>')+'</section><div class="pending-actions"><button type="button" class="btn" data-checkin-shop="'+esc(s.id)+'" data-name="'+esc(s.name)+'" data-address="'+esc([s.area,s.province,s.address].filter(Boolean).join(" · "))+'" data-maps="'+esc(s.google_maps_url||"")+'">🍜 เช็กอิน</button>'+(s.google_maps_url?'<a class="secondary" target="_blank" rel="noopener" href="'+esc(s.google_maps_url)+'">เปิดแผนที่</a>':"")+'</div></article>';
    }).join("");
-   cards.querySelectorAll("[data-checkin-shop]").forEach(b=>b.addEventListener("click",()=>{if(window.openRamenCheckin)window.openRamenCheckin({dataset:{placeId:b.dataset.checkinShop,placeName:b.dataset.name,placeAddress:b.dataset.address,mapsUrl:b.dataset.maps}});else alert("ระบบเช็กอินกำลังโหลด กรุณารีเฟรชหน้าเว็บ");}));
+
    const voteStatus=document.getElementById("voteStatus"),voteCount=document.getElementById("voteShopCount"),voteBoard=document.getElementById("voteBoard");
    if(voteStatus&&voteCount&&voteBoard){
     const ranked=shops.map(s=>{const rs=reviews.filter(r=>r.shop_id===s.id);return {shop:s,reviews:rs,avg:rs.length?rs.reduce((sum,r)=>sum+Number(r.rating||0),0)/rs.length:0};}).filter(x=>x.reviews.length).sort((a,b)=>b.avg-a.avg||b.reviews.length-a.reviews.length);
