@@ -329,7 +329,7 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
 <div class="grid" id="cards"><div class="empty">กำลังโหลดร้านราเมง...</div></div>
 
 <section class="community" id="community">
-  <div class="head"><div><div class="eyebrow" style="color:#a56e22">COMMUNITY PICKS</div><h2>ร้านจากชุมชน</h2><div class="muted">ร้านที่สมาชิกส่งเข้ามาและผ่านการอนุมัติแล้ว</div></div><span class="muted" id="communityCount">0 ร้าน</span></div>
+  <div class="head"><div><div class="eyebrow" style="color:#a56e22">THAILAND RAMEN DIRECTORY</div><h2>ฐานข้อมูลร้านราเมง</h2><div class="muted">ข้อมูลสาขาจากเว็บไซต์ทางการของแบรนด์และร้านที่สมาชิกส่งเข้ามา</div></div><span class="muted" id="communityCount">0 ร้าน</span></div>
   <div id="communityStatus" class="status" aria-live="polite">กำลังโหลดร้านจากชุมชน...</div>
   <div id="communityCards" class="community-list"></div>
 </section>
@@ -720,7 +720,7 @@ paintMember(session);returnHunterAfterLogin(session);
  });
  async function loadCommunity(){
   $("communityStatus").textContent="กำลังโหลดร้านจากชุมชน...";
-  const {data:shops,error}=await client.from("ramen_shops").select("id,name,province,area,address,description,google_maps_url,image_urls,latitude,longitude").eq("status","approved").order("created_at",{ascending:false});
+  const {data:shops,error}=await client.from("ramen_shops").select("id,name,province,area,address,description,google_maps_url,image_urls,latitude,longitude,phone,website_url,attribution,data_source").eq("status","approved").order("created_at",{ascending:false});
   if(error){$("communityStatus").textContent="โหลดข้อมูลไม่สำเร็จ: "+error.message;return}
   communityShops=shops||[];
   // Make approved community submissions part of the main Discover list and its province filters.
@@ -743,7 +743,7 @@ paintMember(session);returnHunterAfterLogin(session);
    $("communityStatus").textContent=visible.length?(selected==="ทั้งหมด"?"แสดงเฉพาะร้านที่ผ่านการอนุมัติแล้ว":"แสดงร้านในจังหวัด"+selected):"ไม่พบร้านที่ผ่านการอนุมัติในจังหวัด"+selected;
    $("communityCards").innerHTML=visible.map(s=>{
    const rs=reviews.filter(r=>r.shop_id===s.id),latestByHunter=new Map();rs.forEach(r=>{const k=r.user_id||("legacy:"+r.id);if(!latestByHunter.has(k))latestByHunter.set(k,r);});const latestRatings=[...latestByHunter.values()],avg=latestRatings.length?(latestRatings.reduce((a,b)=>a+Number(b.rating),0)/latestRatings.length).toFixed(1):"ยังไม่มีคะแนน";
-   return '<article class="community-card" data-shop-id="'+escHtml(s.id)+'" data-approved-province="'+escHtml(s.province||"")+'"><h3>'+escHtml(s.name)+'</h3><div class="muted">📍 '+escHtml([s.area,s.province].filter(Boolean).join(" · "))+'</div>'+photoGallery(s.image_urls)+'<p>'+escHtml(s.description||"")+'</p><div class="stars">★ '+avg+' <span class="muted">('+latestRatings.length+' รีวิว)</span></div><div class="review-list">'+latestRatings.slice(0,2).map(r=>'<p><span class="stars">'+('★'.repeat(Number(r.rating)))+'</span> — '+escHtml(r.comment)+'<br><span class="muted">'+escHtml(r.reviewer_name||"สมาชิก")+'</span></p>'+photoGallery(r.image_urls)).join("")+'</div><div class="pending-actions"><button class="btn" data-checkin-shop="'+s.id+'" data-name="'+escHtml(s.name)+'" data-address="'+escHtml([s.area,s.province,s.address].filter(Boolean).join(" · "))+'" data-maps="'+escHtml(s.google_maps_url||"")+'">🍜 เช็กอิน</button>'+(s.google_maps_url?'<a class="secondary" target="_blank" rel="noopener" href="'+escHtml(s.google_maps_url)+'">แผนที่</a>':"")+'</div></article>';
+   return '<article class="community-card" data-shop-id="'+escHtml(s.id)+'" data-approved-province="'+escHtml(s.province||"")+'"><h3>'+escHtml(s.name)+'</h3><div class="muted">📍 '+escHtml([s.area,s.province].filter(Boolean).join(" · "))+'</div>'+photoGallery(s.image_urls)+'<p>'+escHtml(s.description||"")+'</p>'+(s.phone?'<div class="muted">☎ '+escHtml(s.phone)+'</div>':"")+(s.attribution?'<div class="muted"><a href="'+escHtml(s.attribution)+'" target="_blank" rel="noopener">แหล่งข้อมูล</a></div>':"")+'<div class="stars">★ '+avg+' <span class="muted">('+latestRatings.length+' รีวิว)</span></div><div class="review-list">'+latestRatings.slice(0,2).map(r=>'<p><span class="stars">'+('★'.repeat(Number(r.rating)))+'</span> — '+escHtml(r.comment)+'<br><span class="muted">'+escHtml(r.reviewer_name||"สมาชิก")+'</span></p>'+photoGallery(r.image_urls)).join("")+'</div><div class="pending-actions"><button class="btn" data-checkin-shop="'+s.id+'" data-name="'+escHtml(s.name)+'" data-address="'+escHtml([s.area,s.province,s.address].filter(Boolean).join(" · "))+'" data-maps="'+escHtml(s.google_maps_url||"")+'">🍜 เช็กอิน</button>'+(s.google_maps_url?'<a class="secondary" target="_blank" rel="noopener" href="'+escHtml(s.google_maps_url)+'">แผนที่</a>':"")+'</div></article>';
    }).join("");
   };
   window.renderCommunityProvinceFilter();
