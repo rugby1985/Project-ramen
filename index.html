@@ -776,6 +776,7 @@ paintMember(session);returnHunterAfterLogin(session);
   }
   $("shopLocationStatus").textContent="เลือกพิกัดแล้ว · Lat "+lat.toFixed(6)+" · Long "+lng.toFixed(6);
  }
+ document.querySelectorAll(".shop-location-details").forEach(details=>details.addEventListener("toggle",()=>{if(details.open){initShopPicker();setTimeout(()=>shopPickerMap&&shopPickerMap.invalidateSize(true),220);}}));
  function initShopPicker(){
   const el=$("shopLocationPicker");if(!el||!window.L)return;
   if(!shopPickerMap){
