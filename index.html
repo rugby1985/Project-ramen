@@ -839,8 +839,10 @@ paintMember(session);returnHunterAfterLogin(session);
   const latText=String(f.get("latitude")||"").trim(),lngText=String(f.get("longitude")||"").trim();
   const latitude=latText===""?NaN:Number(latText),longitude=lngText===""?NaN:Number(lngText);
   if(!name||!province){msg.textContent="กรุณากรอกชื่อร้านและจังหวัดให้ครบ";msg.scrollIntoView({behavior:"smooth",block:"center"});return;}
-  if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||latitude < -90||latitude > 90||longitude < -180||longitude > 180){msg.textContent="กรุณาเลือกหมุดบนแผนที่ หรือกรอก Latitude และ Longitude ให้ถูกต้อง";$("shopLocationPicker").scrollIntoView({behavior:"smooth",block:"center"});return;}
-  const payload={name,province,area:String(f.get("area")||"").trim()||null,address:String(f.get("address")||"").trim()||null,google_maps_url:String(f.get("maps")||"").trim()||null,description:String(f.get("description")||"").trim()||null,latitude,longitude,country:"Thailand",data_source:"community",status:"approved"};
+  const hasLat=latText!=="",hasLng=lngText!=="";
+  if(hasLat!==hasLng){msg.textContent="กรุณากรอก Latitude และ Longitude ให้ครบทั้งคู่ หรือเว้นว่างทั้งคู่";$("shopLocationPicker").scrollIntoView({behavior:"smooth",block:"center"});return;}
+  if(hasLat&&(!Number.isFinite(latitude)||!Number.isFinite(longitude)||latitude < -90||latitude > 90||longitude < -180||longitude > 180)){msg.textContent="พิกัดไม่ถูกต้อง กรุณาตรวจสอบ Latitude และ Longitude";$("shopLocationPicker").scrollIntoView({behavior:"smooth",block:"center"});return;}
+  const payload={name,province,area:String(f.get("area")||"").trim()||null,address:String(f.get("address")||"").trim()||null,google_maps_url:String(f.get("maps")||"").trim()||null,description:String(f.get("description")||"").trim()||null,latitude:hasLat?latitude:null,longitude:hasLng?longitude:null,country:"Thailand",data_source:"community",status:"pending"};
   if(btn){btn.disabled=true;btn.textContent="กำลังส่งข้อมูล...";}
   msg.textContent="กำลังอัปโหลดรูปและบันทึกร้าน กรุณารอสักครู่...";
   try{
