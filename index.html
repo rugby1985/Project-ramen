@@ -516,6 +516,7 @@ function showFavorites(){
 }
 document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));b.classList.add("active");cat=b.dataset.cat;const pf=document.getElementById("provinceFilter");if(pf)pf.value=["ทั้งหมด","รายการโปรด"].includes(cat)?"":cat;render();if(typeof window.renderCommunityProvinceFilter==="function")window.renderCommunityProvinceFilter();});
 const provinceFilter=document.getElementById("provinceFilter");if(provinceFilter)provinceFilter.onchange=()=>{cat=provinceFilter.value||"ทั้งหมด";document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x.dataset.cat===cat||(cat==="ทั้งหมด"&&x.dataset.cat==="ทั้งหมด")));render();if(typeof window.renderCommunityProvinceFilter==="function")window.renderCommunityProvinceFilter();};
+["ramenTypeFilter","ramenPriceFilter"].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener("change",()=>{render();if(typeof window.renderCommunityProvinceFilter==="function")window.renderCommunityProvinceFilter();});});
 const nearbyBtn=document.getElementById("nearbyBtn");if(nearbyBtn)nearbyBtn.onclick=()=>{cat="ทั้งหมด";document.querySelectorAll(".chip[data-cat]").forEach(x=>x.classList.toggle("active",x.dataset.cat==="ทั้งหมด"));if(provinceFilter)provinceFilter.value="";const sort=document.getElementById("sort");sort.value="3";sort.dispatchEvent(new Event("change"));};
 function ramenDistanceKm(lat1,lon1,lat2,lon2){
  const rad=v=>v*Math.PI/180,R=6371,dLat=rad(lat2-lat1),dLon=rad(lon2-lon1);
