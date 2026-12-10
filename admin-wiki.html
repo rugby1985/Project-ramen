@@ -6,14 +6,14 @@
 </style></head><body>
 <header><a class="brand" href="/">🍜 RAMEN HUNTER · WIKI</a><a href="/hunter.html">← โปรไฟล์นักล่า</a></header>
 <main>
-<section class="hero"><div class="eyebrow">ADMIN ENCYCLOPEDIA</div><h1>คลังข้อมูลนักล่าราเมง</h1><p>สารานุกรมรวมระดับ เหรียญ ตัวละคร และกติกาของระบบ Ramen Hunter</p><div class="stats"><div class="stat"><b id="rankCount">8</b><small>ระดับนักล่า</small></div><div class="stat"><b id="badgeCount">31</b><small>เหรียญในระบบ</small></div><div class="stat"><b>8</b><small>ภาพตัวละครระดับ</small></div><div class="stat"><b id="sectionCount">4</b><small>หมวดข้อมูล</small></div></div></section>
+<section class="hero"><div class="eyebrow">ADMIN ENCYCLOPEDIA</div><h1>คลังข้อมูลนักล่าราเมง</h1><p>สารานุกรมรวมระดับ เหรียญ ตัวละคร และกติกาของระบบ Ramen Hunter</p><div class="stats"><div class="stat"><b id="rankCount">8</b><small>ระดับนักล่า</small></div><div class="stat"><b id="badgeCount">31</b><small>เหรียญในระบบ</small></div><div class="stat"><b>8</b><small>ภาพตัวละครระดับ</small></div><div class="stat"><b id="sectionCount">5</b><small>หมวดข้อมูล</small></div></div></section>
 <div id="access" class="panel notice">กำลังตรวจสอบสิทธิ์ผู้ดูแล...</div>
 <div id="wiki" class="hidden">
-<nav class="tabs"><button class="active" data-tab="ranks">🏅 ระดับนักล่า</button><button data-tab="badges">🎖️ เหรียญทั้งหมด</button><button data-tab="characters">🦝 ตัวละคร</button><button data-tab="rules">📚 คู่มือระบบ</button></nav>
+<nav class="tabs"><button class="active" data-tab="ranks">🏅 ระดับนักล่า</button><button data-tab="badges">🎖️ เหรียญทั้งหมด</button><button data-tab="characters">🦝 ตัวละคร</button><button data-tab="cards">🎴 การ์ดสะสม</button><button data-tab="rules">📚 คู่มือระบบ</button></nav>
 <section class="panel tab-panel" id="ranks"><div class="section-head"><div><h2>🏅 Hunter Ranks</h2><div class="muted">ระดับทั้ง 8 ขั้นและเกณฑ์ XP ตามหน้าโปรไฟล์สมาชิก</div></div><input class="search" data-search="rank" placeholder="ค้นหาระดับ..."></div><div class="grid" id="rankGrid"></div></section>
 <section class="panel tab-panel hidden" id="badges"><div class="section-head"><div><h2>🎖️ Badge Collection</h2><div class="muted">เหรียญที่มีในระบบ รวมเงื่อนไขปลดล็อกและระดับความหายาก</div></div><input class="search" data-search="badge" placeholder="ค้นหาเหรียญ..."></div><div class="grid" id="badgeGrid"></div><div class="muted" style="margin-top:12px">หมายเหตุ: เหรียญ Beta Tester เป็นเหรียญพิเศษที่ตรวจจากตาราง beta_tester_badges แยกจากเงื่อนไขปกติ</div></section>
 <section class="panel tab-panel hidden" id="characters"><h2>🦝 ตัวละครและมาสคอต</h2><p class="muted">ภาพทานูกิ 8 ระดับที่ใช้เป็นอวตารนักล่า สมาชิกเลือกใช้ได้เมื่อปลดล็อกระดับนั้นแล้ว</p><div class="grid" id="characterGrid"></div></section>
-<section class="panel tab-panel hidden" id="rules"><h2>📚 คู่มือระบบ Ramen Hunter</h2><div class="table-wrap"><table class="table"><thead><tr><th>ระบบ</th><th>กติกา / แหล่งข้อมูล</th><th>หมายเหตุ</th></tr></thead><tbody>
+<section class="panel tab-panel hidden" id="cards"><div class="section-head"><div><h2>🎴 Collectible Card Series 01</h2><div class="muted">การ์ดสะสม 12 ใบ · เงื่อนไขอ้างอิงจากกิจกรรมจริงใน hunter-cards.html</div></div><input class="search" data-search="card" placeholder="ค้นหาการ์ด..."></div><div class="grid" id="cardGrid"></div><p class="muted">การ์ดปลดล็อกอัตโนมัติจากเช็กอิน รูปถ่าย การแชร์ และสิทธิ์ Beta Tester โดยไม่เพิ่มตารางฐานข้อมูลใหม่</p></section><section class="panel tab-panel hidden" id="rules"><h2>📚 คู่มือระบบ Ramen Hunter</h2><div class="table-wrap"><table class="table"><thead><tr><th>ระบบ</th><th>กติกา / แหล่งข้อมูล</th><th>หมายเหตุ</th></tr></thead><tbody>
 <tr><td>XP</td><td>เช็กอิน 1 ครั้ง = 100 XP</td><td>คำนวณจากจำนวนรายการใน ramen_checkins</td></tr>
 <tr><td>ระดับ</td><td>Rookie 0 · Ashigaru 300 · Samurai 800 · Ninja 1,500 · Ronin 2,500 · Daimyo 4,000 · Shogun 6,000 · Tenno 10,000 XP</td><td>ใช้เกณฑ์เดียวกับ hunter.html</td></tr>
 <tr><td>ร้านที่พิชิต</td><td>นับจำนวน place_id ที่ไม่ซ้ำ</td><td>จากเช็กอินของสมาชิก</td></tr>
@@ -32,9 +32,24 @@ const badges=[
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function drawRanks(q=""){document.getElementById("rankGrid").innerHTML=ranks.filter(x=>(x[1]+" "+x[2]).toLowerCase().includes(q)).map((r,i)=>'<article class="item"><img src="/assets/'+r[4]+'" alt="'+esc(r[1])+'"><strong>Lv.'+(i+1)+' · '+esc(r[1])+'</strong><small>'+esc(r[2])+'</small><span class="tag">'+r[3].toLocaleString()+" XP</span></article>").join("")||'<div class="notice">ไม่พบข้อมูล</div>'}
 function drawBadges(q=""){document.getElementById("badgeGrid").innerHTML=badges.filter(x=>(x[1]+" "+x[2]+" "+x[3]).toLowerCase().includes(q)).map(b=>'<article class="item"><div class="emoji">'+b[0]+'</div><strong>'+esc(b[1])+'</strong><small>'+esc(b[2])+'</small><span class="tag">'+esc(b[3])+'</span></article>').join("")+'<article class="item"><div class="emoji">🎖️</div><strong>Beta Tester</strong><small>ผู้ร่วมทดสอบระบบ Ramen Hunter</small><span class="tag">Special</span></article>'}
+
+const cards=[
+["🍜","ชามแรกแห่งการเดินทาง","เช็กอิน 1 ครั้ง","COMMON","01_Rookie.png"],
+["🥢","นักสะสมชามราเมง","เช็กอิน 5 ครั้ง","COMMON","02_Ashigaru.png"],
+["🌅","นักล่ารุ่งอรุณ","เช็กอินก่อน 09:00 น.","RARE","04_Ninja.png"],
+["🏮","ตำนานราเมงยามค่ำ","เช็กอินตั้งแต่ 22:00 น.","RARE","05_Ronin.png"],
+["📷","ผู้เก็บความทรงจำ","อัปโหลดรูปเช็กอิน 1 รูป","RARE","03_Samurai.png"],
+["🎉","นักรบวันหยุด","เช็กอินวันหยุด 5 ครั้ง","EPIC","04_Ninja.png"],
+["🗺️","ผู้พิชิตห้าเมือง","เช็กอิน 5 ร้านไม่ซ้ำ","EPIC","06_Daimyo.png"],
+["⚔️","จิตวิญญาณซามูไร","สะสม 800 XP","EPIC","03_Samurai.png"],
+["🧭","เจ้าแห่งเส้นทาง","เช็กอิน 20 ครั้ง","EPIC","06_Daimyo.png"],
+["👺","งานเลี้ยงโชกุน","สะสม 6,000 XP","LEGENDARY","07_Shogun.png"],
+["📣","ผู้ส่งต่อเส้นทาง","แชร์การ์ดครั้งแรก","SPECIAL","08_Tenno.png"],
+["🎖️","ผู้บุกเบิก Ramen Hunter","ได้รับเหรียญ Beta Tester","SPECIAL","08_Tenno.png"]];
+function drawCards(q=""){document.getElementById("cardGrid").innerHTML=cards.filter(x=>(x[1]+" "+x[2]+" "+x[3]).toLowerCase().includes(q)).map((c,i)=>'<article class="item"><img src="/assets/'+c[4]+'" alt="'+esc(c[1])+'"><strong>No.'+String(i+1).padStart(3,"0")+' · '+esc(c[1])+'</strong><small>'+esc(c[2])+'</small><span class="tag">'+esc(c[3])+'</span></article>').join("")||'<div class="notice">ไม่พบข้อมูล</div>'}
 function drawCharacters(){document.getElementById("characterGrid").innerHTML=ranks.map((r,i)=>'<article class="item"><img src="/assets/'+r[4]+'" alt="'+esc(r[1])+'"><strong>'+esc(r[1])+'</strong><small>อวตารระดับ '+(i+1)+'</small></article>').join("")}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab-panel").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));}));
-document.querySelector('[data-search="rank"]').addEventListener("input",e=>drawRanks(e.target.value.toLowerCase()));document.querySelector('[data-search="badge"]').addEventListener("input",e=>drawBadges(e.target.value.toLowerCase()));
-(async()=>{try{const {data:{user}}=await db.auth.getUser();const box=document.getElementById("access");if(!user){box.textContent="กรุณาเข้าสู่ระบบบัญชีผู้ดูแลก่อนเข้าถึงคลังข้อมูลนี้";return;}if(user.id!==ADMIN){box.textContent="บัญชีนี้ไม่มีสิทธิ์เข้าถึงหน้า Admin Wiki";return;}box.classList.add("hidden");document.getElementById("wiki").classList.remove("hidden");drawRanks();drawBadges();drawCharacters();}catch(e){document.getElementById("access").textContent="ตรวจสอบสิทธิ์ไม่สำเร็จ กรุณาโหลดหน้าใหม่";}})();
+document.querySelector('[data-search="rank"]').addEventListener("input",e=>drawRanks(e.target.value.toLowerCase()));document.querySelector('[data-search="badge"]').addEventListener("input",e=>drawBadges(e.target.value.toLowerCase()));document.querySelector('[data-search="card"]').addEventListener("input",e=>drawCards(e.target.value.toLowerCase()));
+(async()=>{try{const {data:{user}}=await db.auth.getUser();const box=document.getElementById("access");if(!user){box.textContent="กรุณาเข้าสู่ระบบบัญชีผู้ดูแลก่อนเข้าถึงคลังข้อมูลนี้";return;}if(user.id!==ADMIN){box.textContent="บัญชีนี้ไม่มีสิทธิ์เข้าถึงหน้า Admin Wiki";return;}box.classList.add("hidden");document.getElementById("wiki").classList.remove("hidden");drawRanks();drawBadges();drawCharacters();drawCards();}catch(e){document.getElementById("access").textContent="ตรวจสอบสิทธิ์ไม่สำเร็จ กรุณาโหลดหน้าใหม่";}})();
 })();
 </script></body></html>
