@@ -3,22 +3,37 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
 :root{--ink:#263445;--muted:#738092;--line:#e4eaf0;--gold:#d8a84e;--navy:#17283a}*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:var(--ink);font-family:system-ui,"Noto Sans Thai",sans-serif}header{background:var(--navy);color:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:5}a{color:inherit;text-decoration:none}.brand{font-weight:900}main{max-width:1100px;margin:24px auto;padding:0 16px 50px}.hero{background:linear-gradient(120deg,#17283a,#304b65);color:#fff;padding:25px;border-radius:20px}.eyebrow{font-size:11px;letter-spacing:2px;color:#e9c778;font-weight:900}.hero h1{margin:6px 0;font-size:clamp(27px,5vw,38px)}.hero p{margin:0;color:#d6e0e9}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:17px}.stat{background:#ffffff14;border:1px solid #ffffff25;border-radius:13px;padding:12px}.stat b{display:block;font-size:25px}.stat small{color:#d6e0e9}.tabs{display:flex;gap:8px;overflow:auto;padding:16px 0}.tabs button,.action{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 14px;border-radius:10px;font-weight:800;white-space:nowrap;cursor:pointer}.tabs button.active,.action.primary{background:var(--navy);color:white}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin:10px 0}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}.item{border:1px solid var(--line);border-radius:13px;padding:13px;text-align:center;background:#fff}
-.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}
-.collect-card{position:relative;overflow:hidden;border:9px solid #fff;border-radius:24px;padding:10px;background:linear-gradient(160deg,#e9a05d 0%,#f6c77d 35%,#7ba99b 36%,#456d62 100%);box-shadow:0 5px 0 #d6d2ca,0 10px 24px #26344518;min-width:0}
-.collect-card:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 24%,#fff8 0 13%,transparent 13.5%),linear-gradient(135deg,transparent 45%,#ffffff10 45%);pointer-events:none}
-.collect-art{position:relative;height:245px;border:3px solid #293b3b;border-radius:3px;background:linear-gradient(180deg,#e9a05d 0 43%,#7ba99b 43% 100%);display:flex;align-items:end;justify-content:center;overflow:hidden}
-.collect-art:after{content:"";position:absolute;left:-10%;right:-10%;bottom:0;height:34%;background:linear-gradient(160deg,#385f53,#73946b);clip-path:polygon(0 45%,20% 15%,35% 38%,55% 0,75% 35%,100% 12%,100% 100%,0 100%)}
-.collect-art img{position:relative;z-index:1;width:88%;height:91%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 3px #182c2b55)}
-.collect-no{position:absolute;z-index:2;top:9px;left:10px;padding:4px 8px;border-radius:6px;background:#fffdf0e8;color:#5a4735;font-size:10px;font-weight:900;letter-spacing:1px}
-.collect-rarity{position:absolute;z-index:2;right:9px;top:9px;padding:5px 9px;border-radius:20px;background:#263445;color:#fff;font-size:10px;font-weight:900;letter-spacing:.7px}
-.collect-info{position:relative;z-index:2;background:#fffdf4;border:2px solid #d7c7a5;border-radius:12px;margin-top:9px;padding:11px 12px;text-align:left}
-.collect-info strong{display:block;font-size:14px;color:#2e302c;line-height:1.35}
-.collect-info small{display:block;margin-top:5px;color:#746b5c;font-size:11px;line-height:1.45}
-.collect-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;color:#8a6b3d;font-size:9px;font-weight:900;letter-spacing:1px}
-.card-stamp{width:27px;height:27px;border:2px solid #bd644e;border-radius:6px;color:#bd644e;display:grid;place-items:center;font-size:14px;transform:rotate(-7deg)}
+.card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}
+.collect-card{position:relative;min-width:0;cursor:pointer;padding:6px;border:3px solid #34271c;border-radius:17px;background:linear-gradient(145deg,#f8d98a,#b9792d 38%,#f3d17c 72%,#80502b);box-shadow:0 4px 0 #6c4a28,0 9px 20px #32251b24;transition:transform .18s,box-shadow .18s}
+.collect-card:hover{transform:translateY(-4px);box-shadow:0 7px 0 #6c4a28,0 14px 24px #32251b30}
+.collect-frame{position:relative;overflow:hidden;border:2px solid #33271e;border-radius:10px;background:#f6d58b}
+.collect-art{position:relative;height:240px;overflow:hidden;display:flex;align-items:end;justify-content:center;background:linear-gradient(180deg,var(--sky,#e9a05d) 0 43%,var(--land,#739b83) 43% 100%)}
+.collect-art:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 77% 20%,#fff9 0 12%,transparent 12.5%),linear-gradient(150deg,transparent 0 44%,#ffffff18 44% 45%,transparent 46%);z-index:0}
+.collect-art:after{content:"";position:absolute;left:-10%;right:-10%;bottom:0;height:39%;background:linear-gradient(160deg,var(--hill,#315f52),#77946a);clip-path:polygon(0 45%,20% 15%,35% 38%,55% 0,75% 35%,100% 12%,100% 100%,0 100%);z-index:0}
+.collect-card:nth-child(2n) .collect-art{--sky:#293d61;--land:#b76a3b;--hill:#553a35}
+.collect-card:nth-child(3n) .collect-art{--sky:#f0ad78;--land:#7ca6a0;--hill:#416d69}
+.collect-card:nth-child(4n) .collect-art{--sky:#263c59;--land:#e1b57b;--hill:#597b70}
+.collect-art img{position:relative;z-index:1;width:90%;height:92%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 3px #182c2b55)}
+.collect-no{position:absolute;z-index:3;top:7px;right:7px;padding:4px 7px;border-radius:6px;background:#fff4d9;color:#35291e;border:1px solid #8d672e;font-size:10px;font-weight:900;letter-spacing:.4px}
+.collect-info{position:relative;z-index:2;margin-top:-1px;padding:9px 7px 7px;text-align:center;background:linear-gradient(#ffefc5,#e9c57c);border-top:2px solid #8a602b}
+.collect-info strong{display:block;font-size:13px;color:#241d17;line-height:1.35}
+.collect-info small{display:block;margin-top:4px;color:#65513a;font-size:10px;line-height:1.4}
+.collect-rarity{display:block;width:max-content;max-width:100%;margin:6px auto 0;padding:3px 13px;border-radius:20px;background:#7e7a70;color:#fff;border:1px solid #fff5d8;font-size:10px;font-weight:900;letter-spacing:.5px}
+.collect-rarity.rare{background:#1769c2}.collect-rarity.epic{background:#7739a6}.collect-rarity.legendary{background:linear-gradient(90deg,#e0a21d,#f6d65d);color:#39270b}.collect-rarity.special{background:#bd4d43}
+.collect-corners{position:absolute;z-index:4;inset:2px;pointer-events:none;border:1px solid #f9d98b;border-radius:8px}
+.collect-corners:before,.collect-corners:after{content:"❧";position:absolute;color:#e9bd62;font-size:22px;text-shadow:1px 1px #372417}
+.collect-corners:before{top:-5px;left:3px}.collect-corners:after{right:3px;bottom:-7px;transform:rotate(180deg)}
+.card-filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.card-filter{border:1px solid #c7a66b;background:#fff7e5;color:#59432a;border-radius:30px;padding:8px 13px;font-size:12px;cursor:pointer}
+.card-filter.active{background:#a92d25;color:#fff;border-color:#a92d25}
 .card-admin-note{margin-top:16px;padding:13px 15px;border-radius:12px;background:#f8f5ed;border:1px solid #eee4d2;color:#746b5c;font-size:12px}
-@media(max-width:720px){.card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.collect-card{border-width:6px;padding:7px;border-radius:18px}.collect-art{height:190px}.collect-info{padding:8px}.collect-info strong{font-size:12px}.collect-info small{font-size:10px}}
-@media(max-width:390px){.card-grid{grid-template-columns:1fr}.collect-art{height:270px}}
+.card-detail-backdrop{position:fixed;inset:0;background:#160f0ddd;z-index:9999;display:grid;place-items:center;padding:18px}
+.card-detail{width:min(380px,100%);background:#fff8e8;border:5px solid #d8a64d;border-radius:22px;padding:12px;box-shadow:0 20px 60px #0008;text-align:center}
+.card-detail img{width:100%;height:350px;object-fit:contain;background:linear-gradient(#e8b47d,#789c86);border:2px solid #392c20;border-radius:12px}
+.card-detail h3{margin:10px 0 4px}.card-detail p{margin:4px;color:#66533d;font-size:13px}.card-detail button{margin-top:10px;padding:9px 20px;border:0;border-radius:10px;background:#a92d25;color:#fff}
+@media(max-width:900px){.card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.collect-card{padding:4px;border-radius:13px}.collect-art{height:190px}.collect-info strong{font-size:11px}.collect-info small{font-size:9px}}
+@media(max-width:360px){.collect-art{height:165px}}
 .item img{width:100%;height:125px;object-fit:contain}.item .emoji{font-size:40px;height:80px;display:grid;place-items:center}.item strong{display:block;font-size:13px}.item small{display:block;color:var(--muted);margin-top:4px}.tag{display:inline-block;margin-top:8px;padding:4px 8px;border-radius:20px;background:#f5eddb;color:#8b6425;font-size:11px;font-weight:800}.locked{opacity:.6}.hidden{display:none}.search{padding:10px 12px;border:1px solid var(--line);border-radius:10px;min-width:180px;font:inherit}.notice{padding:25px;text-align:center;color:var(--muted)}.table{width:100%;border-collapse:collapse;margin-top:12px}.table th,.table td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}.table th{color:var(--muted)}@media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}header{padding:13px}.table{min-width:580px}.table-wrap{overflow:auto}}
 </style></head><body>
 <header><a class="brand" href="/">🍜 RAMEN HUNTER · WIKI</a><a href="/hunter.html">← โปรไฟล์นักล่า</a></header>
@@ -30,7 +45,7 @@
 <section class="panel tab-panel" id="ranks"><div class="section-head"><div><h2>🏅 Hunter Ranks</h2><div class="muted">ระดับทั้ง 8 ขั้นและเกณฑ์ XP ตามหน้าโปรไฟล์สมาชิก</div></div><input class="search" data-search="rank" placeholder="ค้นหาระดับ..."></div><div class="grid" id="rankGrid"></div></section>
 <section class="panel tab-panel hidden" id="badges"><div class="section-head"><div><h2>🎖️ Badge Collection</h2><div class="muted">เหรียญที่มีในระบบ รวมเงื่อนไขปลดล็อกและระดับความหายาก</div></div><input class="search" data-search="badge" placeholder="ค้นหาเหรียญ..."></div><div class="grid" id="badgeGrid"></div><div class="muted" style="margin-top:12px">หมายเหตุ: เหรียญ Beta Tester เป็นเหรียญพิเศษที่ตรวจจากตาราง beta_tester_badges แยกจากเงื่อนไขปกติ</div></section>
 <section class="panel tab-panel hidden" id="characters"><h2>🦝 ตัวละครและมาสคอต</h2><p class="muted">ภาพทานูกิ 8 ระดับที่ใช้เป็นอวตารนักล่า สมาชิกเลือกใช้ได้เมื่อปลดล็อกระดับนั้นแล้ว</p><div class="grid" id="characterGrid"></div></section>
-<section class="panel tab-panel hidden" id="cards"><div class="section-head"><div><h2>🎴 Collectible Card Series 01</h2><div class="muted">การ์ดสะสม 12 ใบ · เงื่อนไขอ้างอิงจากกิจกรรมจริงใน hunter-cards.html</div></div><input class="search" data-search="card" placeholder="ค้นหาการ์ด..."></div><div class="card-grid" id="cardGrid"></div><div class="card-admin-note">🎴 ตัวอย่างหน้าตาการ์ดสะสมแบบภาพวาด มีกรอบการ์ด ฉากธรรมชาติ มาสคอตทานูกิ ชื่อการ์ด ระดับความหายาก และหมายเลขประจำใบ · แสดงในคลังผู้ดูแลเท่านั้น</div></section><section class="panel tab-panel hidden" id="rules"><h2>📚 คู่มือระบบ Ramen Hunter</h2><div class="table-wrap"><table class="table"><thead><tr><th>ระบบ</th><th>กติกา / แหล่งข้อมูล</th><th>หมายเหตุ</th></tr></thead><tbody>
+<section class="panel tab-panel hidden" id="cards"><div class="section-head"><div><h2>🎴 สมุดสะสมการ์ด · Card Collection</h2><div class="muted">12 ใบ · ภาพวาดทานูกิสไตล์ญี่ปุ่น · คลังนี้เห็นได้เฉพาะผู้ดูแล</div></div><input class="search" data-search="card" placeholder="ค้นหาการ์ด..."></div><div class="card-filters" id="cardFilters"><button class="card-filter active" data-rarity="all">ทั้งหมด (12)</button><button class="card-filter" data-rarity="COMMON">⚪ ทั่วไป (4)</button><button class="card-filter" data-rarity="RARE">🔵 หายาก (4)</button><button class="card-filter" data-rarity="EPIC">🟣 ตำนาน (2)</button><button class="card-filter" data-rarity="LEGENDARY">⭐ พิเศษ (2)</button></div><div class="card-grid" id="cardGrid"></div><div class="card-admin-note">แตะการ์ดเพื่อดูภาพและรายละเอียดขนาดใหญ่ · หมายเลข RH-001 ถึง RH-012</div></section><section class="panel tab-panel hidden" id="rules"><h2>📚 คู่มือระบบ Ramen Hunter</h2><div class="table-wrap"><table class="table"><thead><tr><th>ระบบ</th><th>กติกา / แหล่งข้อมูล</th><th>หมายเหตุ</th></tr></thead><tbody>
 <tr><td>XP</td><td>เช็กอิน 1 ครั้ง = 100 XP</td><td>คำนวณจากจำนวนรายการใน ramen_checkins</td></tr>
 <tr><td>ระดับ</td><td>Rookie 0 · Ashigaru 300 · Samurai 800 · Ninja 1,500 · Ronin 2,500 · Daimyo 4,000 · Shogun 6,000 · Tenno 10,000 XP</td><td>ใช้เกณฑ์เดียวกับ hunter.html</td></tr>
 <tr><td>ร้านที่พิชิต</td><td>นับจำนวน place_id ที่ไม่ซ้ำ</td><td>จากเช็กอินของสมาชิก</td></tr>
@@ -51,19 +66,23 @@ function drawRanks(q=""){document.getElementById("rankGrid").innerHTML=ranks.fil
 function drawBadges(q=""){document.getElementById("badgeGrid").innerHTML=badges.filter(x=>(x[1]+" "+x[2]+" "+x[3]).toLowerCase().includes(q)).map(b=>'<article class="item"><div class="emoji">'+b[0]+'</div><strong>'+esc(b[1])+'</strong><small>'+esc(b[2])+'</small><span class="tag">'+esc(b[3])+'</span></article>').join("")+'<article class="item"><div class="emoji">🎖️</div><strong>Beta Tester</strong><small>ผู้ร่วมทดสอบระบบ Ramen Hunter</small><span class="tag">Special</span></article>'}
 
 const cards=[
-["🍜","ชามแรกแห่งการเดินทาง","เช็กอิน 1 ครั้ง","COMMON","01_Rookie.png"],
-["🥢","นักสะสมชามราเมง","เช็กอิน 5 ครั้ง","COMMON","02_Ashigaru.png"],
-["🌅","นักล่ารุ่งอรุณ","เช็กอินก่อน 09:00 น.","RARE","04_Ninja.png"],
-["🏮","ตำนานราเมงยามค่ำ","เช็กอินตั้งแต่ 22:00 น.","RARE","05_Ronin.png"],
-["📷","ผู้เก็บความทรงจำ","อัปโหลดรูปเช็กอิน 1 รูป","RARE","03_Samurai.png"],
-["🎉","นักรบวันหยุด","เช็กอินวันหยุด 5 ครั้ง","EPIC","04_Ninja.png"],
-["🗺️","ผู้พิชิตห้าเมือง","เช็กอิน 5 ร้านไม่ซ้ำ","EPIC","06_Daimyo.png"],
-["⚔️","จิตวิญญาณซามูไร","สะสม 800 XP","EPIC","03_Samurai.png"],
-["🧭","เจ้าแห่งเส้นทาง","เช็กอิน 20 ครั้ง","EPIC","06_Daimyo.png"],
-["👺","งานเลี้ยงโชกุน","สะสม 6,000 XP","LEGENDARY","07_Shogun.png"],
-["📣","ผู้ส่งต่อเส้นทาง","แชร์การ์ดครั้งแรก","SPECIAL","08_Tenno.png"],
-["🎖️","ผู้บุกเบิก Ramen Hunter","ได้รับเหรียญ Beta Tester","SPECIAL","08_Tenno.png"]];
-function drawCards(q=""){document.getElementById("cardGrid").innerHTML=cards.filter(x=>(x[1]+" "+x[2]+" "+x[3]).toLowerCase().includes(q)).map((c,i)=>'<article class="collect-card"><div class="collect-art"><span class="collect-no">RH · '+String(i+1).padStart(3,"0")+'</span><span class="collect-rarity">'+esc(c[3])+'</span><img src="/assets/'+c[4]+'" alt="'+esc(c[1])+'"></div><div class="collect-info"><strong>'+esc(c[1])+'</strong><small>เงื่อนไขสะสม: '+esc(c[2])+'</small><div class="collect-footer"><span>RAMEN HUNTER · SERIES 01</span><span class="card-stamp">🍜</span></div></div></article>').join("")||'<div class="notice">ไม่พบข้อมูล</div>'}
+["","Rookie Hunter","เช็กอินครั้งแรก · เปิดประตูสู่นักล่าราเมง","COMMON","01_Rookie.png"],
+["","Town Hunter","เช็กอินครบ 5 ครั้ง · เริ่มคุ้นเคยกับเส้นทาง","COMMON","02_Ashigaru.png"],
+["","Ramen Lover","อัปโหลดภาพเช็กอิน · เก็บความทรงจำชามโปรด","COMMON","03_Samurai.png"],
+["","Onsen Hunter","การ์ดธีมพิเศษสำหรับนักล่าสายออนเซ็น","COMMON","04_Ninja.png"],
+["","Samurai Hunter","สะสม 800 XP · ก้าวสู่เส้นทางซามูไร","RARE","03_Samurai.png"],
+["","Festival Hunter","ร่วมออกล่าในช่วงเทศกาล","RARE","05_Ronin.png"],
+["","Travel Hunter","พิชิตร้านราเมงต่างพื้นที่","RARE","06_Daimyo.png"],
+["","Winter Hunter","การ์ดธีมฤดูหนาวของนักล่า","RARE","04_Ninja.png"],
+["","Bowl Collector","สะสมชามราเมงและประสบการณ์ต่อเนื่อง","EPIC","05_Ronin.png"],
+["","Ramen Master","พิชิตภารกิจนักล่าระดับสูง","EPIC","06_Daimyo.png"],
+["","Shogun Hunter","สะสม 6,000 XP · ก้าวสู่ระดับโชกุน","LEGENDARY","07_Shogun.png"],
+["","Ramen Legend","การ์ดเกียรติยศสูงสุดของนักล่า","LEGENDARY","08_Tenno.png"]];
+function drawCards(q="",rarity="all"){const shown=cards.map((c,i)=>({...c,index:i})).filter(c=>(rarity==="all"||c[3]===rarity)&&(c[1]+" "+c[2]+" "+c[3]).toLowerCase().includes(q));document.getElementById("cardGrid").innerHTML=shown.map(c=>'<article class="collect-card" role="button" tabindex="0" onclick="openHunterCard('+c.index+')" onkeydown="if(event.key===\'Enter\')openHunterCard('+c.index+')"><div class="collect-frame"><div class="collect-art"><span class="collect-no">RH-'+String(c.index+1).padStart(3,"0")+'</span><img src="/assets/'+c[4]+'" alt="'+esc(c[1])+'"></div><div class="collect-info"><strong>'+esc(c[1])+'</strong><small>'+esc(c[2])+'</small><span class="collect-rarity '+c[3].toLowerCase()+'">'+c[3]+'</span></div><span class="collect-corners"></span></div></article>').join("")||'<div class="notice">ไม่พบการ์ดที่ค้นหา</div>';}
+window.openHunterCard=function(i){const c=cards[i];if(!c)return;let old=document.getElementById("hunterCardDetail");if(old)old.remove();document.body.insertAdjacentHTML("beforeend",'<div class="card-detail-backdrop" id="hunterCardDetail" onclick="if(event.target===this)this.remove()"><div class="card-detail"><img src="/assets/'+c[4]+'" alt="'+esc(c[1])+'"><h3>RH-'+String(i+1).padStart(3,"0")+' · '+esc(c[1])+'</h3><p>'+esc(c[2])+'</p><span class="collect-rarity '+c[3].toLowerCase()+'">'+c[3]+'</span><br><button onclick="document.getElementById(\'hunterCardDetail\').remove()">ปิด</button></div></div>');};
+let activeCardRarity="all";
+document.querySelectorAll("#cardFilters [data-rarity]").forEach(b=>b.addEventListener("click",()=>{activeCardRarity=b.dataset.rarity;document.querySelectorAll("#cardFilters [data-rarity]").forEach(x=>x.classList.toggle("active",x===b));drawCards(document.querySelector('[data-search="card"]').value.toLowerCase(),activeCardRarity);}));
+document.querySelector('[data-search="card"]').addEventListener("input",e=>drawCards(e.target.value.toLowerCase(),activeCardRarity));
 function drawCharacters(){document.getElementById("characterGrid").innerHTML=ranks.map((r,i)=>'<article class="item"><img src="/assets/'+r[4]+'" alt="'+esc(r[1])+'"><strong>'+esc(r[1])+'</strong><small>อวตารระดับ '+(i+1)+'</small></article>').join("")}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab-panel").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));}));
 document.querySelector('[data-search="rank"]').addEventListener("input",e=>drawRanks(e.target.value.toLowerCase()));document.querySelector('[data-search="badge"]').addEventListener("input",e=>drawBadges(e.target.value.toLowerCase()));document.querySelector('[data-search="card"]').addEventListener("input",e=>drawCards(e.target.value.toLowerCase()));
