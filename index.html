@@ -795,7 +795,7 @@ paintMember(session);returnHunterAfterLogin(session);
   };
   function clearDuplicateConfirmation(){shopForm.dataset.duplicateConfirmed="";}
   ["name","province","latitude","longitude","maps"].forEach(n=>shopForm.elements[n]?.addEventListener("input",clearDuplicateConfirmation));
-  function normalizeShopName(value){return String(value||"").toLocaleLowerCase("th").normalize("NFKC").replace(/ร้าน|ราเมง|ramen|ramen shop/gi,"").replace(/[\\s\\p{P}\\p{S}_-]+/gu,"");}
+  function normalizeShopName(value){return String(value||"").toLocaleLowerCase("th").normalize("NFKC").replace(/ร้าน|ราเมง|ramen|ramen shop/gi,"").replace(/[\s\p{P}\p{S}_-]+/gu,"");}
   function shopNameSimilarity(a,b){
    a=normalizeShopName(a);b=normalizeShopName(b);if(!a||!b)return 0;if(a===b)return 1;
    const prev=Array.from({length:b.length+1},(_,i)=>i);
@@ -863,7 +863,7 @@ paintMember(session);returnHunterAfterLogin(session);
    shopPickerMarker.off("dragend").on("dragend",()=>{const p=shopPickerMarker.getLatLng();setShopCoordinates(p.lat,p.lng,false);});
    if(moveMap)shopPickerMap.setView(point,16);
   }
-  $("shopLocationStatus").textContent="เลือกพิกัดแล้ว · Lat "+lat.toFixed(6)+" · Long "+lng.toFixed(6);
+  $("shopLocationStatus").textContent="เลือกพิกัดแล้ว · Lat "+lat.toFixed(6)+" · Long "+lng.toFixed(6);if(typeof updateShopProgress==="function")updateShopProgress();
  }
  document.querySelectorAll(".shop-location-details").forEach(details=>details.addEventListener("toggle",()=>{if(details.open){initShopPicker();setTimeout(()=>shopPickerMap&&shopPickerMap.invalidateSize(true),220);}}));
  function initShopPicker(){
