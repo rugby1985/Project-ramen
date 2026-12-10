@@ -358,14 +358,30 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
 </section></div>
 <div class="modal" id="communityShopModal"><div class="dialog"><h2>ส่งร้านราเมงใหม่</h2>
 <form id="communityShopForm" class="community-form" novalidate>
+<div class="shop-form-tools" style="margin:10px 0 16px;padding:12px;background:#f8f5ee;border:1px solid #e8dfd0;border-radius:10px">
+ <div style="font-weight:700;margin-bottom:7px">🧭 เพิ่มร้านใหม่ 3 ขั้นตอน</div>
+ <div id="shopProgressText" style="font-size:12px;color:#756b5d;margin-bottom:6px">ข้อมูลร้าน 0/2 · พิกัด 0/1 · รูปภาพ 0/1</div>
+ <div style="height:7px;background:#e8e1d6;border-radius:99px;overflow:hidden"><div id="shopProgressBar" style="height:100%;width:0%;background:#bd5038;transition:width .2s"></div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+  <button type="button" class="select" id="saveShopDraft">บันทึกฉบับร่าง</button>
+  <button type="button" class="select" id="restoreShopDraft">กู้คืนฉบับร่าง</button>
+  <span id="shopDraftStatus" class="muted" role="status" style="align-self:center"></span>
+ </div>
+ <small class="muted" style="display:block;margin-top:6px">ฉบับร่างเก็บไว้ในอุปกรณ์นี้เท่านั้น · รูปภาพต้องเลือกใหม่เมื่อกลับมากรอกต่อ</small>
+</div>
 <label>ชื่อร้าน *<input name="name" maxlength="150" required=""></label>
 <label>สไตล์ราเมง<select name="ramen_type"><option value="">ยังไม่ระบุ</option><option>ทงคตสึ</option><option>โชยุ</option><option>มิโซะ</option><option>ชิโอะ</option><option>สึเคเมง</option><option>เผ็ด</option><option>อื่น ๆ</option></select></label><label>ช่วงราคาต่อชาม<select name="price_range"><option value="">ยังไม่ระบุ</option><option value="0-100">ไม่เกิน 100 บาท</option><option value="101-200">101–200 บาท</option><option value="201-300">201–300 บาท</option><option value="301-99999">มากกว่า 300 บาท</option></select></label><label>จังหวัด *<select name="province" id="shopProvince" required=""><option value="">กำลังโหลดรายชื่อจังหวัด...</option></select></label>
+<div id="shopDuplicateCheck" style="margin:-4px 0 12px;padding:10px 12px;border:1px solid #e8dfd0;border-radius:9px;background:#fffdf8">
+ <div style="font-size:13px;margin-bottom:7px">🔎 เช็กก่อนว่ามีร้านนี้ในระบบแล้วหรือยัง</div>
+ <button type="button" class="select" id="checkDuplicateShop">ตรวจสอบร้านชื่อซ้ำ</button>
+ <div id="shopDuplicateResult" class="muted" role="status" aria-live="polite" style="margin-top:7px;font-size:13px">ระบบจะเทียบกับร้านที่เผยแพร่แล้วในจังหวัดเดียวกัน เพื่อช่วยลดร้านซ้ำ</div>
+</div>
 <label>อำเภอ / เขต (ถ้าทราบ)<select name="area" id="shopDistrict" disabled><option value="">ข้ามได้ หรือเลือกจังหวัดก่อน</option></select></label>
 <label>ที่อยู่ / ย่าน (ไม่บังคับ)<input name="address" maxlength="300" placeholder="เช่น ใกล้สถานีรถไฟฟ้า..."></label>
 <details class="shop-location-details"><summary>เพิ่มตำแหน่งร้านบนแผนที่ (ไม่บังคับ)</summary>
 <div class="map-note" style="margin:10px 0;padding:12px 14px;background:#f8f5ee;border:1px solid #e8dfd0;border-radius:10px;line-height:1.65"><strong>📍 วิธีปักหมุดร้านแบบง่าย ๆ</strong><ol style="margin:7px 0;padding-left:20px"><li><strong>เลื่อนแผนที่</strong> ไปยังจังหวัดและบริเวณที่ตั้งร้าน ใช้ปุ่ม + เพื่อซูมเข้า และ − เพื่อซูมออก</li><li><strong>แตะตรงตำแหน่งร้านบนแผนที่</strong> ระบบจะวางหมุดและกรอก Latitude / Longitude ให้อัตโนมัติ ไม่ต้องพิมพ์ตัวเลขเอง</li><li>ถ้าหมุดคลาดเคลื่อน ให้<strong>ลากหมุด</strong> ไปไว้หน้าร้านหรือทางเข้าร้านได้</li></ol><div style="margin-top:8px;padding:8px 10px;background:#fff;border-radius:7px">💡 <strong>อยู่ที่ร้านตอนนี้?</strong> กด “ใช้ตำแหน่งปัจจุบัน” แล้วอนุญาตให้เว็บไซต์เข้าถึงตำแหน่งของคุณ</div><div style="margin-top:7px">หรือวางลิงก์แผนที่ในช่องด้านล่าง หากมีลิงก์อยู่แล้วก็ได้</div><small style="color:#766b5e">การเพิ่มพิกัดไม่บังคับ สามารถส่งข้อมูลร้านก่อนแล้วกลับมาเพิ่มภายหลังได้</small></div>
 <label>ลิงก์ Google Maps (ถ้ามี)<input name="maps" type="url" maxlength="500" placeholder="วางลิงก์แผนที่"></label>
-<div class="shop-location-actions"><button type="button" class="select" id="shopUseGps">ใช้ตำแหน่งปัจจุบัน</button><span class="muted">หรือแตะบนแผนที่เพื่อวางหมุด</span></div>
+<div class="shop-location-actions"><button type="button" class="select" id="shopUseGps">ใช้ตำแหน่งปัจจุบัน</button><button type="button" class="select" id="shopClearPin">ล้างหมุด</button><span class="muted">หรือแตะบนแผนที่เพื่อวางหมุด</span></div>
 <div id="shopLocationPicker" aria-label="เลือกพิกัดร้านราเมง"></div>
 <div id="shopLocationStatus" class="map-note" role="status">ยังไม่ได้ระบุตำแหน่ง สามารถกลับมาเพิ่มภายหลังได้</div>
 <div class="shop-coordinates"><label>Latitude<input type="number" name="latitude" step="any" inputmode="decimal" placeholder="ไม่บังคับ"></label><label>Longitude<input type="number" name="longitude" step="any" inputmode="decimal" placeholder="ไม่บังคับ"></label></div>
@@ -752,6 +768,68 @@ paintMember(session);returnHunterAfterLogin(session);
  // Interactive community shop location picker
  let shopPickerMap=null,shopPickerMarker=null;
  const shopForm=$("communityShopForm"),shopLat=shopForm.elements.latitude,shopLng=shopForm.elements.longitude;
+  const shopDraftKey="ramenGuideShopDraftV1";
+  const shopProgressFields=["name","province"];
+  function updateShopProgress(){
+   const basic=shopProgressFields.filter(n=>String(shopForm.elements[n]?.value||"").trim()).length;
+   const hasLocation=!!(shopLat.value&&shopLng.value);
+   const hasPhoto=!!(shopForm.elements.shop_photos?.files?.length);
+   const total=basic+Number(hasLocation)+Number(hasPhoto),percent=Math.round(total/4*100);
+   const label=$("shopProgressText");if(label)label.textContent="ข้อมูลร้าน "+basic+"/2 · พิกัด "+Number(hasLocation)+"/1 · รูปภาพ "+Number(hasPhoto)+"/1";
+   const bar=$("shopProgressBar");if(bar)bar.style.width=percent+"%";
+  }
+  shopForm.addEventListener("input",updateShopProgress);
+  shopForm.addEventListener("change",updateShopProgress);
+  $("saveShopDraft").onclick=()=>{
+   const draft={};for(const [key,value] of new FormData(shopForm).entries()){if(key!=="shop_photos"&&!(shopForm.elements[key]?.type==="file"))draft[key]=value;}
+   try{localStorage.setItem(shopDraftKey,JSON.stringify(draft));$("shopDraftStatus").textContent="บันทึกฉบับร่างแล้ว";}catch(error){$("shopDraftStatus").textContent="บันทึกไม่ได้ อุปกรณ์อาจปิดพื้นที่จัดเก็บ";}
+  };
+  $("restoreShopDraft").onclick=()=>{
+   try{
+    const draft=JSON.parse(localStorage.getItem(shopDraftKey)||"null");if(!draft){$("shopDraftStatus").textContent="ยังไม่มีฉบับร่าง";return;}
+    for(const [key,value] of Object.entries(draft)){const field=shopForm.elements[key];if(!field||field.type==="file")continue;if(field.type==="checkbox")field.checked=value==="1"||value===true;else field.value=value;}
+    shopProvince.dispatchEvent(new Event("change"));setTimeout(()=>{if(draft.area&&shopDistrict){shopDistrict.value=draft.area;}updateShopProgress();},120);
+    if(draft.latitude&&draft.longitude){initShopPicker();setShopCoordinates(draft.latitude,draft.longitude);}
+    $("shopDraftStatus").textContent="กู้คืนฉบับร่างแล้ว · กรุณาเลือกรูปภาพใหม่";
+   }catch(error){$("shopDraftStatus").textContent="อ่านฉบับร่างไม่สำเร็จ";}
+  };
+  function clearDuplicateConfirmation(){shopForm.dataset.duplicateConfirmed="";}
+  ["name","province","latitude","longitude","maps"].forEach(n=>shopForm.elements[n]?.addEventListener("input",clearDuplicateConfirmation));
+  function normalizeShopName(value){return String(value||"").toLocaleLowerCase("th").normalize("NFKC").replace(/ร้าน|ราเมง|ramen|ramen shop/gi,"").replace(/[\\s\\p{P}\\p{S}_-]+/gu,"");}
+  function shopNameSimilarity(a,b){
+   a=normalizeShopName(a);b=normalizeShopName(b);if(!a||!b)return 0;if(a===b)return 1;
+   const prev=Array.from({length:b.length+1},(_,i)=>i);
+   for(let i=1;i<=a.length;i++){let cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));for(let j=0;j<=b.length;j++)prev[j]=cur[j];}
+   return 1-prev[b.length]/Math.max(a.length,b.length);
+  }
+  function shopDistanceKm(a,b){const rad=x=>x*Math.PI/180,dLat=rad(Number(b.latitude)-Number(a.latitude)),dLng=rad(Number(b.longitude)-Number(a.longitude)),x=Math.sin(dLat/2)**2+Math.cos(rad(Number(a.latitude)))*Math.cos(rad(Number(b.latitude)))*Math.sin(dLng/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+  async function findPossibleDuplicate(){
+   const name=String(shopForm.elements.name.value||"").trim(),province=String(shopProvince.value||"").trim();
+   if(!name||!province)return {matches:[],error:"กรอกชื่อร้านและจังหวัดก่อนตรวจสอบ"};
+   const {data,error}=await client.from("ramen_shops").select("id,name,province,area,address,latitude,longitude").eq("province",province).eq("status","approved").limit(200);
+   if(error)throw error;
+   const matches=(data||[]).map(shop=>{
+    const nameScore=shopNameSimilarity(name,shop.name);
+    const distance=shop.latitude!=null&&shop.longitude!=null&&shopLat.value&&shopLng.value?shopDistanceKm({latitude:shopLat.value,longitude:shopLng.value},shop):null;
+    return {...shop,nameScore,distance};
+   }).filter(shop=>shop.nameScore>=0.72||(shop.distance!==null&&shop.distance<=0.25)).sort((a,b)=>Math.max(b.nameScore,b.distance!==null?1-b.distance/0.25:0)-Math.max(a.nameScore,a.distance!==null?1-a.distance/0.25:0));
+   return {matches};
+  }
+  function renderDuplicateMatches(matches){
+   const el=$("shopDuplicateResult");if(!matches.length){el.textContent="✓ ไม่พบร้านชื่อหรือพิกัดใกล้เคียงในรายการร้านที่เผยแพร่แล้ว";return;}
+   el.innerHTML='<strong style="color:#9b4a24">⚠️ พบร้านที่อาจซ้ำ กรุณาตรวจสอบก่อนส่ง</strong>'+matches.slice(0,4).map(s=>'<div style="margin-top:7px;padding:8px;background:#fff;border-radius:7px"><strong>'+escHtml(s.name)+'</strong><br><span class="muted">'+escHtml([s.area,s.province].filter(Boolean).join(" · "))+(s.distance!==null?' · ห่างประมาณ '+Math.round(s.distance*1000)+' ม.':'')+'</span></div>').join("");
+  }
+  $("checkDuplicateShop").onclick=async()=>{
+   const btn=$("checkDuplicateShop");btn.disabled=true;btn.textContent="กำลังตรวจสอบ...";
+   try{const result=await findPossibleDuplicate();if(result.error){$("shopDuplicateResult").textContent=result.error;}else renderDuplicateMatches(result.matches);}
+   catch(error){$("shopDuplicateResult").textContent="ตรวจสอบไม่สำเร็จในขณะนี้ กรุณาลองอีกครั้ง";}
+   finally{btn.disabled=false;btn.textContent="ตรวจสอบร้านชื่อซ้ำ";}
+  };
+  $("shopClearPin").onclick=()=>{
+   shopLat.value="";shopLng.value="";if(shopPickerMarker&&shopPickerMap){shopPickerMap.removeLayer(shopPickerMarker);shopPickerMarker=null;}
+   $("shopLocationStatus").textContent="ล้างพิกัดแล้ว · สามารถแตะบนแผนที่เพื่อปักหมุดใหม่";updateShopProgress();clearDuplicateConfirmation();
+  };
+  updateShopProgress();
   // Thai province -> district cascading dropdowns (GeoThai DOPA-coded dataset, free static JSON)
   const shopProvince=$("shopProvince"),shopDistrict=$("shopDistrict");
   let thailandAddressTree=[];
@@ -853,6 +931,25 @@ paintMember(session);returnHunterAfterLogin(session);
   const hasLat=latText!=="",hasLng=lngText!=="";
   if(hasLat!==hasLng){msg.textContent="กรุณากรอก Latitude และ Longitude ให้ครบทั้งคู่ หรือเว้นว่างทั้งคู่";$("shopLocationPicker").scrollIntoView({behavior:"smooth",block:"center"});return;}
   if(hasLat&&(!Number.isFinite(latitude)||!Number.isFinite(longitude)||latitude < -90||latitude > 90||longitude < -180||longitude > 180)){msg.textContent="พิกัดไม่ถูกต้อง กรุณาตรวจสอบ Latitude และ Longitude";$("shopLocationPicker").scrollIntoView({behavior:"smooth",block:"center"});return;}
+  if(shopForm.dataset.duplicateConfirmed!=="true"){
+   const duplicateBox=$("shopDuplicateResult");duplicateBox.textContent="กำลังตรวจสอบร้านซ้ำในจังหวัดเดียวกัน...";
+   try{
+    const result=await findPossibleDuplicate();
+    if(result.matches.length){
+     renderDuplicateMatches(result.matches);
+     const continueBtn=document.createElement("button");continueBtn.type="button";continueBtn.className="select";continueBtn.style.marginTop="9px";continueBtn.textContent="ตรวจแล้วว่าเป็นคนละร้าน · ส่งต่อ";
+     continueBtn.onclick=()=>{shopForm.dataset.duplicateConfirmed="true";shopForm.requestSubmit();};
+     duplicateBox.appendChild(continueBtn);duplicateBox.scrollIntoView({behavior:"smooth",block:"center"});
+     msg.textContent="พบร้านที่อาจซ้ำ กรุณาตรวจสอบรายการด้านบนก่อนยืนยันส่งข้อมูล";
+     if(btn){btn.disabled=false;btn.textContent="ส่งให้ผู้ดูแลตรวจสอบ";}
+     return;
+    }
+    renderDuplicateMatches([]);
+   }catch(error){
+    duplicateBox.textContent="ระบบตรวจสอบร้านซ้ำไม่พร้อมใช้งานในขณะนี้ · คุณยังส่งข้อมูลได้ตามปกติ";
+   }
+  }
+  shopForm.dataset.duplicateConfirmed="";
   const range=String(f.get("price_range")||"").split("-").map(Number);const payload={name,province,ramen_type:String(f.get("ramen_type")||"").trim()||null,price_min:range.length===2?range[0]:null,price_max:range.length===2?range[1]:null,area:String(f.get("area")||"").trim()||null,address:String(f.get("address")||"").trim()||null,google_maps_url:String(f.get("maps")||"").trim()||null,description:String(f.get("description")||"").trim()||null,latitude:hasLat?latitude:null,longitude:hasLng?longitude:null,country:"Thailand",data_source:"community",status:"pending"};
   if(btn){btn.disabled=true;btn.textContent="กำลังส่งข้อมูล...";}
   msg.textContent="กำลังอัปโหลดรูปและบันทึกร้าน กรุณารอสักครู่...";
@@ -864,6 +961,7 @@ paintMember(session);returnHunterAfterLogin(session);
    msg.style.cssText="display:block!important;white-space:pre-line;min-height:76px;padding:16px;margin:14px 0;background:#eaf7ee;border:1px solid #9bd3aa;border-radius:12px;color:#176b35;font-size:16px;font-weight:700;line-height:1.65";
    msg.scrollIntoView({behavior:"smooth",block:"center"});
    form.reset();
+   localStorage.removeItem(shopDraftKey);$("shopDraftStatus").textContent="";updateShopProgress();
    $("shopLocationStatus").textContent="ส่งข้อมูลแล้ว";
    if(btn){btn.disabled=false;btn.textContent="ส่งร้านอีกแห่ง";}
    $("closeCommunityShop").textContent="ปิด";
