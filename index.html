@@ -1352,7 +1352,7 @@ body{top:0!important}
   const counts=new Map();
   checkins.forEach(x=>{const k=x.place_id;const v=counts.get(k)||{name:x.shop_name,address:x.shop_address,count:0,photos:[]};v.count++;if(x.photo_urls?.length)v.photos.push(...x.photo_urls);counts.set(k,v);});
   const rows=[...counts.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'th'));
-  board.innerHTML='<h3>🏆 ร้านที่ถูกพิชิตเยอะที่สุด</h3>'+ (rows.length?rows.map((x,i)=>'<article class="community-card"><div class="muted">อันดับ #'+(i+1)+'</div><strong>'+esc(x.name)+'</strong><p class="muted">'+esc(x.address||'')+'</p><p>👣 '+x.count.toLocaleString('th-TH')+' เช็กอิน</p>'+(x.photos.length?'<div class="photo-gallery">'+x.photos.slice(0,4).map(u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="ภาพเช็กอิน" loading="lazy"></a>').join('')+'</div>':'')+'</article>').join(''):'<p class="muted">ยังไม่มีเช็กอิน เริ่มพิชิตร้านแรกได้เลย</p>');
+  board.innerHTML='<h3>🏆 ร้านที่ถูกพิชิตเยอะที่สุด</h3>'+ (rows.length?rows.map((x,i)=>'<article class="community-card"><div class="muted">อันดับ #'+(i+1)+'</div><strong>'+esc(x.name)+'</strong><p class="muted">'+esc(x.address||'')+'</p><p>🍜 '+x.count.toLocaleString('th-TH')+' เช็กอิน</p>'+(x.photos.length?'<div class="photo-gallery">'+x.photos.slice(0,4).map(u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="ภาพเช็กอิน" loading="lazy"></a>').join('')+'</div>':'')+'</article>').join(''):'<p class="muted">ยังไม่มีเช็กอิน เริ่มพิชิตร้านแรกได้เลย</p>');
  }
  function modal(){
   let m=document.getElementById('ramenCheckinModal');if(m)return m;
