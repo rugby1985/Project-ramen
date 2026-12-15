@@ -117,7 +117,7 @@ document.addEventListener("submit",async e=>{const f=e.target.closest("[data-sho
  });
  document.addEventListener("click",async ev=>{
   const upload=ev.target.closest("[data-cover-upload-save]");if(!upload)return;
-  ev.preventDefault();ev.stopPropagation();
+  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
   const id=String(upload.dataset.coverUploadSave),card=document.querySelector('[data-cover-card="'+CSS.escape(id)+'"]'),state=coverChoices.get(id);if(!card||!state)return;
   const input=card.querySelector("[data-cover-upload]"),files=[...(input?.files||[])],msg=card.querySelector("[data-cover-upload-message]");if(!files.length){msg.textContent="กรุณาเลือกรูปภาพก่อน";return;}
   const oldLabel=upload.textContent,scrollTop=window.scrollY;
@@ -151,7 +151,7 @@ document.addEventListener("submit",async e=>{const f=e.target.closest("[data-sho
    msg.textContent="บันทึกสำเร็จแล้ว รูปภาพถูกเพิ่มเข้าร้านโดยไม่รีเฟรชหน้า";
    window.scrollTo(0,scrollTop);
   }catch(error){msg.textContent="บันทึกไม่สำเร็จ: "+(error?.message||String(error));upload.disabled=false;upload.textContent=oldLabel;}
- });
+ },true);
  document.addEventListener("click",async ev=>{
   const pick=ev.target.closest("[data-cover-select]");
   if(pick){
