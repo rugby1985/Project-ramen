@@ -115,8 +115,8 @@ document.addEventListener("submit",async e=>{const f=e.target.closest("[data-sho
   button.disabled=!files.length||files.length>3;
   card.querySelector("[data-cover-upload-message]").textContent=files.length>3?"เลือกได้ไม่เกิน 3 รูป":files.length?"เลือกรูปแล้ว "+files.length+" รูป":"";
  });
- document.addEventListener("click",async ev=>{
-  const upload=ev.target.closest("[data-cover-upload-save]");if(!upload)return;
+ window.addEventListener("click",async ev=>{
+  const upload=ev.target instanceof Element?ev.target.closest("[data-cover-upload-save]"):null;if(!upload)return;
   ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
   const id=String(upload.dataset.coverUploadSave),card=document.querySelector('[data-cover-card="'+CSS.escape(id)+'"]'),state=coverChoices.get(id);if(!card||!state)return;
   const input=card.querySelector("[data-cover-upload]"),files=[...(input?.files||[])],msg=card.querySelector("[data-cover-upload-message]");if(!files.length){msg.textContent="กรุณาเลือกรูปภาพก่อน";return;}
