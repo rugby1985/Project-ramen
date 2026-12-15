@@ -142,7 +142,14 @@ document.addEventListener("submit",async e=>{const f=e.target.closest("[data-sho
    if(saved.error)throw Error("บันทึกลิงก์รูปลงข้อมูลร้านไม่สำเร็จ: "+saved.error.message);
    msg.textContent="อัปโหลดและบันทึกรูปเรียบร้อยแล้ว ✓";
    state.own=next;state.urls=[...new Set([...next,...state.urls])];state.selected=next[0];
-   await load();window.scrollTo(0,scrollTop);
+   const freshTiles=state.urls.map((url,i)=>'<button type="button" class="cover-choice '+(url===state.selected?'selected':'')+'" data-cover-select="'+esc(id)+'" data-cover-index="'+i+'"><img src="'+esc(url)+'" alt="รูปที่ '+(i+1)+'" loading="lazy"><small>'+(url===state.selected?'✓ เลือกเป็นรูปหน้าปก':'เลือกรูปนี้เป็นหน้าปก')+'</small></button>').join("");
+   const preview=card.querySelector(".cover-preview");if(preview)preview.innerHTML='<img src="'+esc(state.selected)+'" alt="รูปหน้าปกปัจจุบัน"><div><strong>รูปหน้าปกปัจจุบัน</strong><div class="cover-note">รูปแรกจะถูกใช้เป็นภาพหลักของร้าน</div></div>';
+   const grid=card.querySelector(".cover-grid");if(grid)grid.innerHTML=freshTiles;
+   const filePreview=card.querySelector("[data-cover-upload-preview]");if(filePreview)filePreview.innerHTML="";
+   if(input)input.value="";
+   upload.textContent="บันทึกรูปเรียบร้อย ✓";upload.disabled=true;
+   msg.textContent="บันทึกสำเร็จแล้ว รูปภาพถูกเพิ่มเข้าร้านโดยไม่รีเฟรชหน้า";
+   window.scrollTo(0,scrollTop);
   }catch(error){msg.textContent="บันทึกไม่สำเร็จ: "+(error?.message||String(error));upload.disabled=false;upload.textContent=oldLabel;}
  });
  document.addEventListener("click",async ev=>{
