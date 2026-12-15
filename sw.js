@@ -1,4 +1,4 @@
-const CACHE='ramen-hunter-shell-v3';
+const CACHE='ramen-hunter-shell-v4';
 const CORE=['/','/manifest.json','/assets/ramen-app-icon.svg'];
 
 self.addEventListener('install',event=>{
@@ -23,8 +23,18 @@ self.addEventListener('fetch',event=>{
   if(request.method!=='GET'||url.origin!==self.location.origin)return;
 
   if(request.mode==='navigate'){
+    // Admin pages must always come from the latest deployment.
+    // Do not let an installed Android PWA reopen a stale cached admin form.
+    if(url.pathname==='/admin.html'){
+      event.respondWith(
+        fetch(new Request(request,{cache:'no-store'})).catch(()=>
+          new Response('ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อเปิดหน้าผู้ดูแล กรุณาลองใหม่อีกครั้ง',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})
+        )
+      );
+      return;
+    }
     event.respondWith(
-      fetch(request).then(response=>{
+      fetch(new Request(request,{cache:'no-store'})).then(response=>{
         if(response.ok){
           const copy=response.clone();
           const cacheKey=request.url===self.location.origin+'/'?'/':request;
