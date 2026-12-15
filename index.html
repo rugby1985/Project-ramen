@@ -4,10 +4,13 @@
   const key="ramen_admin_photo_return_v1",raw=localStorage.getItem(key);
   if(!raw)return;
   const saved=JSON.parse(raw);
-  localStorage.removeItem(key);
+  // Keep the marker until admin.html confirms it has loaded. This survives
+  // Android PWA process recreation during the gallery hand-off.
   if(saved&&saved.path==="/admin.html"&&Date.now()-Number(saved.at)<180000&&
      (location.pathname==="/"||location.pathname==="/index.html")){
     location.replace("/admin.html?resume_upload=1");
+  }else if(!saved||Date.now()-Number(saved.at)>=180000){
+    localStorage.removeItem(key);
   }
  }catch(e){}
 })();
