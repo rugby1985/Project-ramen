@@ -25,4 +25,4 @@ $("results").onclick=async e=>{const b=e.target.closest("[data-claim]");if(!b)re
 $("owned").onsubmit=async e=>{const form=e.target.closest("form[data-shop]");if(!form)return;e.preventDefault();const fd=new FormData(form),payload=Object.fromEntries(["address","phone","website_url","description","google_maps_url"].map(k=>[k,String(fd.get(k)||"").trim()||null]));const {error}=await db.from("ramen_shops").update(payload).eq("id",form.dataset.shop).eq("owner_user_id",user.id);if(error)alert("บันทึกไม่สำเร็จ: "+error.message);else alert("บันทึกข้อมูลร้านแล้ว")};
 db.auth.onAuthStateChange((_e,s)=>session(s));db.auth.getSession().then(({data})=>session(data.session));
 })();
-</script></body></html>
+</script><script src="/language.js"></script></body></html>
