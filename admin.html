@@ -147,10 +147,18 @@ document.addEventListener("submit",async e=>{const f=e.target.closest("[data-sho
   const input=ev.target instanceof Element?ev.target.closest('input[name="shop_photos"]'):null;
   if(input){try{localStorage.setItem(SHOP_PHOTO_RETURN_KEY,JSON.stringify({at:Date.now(),path:"/admin.html"}));}catch(e){}}
  },true);
- const clearPhotoReturn=()=>{try{localStorage.removeItem(SHOP_PHOTO_RETURN_KEY);}catch(e){}};
- window.addEventListener("focus",clearPhotoReturn);
- window.addEventListener("pageshow",clearPhotoReturn);
- document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")clearPhotoReturn();});
+ // Do not clear the return marker on focus/pageshow: Android may fire those
+ // while the gallery hand-off is starting. Clear it only when this same page
+ // actually returns from a hidden state (for example, the picker was cancelled).
+ let shopPhotoPickerWentHidden=false;
+ document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){
+   try{if(localStorage.getItem(SHOP_PHOTO_RETURN_KEY))shopPhotoPickerWentHidden=true;}catch(e){}
+  }else if(document.visibilityState==="visible"&&shopPhotoPickerWentHidden){
+   try{localStorage.removeItem(SHOP_PHOTO_RETURN_KEY);}catch(e){}
+   shopPhotoPickerWentHidden=false;
+  }
+ });
  // Keep the admin screen in place when Android in-app browsers hand off to the gallery.
  const ADMIN_VIEW_KEY="ramen_admin_view_state_v1";
  function saveAdminView(){
