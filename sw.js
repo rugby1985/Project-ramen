@@ -1,1 +1,52 @@
-const CACHE='ramen-hunter-shell-v1';const CORE=['/','/manifest.json','/assets/ramen-app-icon.svg'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok&&e.request.mode==='navigate'){const copy=r.clone();caches.open(CACHE).then(c=>c.put('/',copy));}return r;}).catch(()=>caches.match(e.request).then(r=>r||caches.match('/'))));});
+const CACHE='ramen-hunter-shell-v2';
+const CORE=['/','/manifest.json','/assets/ramen-app-icon.svg'];
+
+self.addEventListener('install',event=>{
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache=>cache.addAll(CORE))
+      .then(()=>self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate',event=>{
+  event.waitUntil(
+    caches.keys()
+      .then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key))))
+      .then(()=>self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch',event=>{
+  const request=event.request;
+  const url=new URL(request.url);
+  if(request.method!=='GET'||url.origin!==self.location.origin)return;
+
+  if(request.mode==='navigate'){
+    event.respondWith(
+      fetch(request).then(response=>{
+        if(response.ok){
+          const copy=response.clone();
+          const cacheKey=request.url===self.location.origin+'/'?'/':request;
+          caches.open(CACHE).then(cache=>cache.put(cacheKey,copy));
+        }
+        return response;
+      }).catch(async()=>{
+        // Never replace a failed in-app navigation with the home page.
+        // That fallback discarded the page/modal the user was returning to.
+        const exact=await caches.match(request);
+        if(exact)return exact;
+        return new Response('เชื่อมต่ออินเทอร์เน็ตไม่ได้ กรุณาลองใหม่อีกครั้ง',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+      })
+    );
+    return;
+  }
+
+  event.respondWith(
+    fetch(request).catch(async()=>{
+      const cached=await caches.match(request);
+      if(cached)return cached;
+      throw new Error('Network request failed');
+    })
+  );
+});
