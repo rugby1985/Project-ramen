@@ -1338,15 +1338,22 @@ body{top:0!important}
   list.innerHTML=rows.length?rows.map(s=>'<article class="hunter-item '+(visited.has(key(s))?'is-visited':'')+'"><div class="hunter-item-main"><strong>'+esc(s.name)+'</strong><div class="muted">'+esc(s.address)+'</div></div><div class="hunter-item-actions">'+(s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">แผนที่ ↗</a>':'')+'<button type="button" class="select" onclick="window.openRamenCheckin(this)" data-place-id="'+esc(s.placeId)+'" data-place-name="'+esc(s.name)+'" data-place-address="'+esc(s.address)+'" data-maps-url="'+esc(s.url)+'">'+(visited.has(key(s))?'✓ ดูเช็กอิน':'🍜 ล่าราเมง')+'</button></div></article>').join(''):'<p class="muted">ไม่พบร้านในรายการนี้ ลองเพิ่มร้านจากเมนูเพิ่มร้าน</p>';
   summary();
  }
+ function mapsSearchUrl(name,address){
+  const query=[String(name||'').trim(),String(address||'').trim()].filter(Boolean).join(' ');
+  return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query);
+ }
  function collect(){
   const next=[];
   document.querySelectorAll('#cards .card').forEach(card=>{
    const title=card.querySelector('h3');if(!title)return;
-   const name=title.textContent.trim(),address=(card.querySelector('.muted')||{}).textContent||'',url=(card.querySelector('.pending-actions a')||{}).href||'';
+   const name=title.textContent.trim(),address=(card.querySelector('.muted')||{}).textContent||'';
+   const mapLink=card.querySelector('.pending-actions a');
+   const rawUrl=mapLink?mapLink.getAttribute('href'):'';
+   const url=rawUrl&&rawUrl!=='#'?rawUrl:mapsSearchUrl(name,address);
    next.push({name,address,placeId:'',url});
   });
   // Merge live approved community shops into the hunt list, not only the search-result cards.
-  const merged=[...next,...approvedCommunityShops];
+  const merged=[...next,...approvedCommunityShops.map(s=>({...s,url:s.url||mapsSearchUrl(s.name,s.address)}))];
   const seen=new Set();shops=merged.filter(s=>{const normalized=String(s.name||'').normalize('NFKC').toLocaleLowerCase('th').replaceAll(' ','').replaceAll('-','')+'|'+String(s.address||'').normalize('NFKC').toLocaleLowerCase('th').replaceAll(' ','');if(seen.has(normalized))return false;seen.add(normalized);return true;});draw();
  }
  async function refresh(){
