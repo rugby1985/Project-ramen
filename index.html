@@ -1373,10 +1373,20 @@ body{top:0!important}
  function modal(){
   let m=document.getElementById('ramenCheckinModal');if(m)return m;
   m=document.createElement('div');m.className='modal';m.id='ramenCheckinModal';
-  m.innerHTML='<div class="dialog"><h2 id="checkinTitle">📸 เช็กอินร้านราเมง</h2><p class="muted">เช็กอินจะเผยแพร่ทันที ไม่ต้องรออนุมัติ อัปโหลดรูปได้สูงสุด 3 รูป</p><form id="ramenCheckinForm"><input type="hidden" name="place_id"><input type="hidden" name="shop_name"><input type="hidden" name="shop_address"><input type="hidden" name="maps_url"><label>ให้คะแนนร้าน *</label><select name="rating" required style="width:100%;padding:11px;border:1px solid #ddd;border-radius:7px;margin:6px 0 12px"></select><label>รีวิวประสบการณ์ *</label><textarea name="comment" required minlength="3" maxlength="2000" rows="3" placeholder="รสชาติ น้ำซุป เส้น และบริการ" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:7px;margin:6px 0 12px"></textarea><label>รูปถ่ายร้านหรือราเมง<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label><div class="upload-help">JPG, PNG หรือ WebP · ไม่เกิน 5 MB ต่อรูป · สูงสุด 3 รูป · รีวิวจะแสดงบนเว็บไซต์ทันที</div><div class="rowbtn"><button type="button" class="select" id="checkinCancel">ยกเลิก</button><button type="submit" class="btn" id="checkinSubmit">ยืนยันเช็กอิน</button></div><div class="status" id="checkinMessage" role="status"></div></form></div>';
+  m.innerHTML='<div class="dialog"><h2 id="checkinTitle">📸 เช็กอินร้านราเมง</h2><p class="muted">เช็กอินจะเผยแพร่ทันที ไม่ต้องรออนุมัติ อัปโหลดรูปได้สูงสุด 3 รูป</p><form id="ramenCheckinForm"><input type="hidden" name="place_id"><input type="hidden" name="shop_name"><input type="hidden" name="shop_address"><input type="hidden" name="maps_url"><label>ให้คะแนนร้าน *</label><input type="hidden" name="rating" value=""><div class="checkin-star-picker" role="radiogroup" aria-label="ให้คะแนนร้าน 1 ถึง 5 ดาว" style="display:flex;align-items:center;gap:10px;margin:8px 0 5px"><button type="button" data-rating-star="1" role="radio" aria-checked="false" aria-label="1 ดาว" style="border:0;background:transparent;padding:2px;font-size:36px;line-height:1;color:#c9c9c9;cursor:pointer">★</button><button type="button" data-rating-star="2" role="radio" aria-checked="false" aria-label="2 ดาว" style="border:0;background:transparent;padding:2px;font-size:36px;line-height:1;color:#c9c9c9;cursor:pointer">★</button><button type="button" data-rating-star="3" role="radio" aria-checked="false" aria-label="3 ดาว" style="border:0;background:transparent;padding:2px;font-size:36px;line-height:1;color:#c9c9c9;cursor:pointer">★</button><button type="button" data-rating-star="4" role="radio" aria-checked="false" aria-label="4 ดาว" style="border:0;background:transparent;padding:2px;font-size:36px;line-height:1;color:#c9c9c9;cursor:pointer">★</button><button type="button" data-rating-star="5" role="radio" aria-checked="false" aria-label="5 ดาว" style="border:0;background:transparent;padding:2px;font-size:36px;line-height:1;color:#c9c9c9;cursor:pointer">★</button><span id="checkinRatingLabel" class="muted" style="font-size:13px;margin-left:4px">แตะเพื่อให้คะแนน</span></div><label>รีวิวประสบการณ์ *</label><textarea name="comment" required minlength="3" maxlength="2000" rows="3" placeholder="รสชาติ น้ำซุป เส้น และบริการ" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:7px;margin:6px 0 12px"></textarea><label>รูปถ่ายร้านหรือราเมง<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label><div class="upload-help">JPG, PNG หรือ WebP · ไม่เกิน 5 MB ต่อรูป · สูงสุด 3 รูป · รีวิวจะแสดงบนเว็บไซต์ทันที</div><div class="rowbtn"><button type="button" class="select" id="checkinCancel">ยกเลิก</button><button type="submit" class="btn" id="checkinSubmit">ยืนยันเช็กอิน</button></div><div class="status" id="checkinMessage" role="status"></div></form></div>';
   document.body.appendChild(m);
   m.addEventListener('click',e=>{if(e.target===m)m.style.display='none';});
   m.querySelector('#checkinCancel').onclick=()=>{m.style.display='none';};
+  m.querySelectorAll('[data-rating-star]').forEach(star=>star.addEventListener('click',()=>{
+   const rating=Number(star.dataset.ratingStar),input=m.querySelector('[name="rating"]');
+   input.value=String(rating);
+   m.querySelectorAll('[data-rating-star]').forEach(item=>{
+    const selected=Number(item.dataset.ratingStar)<=rating;
+    item.style.color=selected?'#e9a326':'#c9c9c9';
+    item.setAttribute('aria-checked',Number(item.dataset.ratingStar)===rating?'true':'false');
+   });
+   m.querySelector('#checkinRatingLabel').textContent=rating+' / 5 ดาว';
+  }));
   m.querySelector('form').addEventListener('submit',saveCheckin);
   return m;
  }
@@ -1407,7 +1417,10 @@ body{top:0!important}
    return;
   }
   const m=modal(),f=m.querySelector('form');
-  f.reset();f.elements.place_id.value=button.dataset.placeId||'';f.elements.shop_name.value=button.dataset.placeName||'ร้านราเมง';f.elements.shop_address.value=button.dataset.placeAddress||'';f.elements.maps_url.value=button.dataset.mapsUrl||'';
+  f.reset();
+  m.querySelectorAll('[data-rating-star]').forEach(item=>{item.style.color='#c9c9c9';item.setAttribute('aria-checked','false');});
+  m.querySelector('#checkinRatingLabel').textContent='แตะเพื่อให้คะแนน';
+  f.elements.place_id.value=button.dataset.placeId||'';f.elements.shop_name.value=button.dataset.placeName||'ร้านราเมง';f.elements.shop_address.value=button.dataset.placeAddress||'';f.elements.maps_url.value=button.dataset.mapsUrl||'';
   m.querySelector('#checkinTitle').textContent='📸 เช็กอิน: '+f.elements.shop_name.value;
   m.querySelector('#checkinMessage').textContent='';
   m.style.display='flex';m.classList.add('open');
@@ -1420,6 +1433,10 @@ body{top:0!important}
   e.preventDefault();const f=e.currentTarget,m=modal(),b=m.querySelector('#checkinSubmit'),msg=m.querySelector('#checkinMessage');
   b.disabled=true;msg.textContent='กำลังบันทึกเช็กอิน...';
   try{
+   const rating=Number(f.elements.rating.value);
+   if(!Number.isInteger(rating)||rating<1||rating>5)throw new Error('กรุณาเลือกคะแนน 1–5 ดาว');
+   const comment=f.elements.comment.value.trim();
+   if(comment.length<3)throw new Error('กรุณาเขียนรีวิวอย่างน้อย 3 ตัวอักษร');
    const {data:{user},error:authError}=await db.auth.getUser();if(authError||!user)throw new Error('กรุณาเข้าสู่ระบบก่อนเช็กอิน');
    const placeId=f.elements.place_id.value||("community:"+encodeURIComponent(f.elements.shop_name.value+"|"+f.elements.shop_address.value));
    const files=[...f.elements.photos.files];if(files.length>3)throw new Error('เลือกภาพได้ไม่เกิน 3 รูป');
