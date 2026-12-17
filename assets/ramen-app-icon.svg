@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512"><title>Ramen Hunter Tanuki Mascot</title><rect width="512" height="512" rx="112" fill="#201f1b"/><circle cx="256" cy="256" r="218" fill="#f8efdc" stroke="#c99a43" stroke-width="12"/><image x="48" y="34" width="416" height="444" preserveAspectRatio="xMidYMid meet" xlink:href="/assets/01_Rookie.png"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+<title>Ramen Hunter App Icon</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14233b"/><stop offset="1" stop-color="#050a13"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe49a"/><stop offset="1" stop-color="#c58b27"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<rect x="9" y="9" width="494" height="494" rx="104" fill="none" stroke="url(#gold)" stroke-width="10"/>
+<image x="58" y="28" width="396" height="370" preserveAspectRatio="xMidYMid meet" xlink:href="/assets/01_Rookie.png"/>
+<path d="M42 391 Q256 365 470 391 L470 467 Q256 493 42 467Z" fill="#0a1426" stroke="#d7a642" stroke-width="4"/>
+<text x="256" y="432" text-anchor="middle" font-family="Arial,sans-serif" font-size="43" font-weight="900" letter-spacing="1.5" fill="#fff">RAMEN</text>
+<text x="256" y="472" text-anchor="middle" font-family="Arial,sans-serif" font-size="43" font-weight="900" letter-spacing="1.5" fill="#ffd34f">HUNTER</text>
+</svg>
