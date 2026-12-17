@@ -534,8 +534,15 @@ function render(){
   a=[...bestByName.values()];
  }
  if(sortMode==="3"){
-  // Nearby mode uses the full approved-shop source, not the previously filtered card list.
-  const nearbySource=cat==="รายการโปรด"?favoriteShops:base;
+  // Build nearby results directly from the approved Supabase rows to avoid stale/filtered Discover arrays.
+  const approvedNearby=communityShops.map(s=>({
+   id:s.id,placeId:s.id,name:s.name,city:s.province||"",province:s.province||"",
+   area:s.area||"",cat:s.province==="กรุงเทพมหานคร"||s.province==="กรุงเทพฯ"?"กรุงเทพฯ":s.province||"",
+   desc:s.description||"",lat:s.latitude==null?null:Number(s.latitude),
+   lng:s.longitude==null?null:Number(s.longitude),mapsUrl:s.google_maps_url||"",
+   photoUrl:Array.isArray(s.image_urls)?s.image_urls[0]||"":"",rating:null,ratingCount:0,communitySource:true
+  }));
+  const nearbySource=cat==="รายการโปรด"?favoriteShops:[...seed,...added,...approvedNearby];
   const nearbyWithCoords=nearbySource.filter(s=>{
    const rawLat=s.lat??s.latitude,rawLng=s.lng??s.longitude;
    if(rawLat===null||rawLat===undefined||rawLng===null||rawLng===undefined||rawLat===""||rawLng==="")return false;
@@ -545,8 +552,9 @@ function render(){
   if(ramenUserLocation&&nearbyWithCoords.length){
    nearbyWithCoords.forEach(s=>s.distanceKm=ramenDistanceKm(ramenUserLocation.lat,ramenUserLocation.lng,s.lat,s.lng));
    nearbyWithCoords.sort((x,y)=>x.distanceKm-y.distanceKm);
-   // Nearby search radius: 30 km straight-line distance from the user's GPS position.
    a=nearbyWithCoords.filter(s=>s.distanceKm<=30);
+   // If there are no shops within 30 km, show the three nearest with their true distances instead of a blank list.
+   if(!a.length)a=nearbyWithCoords.slice(0,3).map(s=>({...s,outsideNearbyRadius:true}));
   }else{
    a=[...nearbySource].sort((x,y)=>String(x.name||"").localeCompare(String(y.name||""),"th"));
   }
@@ -557,7 +565,7 @@ function render(){
  const id=s.id||"",img=s.photoUrl||"";
  const placeLink=s.mapsUrl||"";
  const branchDetails=s.shoryuBranches&&s.shoryuBranches.length>1?'<details class="branch-details"><summary>🏬 มี '+s.shoryuBranches.length+' สาขา · กดเพื่อดูสาขาทั้งหมด</summary><div class="branch-list">'+s.shoryuBranches.map(branch=>'<div class="branch-item"><strong>'+esc(branch.name)+'</strong><div class="muted">📍 '+esc(branch.city||"")+'</div><span class="stars">★ '+(branch.rating==null?"—":Number(branch.rating).toFixed(1))+' ('+Number(branch.ratingCount||0).toLocaleString("th-TH")+' รีวิว)</span><a target="_blank" rel="noopener" href="'+esc(branch.mapsUrl||("https://www.google.com/maps/search/"+encodeURIComponent(branch.name+" "+branch.city)))+'">เปิดแผนที่ ↗</a></div>').join("")+'</div></details>':"";
- return '<article class="card"><div class="photo" style="background-image:url('+img+')"><span class="tag">'+(s.communitySource?"สมาชิกแนะนำ":esc(s.cat||"ร้านราเมง"))+'</span><button class="fav" onclick="favorite(\''+esc(id)+'\')">'+(favs.includes(id)?'♥':'♡')+'</button></div><div class="body"><h3>'+esc(s.name)+'</h3><div class="muted">📍 '+esc((s.area?s.area+" · ":"")+s.city)+'</div><p class="desc">'+esc(s.desc||"ร้านราเมงจากชุมชน")+'</p>'+branchDetails+'<div class="foot"><span>'+(sortMode==="2"||sortMode==="3"?"#"+(index+1):"")+'</span><span>'+(sortMode==="3"?"📍 "+(s.distanceKm<1?Math.round(s.distanceKm*1000)+" ม.":s.distanceKm.toFixed(1)+" กม."):(esc(s.price||"")))+'</span></div><div class="pending-actions"><button class="btn hunter-checkin-btn" type="button" onclick="window.openRamenCheckin(this)" data-place-id="'+esc(s.placeId||"")+'" data-place-name="'+esc(s.name)+'" data-place-address="'+esc(s.city)+'" data-maps-url="'+esc(placeLink)+'">🍜 ล่าราเมง</button><a target="_blank" rel="noopener" href="'+esc(placeLink)+'">ดูแผนที่ ↗</a></div></div></article>'
+ return '<article class="card"><div class="photo" style="background-image:url('+img+')"><span class="tag">'+(s.communitySource?"สมาชิกแนะนำ":esc(s.cat||"ร้านราเมง"))+'</span><button class="fav" onclick="favorite(\''+esc(id)+'\')">'+(favs.includes(id)?'♥':'♡')+'</button></div><div class="body"><h3>'+esc(s.name)+'</h3><div class="muted">📍 '+esc((s.area?s.area+" · ":"")+s.city)+'</div><p class="desc">'+esc(s.desc||"ร้านราเมงจากชุมชน")+'</p>'+branchDetails+'<div class="foot"><span>'+(sortMode==="2"||sortMode==="3"?"#"+(index+1):"")+'</span><span>'+(sortMode==="3"?"📍 "+(s.distanceKm<1?Math.round(s.distanceKm*1000)+" ม.":s.distanceKm.toFixed(1)+" กม.")+(s.outsideNearbyRadius?" · นอกระยะ 30 กม.":""):(esc(s.price||"")))+'</span></div><div class="pending-actions"><button class="btn hunter-checkin-btn" type="button" onclick="window.openRamenCheckin(this)" data-place-id="'+esc(s.placeId||"")+'" data-place-name="'+esc(s.name)+'" data-place-address="'+esc(s.city)+'" data-maps-url="'+esc(placeLink)+'">🍜 ล่าราเมง</button><a target="_blank" rel="noopener" href="'+esc(placeLink)+'">ดูแผนที่ ↗</a></div></div></article>'
  }).join(""):'<div class="empty">ไม่พบร้านที่ตรงกับตัวกรอง ลองค้นหาคำอื่นหรือเลือก “ทั้งหมด”</div>';
 }
 function favorite(id){
