@@ -1,4 +1,4 @@
-const CACHE='ramen-hunter-shell-v5';
+const CACHE='ramen-hunter-shell-v6';
 const CORE=['/','/manifest.json','/assets/ramen-app-icon.svg'];
 
 self.addEventListener('install',event=>{
