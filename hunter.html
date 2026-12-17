@@ -19,12 +19,12 @@ main{max-width:1050px;margin:26px auto;padding:0 16px 48px}.hero{background:line
 <header><a class="brand" href="/">🍜 RAMEN <b>THAI</b> · HUNTER</a><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><a class="back" href="/ramen-passport.html">📕 พาสปอร์ตนักล่า</a><a class="back" href="/hunter-cards.html">🎴 สมุดสะสมการ์ด</a><a class="back" href="/">← กลับหน้าค้นหาร้าน</a></div></header>
 <main>
 <section class="hero"><div><div class="kicker">RAMEN HUNTER · MEMBER PROFILE</div><h1>เส้นทางนักล่าราเมง</h1><p id="memberName">กำลังตรวจสอบสมาชิก...</p><div class="pill" id="rankPill">ROOKIE HUNTER</div></div><div class="avatar" id="avatar">🍜</div></section>
-<section class="panel username-panel" id="usernamePanel" style="display:none"><div class="row"><div><h2>🏷️ Username นักล่า</h2><div class="muted">ตั้งชื่อที่เพื่อนสมาชิกจะเห็นแทนอีเมลของคุณ</div></div><span class="pill">MEMBER ID</span></div><div class="muted" style="margin-top:12px">Username ปัจจุบัน</div><div class="username-current" id="usernameCurrent">@ยังไม่ได้ตั้งชื่อ</div><form class="username-form" id="usernameForm"><input id="usernameInput" type="text" name="username" placeholder="เช่น ramen_hunter34" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" autocapitalize="none" spellcheck="false" required><button id="usernameSave" type="submit">บันทึก Username</button></form><div class="username-help">ใช้ภาษาอังกฤษ a-z ตัวเลข 0-9 หรือ _ เท่านั้น ความยาว 3–20 ตัว และไม่สามารถซ้ำกับสมาชิกคนอื่น</div><div class="username-status" id="usernameStatus" role="status" aria-live="polite"></div></section>
+<section class="panel username-panel" id="usernamePanel" style="display:none"><div class="row"><div><h2>🏷️ Username นักล่า</h2><div class="muted">ตั้ง Username ได้ครั้งเดียว หากต้องการเปลี่ยนภายหลังให้ส่งคำขอถึงผู้ดูแล</div></div><span class="pill">MEMBER ID</span></div><div class="muted" style="margin-top:12px">Username ปัจจุบัน</div><div class="username-current" id="usernameCurrent">@ยังไม่ได้ตั้งชื่อ</div><form class="username-form" id="usernameForm"><input id="usernameInput" type="text" name="username" placeholder="เช่น ramen_hunter34" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" autocapitalize="none" spellcheck="false" required><button id="usernameSave" type="submit">บันทึก Username</button></form><div class="username-help">ใช้ภาษาอังกฤษ a-z ตัวเลข 0-9 หรือ _ เท่านั้น ความยาว 3–20 ตัว · Username ที่บันทึกแล้วเปลี่ยนเองไม่ได้</div><div class="username-status" id="usernameStatus" role="status" aria-live="polite"></div></section>
 <section class="panel" id="loginPanel"><div class="row"><div><strong>เข้าสู่ระบบเพื่อดูโปรไฟล์นักล่า</strong><div class="muted">ใช้บัญชีสมาชิก RamenThai เดิมของคุณ</div></div><button id="hunterLoginBtn" onclick="window.location.href='/?member=1&return=%2Fhunter.html'">เข้าสู่ระบบด้วย Google</button></div><div class="muted" id="loginHint" style="margin-top:8px"></div></section>
 <section class="panel" id="hunterPassportShortcut"><div class="row"><div><h2 style="margin:0">📕 พาสปอร์ตนักล่า</h2><div class="muted">สะสมตราประทับจากร้านราเมงที่คุณพิชิต ร้านไม่ซ้ำรับตราได้หนึ่งดวง</div></div><a href="/ramen-passport.html" style="display:inline-block;background:#17364a;color:#fff;padding:11px 15px;border-radius:10px;font-weight:800">เปิดพาสปอร์ต →</a></div></section>
 <section class="panel"><div class="row"><div><div class="muted">ยศปัจจุบัน</div><div class="rank" id="rankName">Rookie Hunter</div></div><div style="text-align:right"><div class="muted">คะแนนประสบการณ์</div><strong style="font-size:25px" id="xp">0 XP</strong></div></div><div class="progress"><span id="progressBar" style="width:0%"></span></div><div class="row muted"><span id="progressText">เริ่มต้นการล่าราเมง</span><span id="nextRank">เป้าหมายถัดไป: Ashigaru</span></div>
 <div class="stats"><div class="stat"><strong id="checkins">0</strong><small>เช็กอิน</small></div><div class="stat"><strong id="shops">0</strong><small>ร้านที่พิชิต</small></div><div class="stat"><strong id="badgesCount">0</strong><small>เหรียญรางวัล</small></div></div></section>
-<section class="panel"><div class="row"><h2 style="margin:0">⚔️ เส้นทาง 8 ระดับ</h2><span class="muted">สะสม XP เพื่อปลดล็อกรูป</span></div><div class="avatar-picker-note">เลือกรูปทานูกิที่ปลดล็อกแล้วเพื่อใช้เป็นรูปโปรไฟล์ได้ รูปที่ยังไม่ถึงระดับจะแสดงเป็นล็อก</div><div class="ranks" id="rankGrid"></div><div class="avatar-save" id="avatarSaveStatus" aria-live="polite"></div></section>
+<section class="panel"><div class="row"><h2 style="margin:0">⚔️ เส้นทาง 8 ระดับ</h2><span class="muted">สะสม XP เพื่อปลดล็อกรูป</span></div><div class="avatar-picker-note">เลือกรูปโปรไฟล์ที่ชอบได้จากมาสคอตทั้ง 8 แบบ ไม่จำเป็นต้องปลดล็อกระดับ</div><div class="ranks" id="rankGrid"></div><div class="avatar-save" id="avatarSaveStatus" aria-live="polite"></div></section>
 <section class="panel"><h2 style="margin:0 0 12px">🏅 เหรียญรางวัล</h2><div class="badges" id="badgeGrid"></div></section>
 <section class="panel"><h2 style="margin:0 0 8px">📜 ภารกิจนักล่า</h2><div id="missions"></div></section>
 <section class="panel" id="founderPanel" style="display:none;background:#2d211d;color:#ffe6a6;border-color:#bd8b35"><div class="row"><div><div class="kicker">ADMIN ONLY</div><h2 style="margin:4px 0">👑 Founder · Master Hunter</h2><div style="color:#f4d9a0">สิทธิ์พิเศษสำหรับผู้ก่อตั้ง RamenThai</div><p style="margin:12px 0 0"><a href="/admin-wiki.html" style="display:inline-block;background:#f4d9a0;color:#2d211d;padding:10px 14px;border-radius:9px;font-weight:900">📚 เปิดคลังข้อมูล Admin Wiki →</a></p></div><div style="font-size:48px">👑</div></div></section>
@@ -69,7 +69,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function render(xp,checkins,user){
 const idx=ranks.reduce((n,r,i)=>xp>=r.min?i:n,0),cur=ranks[idx],next=ranks[idx+1],progress=next?Math.max(0,Math.min(100,(xp-cur.min)/(next.min-cur.min)*100)):100;
 maxUnlockedIndex=idx;currentUser=user||null;currentXp=xp;currentCheckins=checkins;
-if(!Number.isInteger(selectedAvatar)||selectedAvatar<0||selectedAvatar>idx)selectedAvatar=idx;
+if(!Number.isInteger(selectedAvatar)||selectedAvatar<0||selectedAvatar>=ranks.length)selectedAvatar=idx;
 const chosen=ranks[selectedAvatar];
 document.getElementById("rankName").textContent=cur.name;document.getElementById("rankPill").textContent=cur.name.toUpperCase();document.getElementById("avatar").innerHTML='<img class="tanuki" src="'+chosen.art+'" alt="ทานูกิโปรไฟล์ '+esc(chosen.thai)+'">';document.getElementById("xp").textContent=xp.toLocaleString()+" XP";
 document.getElementById("progressBar").style.width=progress+"%";document.getElementById("progressText").textContent=next?(next.min-xp).toLocaleString()+" XP เพื่อเลื่อนระดับ":"ปลดล็อกครบทุกระดับแล้ว";document.getElementById("nextRank").textContent=next?"เป้าหมายถัดไป: "+next.name:"ระดับสูงสุด";
@@ -119,7 +119,7 @@ const badgeData=[
 ["✨","Dragon Hunter","พิชิต 50 ร้าน",uniqueShops>=50,"Secret"]
 ];
 document.getElementById("badgesCount").textContent=badgeData.filter(b=>b[3]).length;
-document.getElementById("rankGrid").innerHTML=ranks.map((r,i)=>{const unlocked=i<=idx,selected=i===selectedAvatar;return '<button type="button" class="rank-card '+(i===idx?'active ':'')+(unlocked?'selectable ':'locked ')+(selected?'selected':'')+'" '+(unlocked?'onclick="window.selectHunterAvatar('+i+')" aria-label="เลือกรูปทานูกิระดับ '+esc(r.thai)+'"':'disabled aria-label="ล็อกรูปทานูกิระดับ '+esc(r.thai)+'"')+'><img class="tanuki" src="'+(unlocked?r.art:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 68 76%22%3E%3Ctext x=%2234%22 y=%2252%22 text-anchor=%22middle%22 font-size=%2228%22%3E🔒%3C/text%3E%3C/svg%3E')+'" alt="'+(unlocked?'ทานูกิระดับ '+esc(r.thai):'ล็อกอยู่')+'"><strong>Lv.'+(i+1)+' '+esc(r.name)+'</strong><small>'+esc(r.thai)+' · '+r.min.toLocaleString()+' XP</small><small>'+(selected?'✓ กำลังใช้งาน':unlocked?'แตะเพื่อเลือก':'ล็อกอยู่')+'</small></button>';}).join("");
+document.getElementById("rankGrid").innerHTML=ranks.map((r,i)=>{const selected=i===selectedAvatar;return '<button type="button" class="rank-card selectable '+(i===idx?'active ':'')+(selected?'selected':'')+'" onclick="window.selectHunterAvatar('+i+')" aria-label="เลือกรูปโปรไฟล์ '+esc(r.thai)+'"><img class="tanuki" src="'+r.art+'" alt="ทานูกิ '+esc(r.thai)+'"><strong>'+esc(r.name)+'</strong><small>'+esc(r.thai)+'</small><small>'+(selected?'✓ รูปที่ใช้อยู่':'แตะเพื่อใช้เป็นรูปโปรไฟล์')+'</small></button>';}).join("");
 document.getElementById("badgeGrid").innerHTML=badgeData.map(b=>b[3]?'<div class="badge badge-earned" style="border-color:#d9a441"><span>'+b[0]+'</span><strong>'+b[1]+'</strong><div class="muted">'+b[2]+'</div><div class="muted" style="font-size:10px;margin-top:3px">'+b[4]+'</div><div class="done">ได้รับแล้ว ✓</div></div>':'<div class="badge badge-hidden" aria-label="เหรียญตราที่ยังไม่ปลดล็อก"><span class="badge-lock">🔒</span><strong>เหรียญที่ถูกล็อก</strong><div class="muted">ทำภารกิจเพื่อปลดล็อก</div></div>').join("")+(hasBetaTesterBadge?'<div class="badge" style="border:2px solid #d6a23a;background:linear-gradient(145deg,#fff8df,#fff);box-shadow:0 5px 16px #b8892a22"><span>🎖️</span><strong>Beta Tester</strong><div class="muted">ผู้ร่วมทดสอบระบบ Ramen Hunter</div><div class="done">เหรียญรุ่นพิเศษ ✓</div></div>':"");
 const ms=[["เช็กอินร้านแรก",1],["เช็กอินครบ 5 ครั้ง",5],["เช็กอินครบ 10 ครั้ง",10],["พิชิต 20 ร้าน",20]];
 document.getElementById("missions").innerHTML=ms.map(m=>'<div class="mission"><span>'+m[0]+'</span><span class="'+(checkins.length>=m[1]?'done':'muted')+'">'+Math.min(checkins.length,m[1])+'/'+m[1]+' '+(checkins.length>=m[1]?'✓':'')+'</span></div>').join("");
@@ -130,10 +130,11 @@ async function loadHunterUsername(user){
  panel.style.display="block";status.textContent="กำลังโหลด Username...";
  const {data,error}=await db.from("hunter_profiles").select("username").eq("user_id",user.id).maybeSingle();
  if(error){status.textContent="โหลด Username ไม่สำเร็จ กรุณาลองใหม่";return;}
- currentUsername=data?.username||"";input.value=currentUsername;
+ currentUsername=data?.username||"";input.value="";
  current.textContent=currentUsername?"@"+currentUsername:"ยังไม่ได้ตั้งชื่อ";
  document.getElementById("memberName").textContent=currentUsername?"@"+currentUsername:(user.user_metadata?.display_name||user.email||"นักล่าราเมง");
- status.textContent=currentUsername?"ตั้ง Username แล้ว สามารถแก้ไขได้":"กรุณาตั้ง Username เพื่อให้สมาชิกเห็นชื่อแทนอีเมล";
+ if(currentUsername){input.placeholder="พิมพ์ Username ใหม่เพื่อส่งคำขอ";document.getElementById("usernameSave").textContent="ส่งคำขอเปลี่ยน Username";status.textContent="Username ตั้งแล้ว 1 ครั้ง · หากต้องการเปลี่ยน ระบบจะส่งคำขอให้ผู้ดูแลอนุมัติ";}
+ else{input.placeholder="เช่น ramen_hunter34";document.getElementById("usernameSave").textContent="บันทึก Username";status.textContent="กรุณาตั้ง Username ครั้งแรก";}
 }
 document.getElementById("usernameForm").addEventListener("submit",async function(event){
  event.preventDefault();
@@ -141,12 +142,25 @@ document.getElementById("usernameForm").addEventListener("submit",async function
  const username=input.value.trim().toLowerCase();
  if(!/^[a-z0-9_]{3,20}$/.test(username)){status.textContent="กรุณาใช้ a-z, 0-9 หรือ _ ความยาว 3–20 ตัว";return;}
  if(!currentUser){status.textContent="กรุณาเข้าสู่ระบบก่อน";return;}
- button.disabled=true;status.textContent="กำลังบันทึก Username...";
- const {error}=await db.from("hunter_profiles").upsert({user_id:currentUser.id,username},{onConflict:"user_id"});
+ button.disabled=true;
+ if(currentUsername){
+  status.textContent="กำลังส่งคำขอให้ผู้ดูแล...";
+  const {data:pending}=await db.from("hunter_username_change_requests").select("id").eq("user_id",currentUser.id).eq("status","pending").limit(1);
+  if(pending?.length){button.disabled=false;status.textContent="คุณมีคำขอเปลี่ยน Username ที่รอผู้ดูแลตรวจสอบอยู่แล้ว";return;}
+  const {error}=await db.from("hunter_username_change_requests").insert({user_id:currentUser.id,current_username:currentUsername,requested_username:username});
+  button.disabled=false;
+  if(error){status.textContent=error.code==="23505"?"Username นี้มีสมาชิกใช้แล้ว กรุณาเลือกชื่ออื่น":("ส่งคำขอไม่สำเร็จ: "+(error.message||"กรุณาลองใหม่"));return;}
+  input.value="";status.textContent="ส่งคำขอเปลี่ยน Username แล้ว ✓ รอผู้ดูแลตรวจสอบและอนุมัติ";
+  return;
+ }
+ status.textContent="กำลังบันทึก Username...";
+ const {error}=await db.from("hunter_profiles").insert({user_id:currentUser.id,username});
  button.disabled=false;
  if(error){status.textContent=error.code==="23505"?"Username นี้มีสมาชิกใช้แล้ว กรุณาเลือกชื่ออื่น":("บันทึกไม่สำเร็จ: "+(error.message||"กรุณาลองใหม่"));return;}
  currentUsername=username;document.getElementById("usernameCurrent").textContent="@"+username;document.getElementById("memberName").textContent="@"+username;
- status.textContent="บันทึก Username สำเร็จแล้ว ✓";
+ input.value="";input.placeholder="ส่งคำขอเปลี่ยน Username ใหม่";
+ button.textContent="ส่งคำขอเปลี่ยน Username";
+ status.textContent="บันทึก Username สำเร็จแล้ว ✓ ต่อไปหากต้องการเปลี่ยน ให้ส่งคำขอผู้ดูแล";
 });
 async function init(){
 const {data:{user}}=await db.auth.getUser();
@@ -167,7 +181,7 @@ window.toggleHunterBadge=async function(code){return; /* disabled: badges are di
  shownBadgeCodes=next;status.textContent="บันทึกแล้ว ✓";render(currentXp,currentCheckins,currentUser);
 };
 window.selectHunterAvatar=async function(index){
- if(!currentUser||!Number.isInteger(index)||index<0||index>maxUnlockedIndex)return;
+ if(!currentUser||!Number.isInteger(index)||index<0||index>=ranks.length)return;
  const status=document.getElementById("avatarSaveStatus"),previous=selectedAvatar;
  selectedAvatar=index;render(currentXp,currentCheckins,currentUser);status.textContent="กำลังบันทึกรูปโปรไฟล์...";
  const {error}=await db.auth.updateUser({data:{hunter_avatar:index}});
