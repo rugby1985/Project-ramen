@@ -249,7 +249,8 @@ init();db.auth.onAuthStateChange(()=>init());
  async function loadLatest(){
   try{
    const {data:{user}}=await db.auth.getUser();if(!user)return;
-   const {data:profile}=await db.from("hunter_profiles").select("username").eq("user_id",user.id).maybeSingle();\n   userName=profile?.username?"@"+profile.username:(user.user_metadata?.display_name||user.user_metadata?.full_name||"นักล่าราเมง");
+   const {data:profile}=await db.from("hunter_profiles").select("username").eq("user_id",user.id).maybeSingle();
+   userName=profile?.username?"@"+profile.username:(user.user_metadata?.display_name||user.user_metadata?.full_name||"นักล่าราเมง");
    const {data}=await db.from("ramen_checkins").select("place_id,created_at,photo_urls").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
    if(data){latestDate=new Date(data.created_at).toLocaleDateString("th-TH",{dateStyle:"medium"});latestPhoto=Array.isArray(data.photo_urls)?data.photo_urls[0]||"":"";if(data.place_id){const shop=await db.from("ramen_shops").select("name").eq("id",data.place_id).maybeSingle();if(shop.data?.name)latestShop=shop.data.name;}}
   }catch(e){console.warn("Could not load latest hunter check-in",e);}
