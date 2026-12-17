@@ -534,9 +534,20 @@ function render(){
   a=[...bestByName.values()];
  }
  if(sortMode==="3"){
-  a=a.filter(s=>ramenUserLocation&&s.lat!==null&&s.lat!==undefined&&s.lng!==null&&s.lng!==undefined&&Number.isFinite(Number(s.lat))&&Number.isFinite(Number(s.lng)));
-  a.forEach(s=>s.distanceKm=ramenDistanceKm(ramenUserLocation.lat,ramenUserLocation.lng,Number(s.lat),Number(s.lng)));
-  a.sort((x,y)=>x.distanceKm-y.distanceKm);
+  const allBeforeDistance=[...a];
+  const validWithCoords=a.filter(s=>{
+   const lat=Number(s.lat??s.latitude),lng=Number(s.lng??s.longitude);
+   return Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180&&s.lat!==null&&s.lng!==null;
+  });
+  if(ramenUserLocation&&validWithCoords.length){
+   validWithCoords.forEach(s=>s.distanceKm=ramenDistanceKm(ramenUserLocation.lat,ramenUserLocation.lng,Number(s.lat??s.latitude),Number(s.lng??s.longitude)));
+   validWithCoords.sort((x,y)=>x.distanceKm-y.distanceKm);
+   a=validWithCoords;
+  }else{
+   // Never turn the whole Discover list into zero results just because location or coordinates are unavailable.
+   a=allBeforeDistance;
+   a.sort((x,y)=>String(x.name||"").localeCompare(String(y.name||""),"th"));
+  }
  }
  document.getElementById("count").textContent=a.length+" ร้าน";
  document.getElementById("cards").classList.toggle("ranking-mode",sortMode==="2"||sortMode==="3");
