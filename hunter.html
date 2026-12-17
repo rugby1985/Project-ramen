@@ -127,7 +127,7 @@ const ms=[["เช็กอินร้านแรก",1],["เช็กอิ�
 document.getElementById("missions").innerHTML=ms.map(m=>'<div class="mission"><span>'+m[0]+'</span><span class="'+(checkins.length>=m[1]?'done':'muted')+'">'+Math.min(checkins.length,m[1])+'/'+m[1]+' '+(checkins.length>=m[1]?'✓':'')+'</span></div>').join("");
 if(user&&user.id===ADMIN)document.getElementById("founderPanel").style.display="block";
 }
-function loadHunterUsername(user){
+async function loadHunterUsername(user){
  const panel=document.getElementById("usernamePanel"),input=document.getElementById("usernameInput"),current=document.getElementById("usernameCurrent"),status=document.getElementById("usernameStatus");
  panel.style.display="block";status.textContent="กำลังโหลด Username...";
  const {data,error}=await db.from("hunter_profiles").select("username").eq("user_id",user.id).maybeSingle();
