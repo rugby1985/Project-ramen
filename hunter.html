@@ -58,7 +58,8 @@ let selectedAvatar=0,maxUnlockedIndex=0,currentUser=null,currentXp=0,currentChec
 const profileAvatars=[["ramen","Ramen Lover"],["hoodie","Hoodie Hunter"],["music","Music Hunter"],["street","Street Hunter"],["cap","Cap Hunter"],["onsen","Onsen Tanuki"],["sakura","Sakura Hunter"],["summer","Summer Hunter"]];
 let selectedProfileAvatar="ramen";
 
-function profileSpriteImage(index){const avatar=profileAvatars[index]||profileAvatars[0];return '<img src="/assets/profile-avatars/'+avatar[0]+'.svg" alt="'+avatar[1]+'" draggable="false" loading="eager" decoding="async" style="position:relative;display:block;width:100%;height:100%;max-width:100%;object-fit:contain;padding:2px;pointer-events:none">';}
+const agreedAvatarSprite="/assets/tanuki-originals-8.webp";
+function profileSpriteImage(index){const avatar=profileAvatars[index]||profileAvatars[0];const col=index%4,row=Math.floor(index/4);return '<img src="'+agreedAvatarSprite+'" alt="'+avatar[1]+'" draggable="false" loading="eager" decoding="async" style="position:absolute;display:block;width:400%;height:200%;max-width:none;left:'+(-col*100)+'%;top:'+(-row*100)+'%;object-fit:fill;pointer-events:none">';}
 
 const ranks=[
 {name:"Rookie Hunter",thai:"มือใหม่",icon:"🍜",min:0,art:"/assets/01_Rookie.png"},

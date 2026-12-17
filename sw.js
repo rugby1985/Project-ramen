@@ -1,5 +1,5 @@
-const CACHE='ramen-hunter-shell-v14';
-const CORE=['/','/hunter.html','/manifest.json','/assets/ramen-app-icon.svg','/hunter.html','/assets/01_Rookie.png',...['ramen','hoodie','music','street','cap','onsen','sakura','summer'].map(name=>`/assets/profile-avatars/${name}.svg`)];
+const CACHE='ramen-hunter-shell-v15';
+const CORE=['/','/hunter.html','/manifest.json','/assets/ramen-app-icon.svg','/hunter.html','/assets/01_Rookie.png','/assets/tanuki-originals-8.webp',...['ramen','hoodie','music','street','cap','onsen','sakura','summer'].map(name=>`/assets/profile-avatars/${name}.svg`)];
 
 self.addEventListener('install',event=>{
   event.waitUntil(
