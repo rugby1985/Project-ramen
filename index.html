@@ -740,28 +740,27 @@ paintMember(session);returnHunterAfterLogin(session);
   const countEl=$("hunterRankCount"),podiumEl=$("hunterRankPodium"),listEl=$("hunterRankList");
   if(!countEl||!podiumEl||!listEl)return;
   countEl.textContent="กำลังโหลดข้อมูลเช็กอิน...";
+  podiumEl.innerHTML='<div class="hunter-rank-empty">กำลังรวบรวมข้อมูลนักล่า...</div>';
   try{
-   // Read pre-aggregated public ranking data. The database counts distinct user_id per shop.
-   const shopResult=await client.rpc("ramen_hunter_rankings_v2");
+   const shopResult=await client.from("ramen_hunter_rankings_public").select("shop_key,name,location,hunters,hunters_this_month,image_url").order("hunters",{ascending:false}).order("name",{ascending:true});
    if(shopResult.error)throw shopResult.error;
-   const shopData=Array.isArray(shopResult.data)?shopResult.data:[];
-   hunterShopRankRows=shopData.map(s=>({
+   hunterShopRankRows=(Array.isArray(shopResult.data)?shopResult.data:[]).map(s=>({
     key:s.shop_key,name:s.name||"ร้านราเมง",address:s.location||"",
     people:Number(s.hunters||0),monthPeople:Number(s.hunters_this_month||0),
     photos:s.image_url?[s.image_url]:[]
    }));
-   const hunterResult=await client.rpc("get_hunter_leaderboard");
-   if(hunterResult.error)throw hunterResult.error;
-   hunterMemberRankRows=(hunterResult.data||[]).map(m=>({
-    user_id:m.user_id,username:m.display_name||"นักล่านิรนาม",
-    shops:Number(m.unique_shops||0),checkins:Number(m.checkins||0)
-   })).sort((a,b)=>b.shops-a.shops||b.checkins-a.checkins);
+   hunterMemberRankRows=[];
    drawHunterShopRanking();
+   client.rpc("get_hunter_leaderboard").then(({data,error})=>{
+    if(error){console.warn("Hunter member leaderboard unavailable:",error.message);return;}
+    hunterMemberRankRows=(data||[]).map(m=>({user_id:m.user_id,username:m.display_name||"นักล่านิรนาม",shops:Number(m.unique_shops||0),checkins:Number(m.checkins||0)})).sort((a,b)=>b.shops-a.shops||b.checkins-a.checkins);
+    if(hunterRankTab==="hunters")drawHunterShopRanking();
+   }).catch(err=>console.warn("Hunter member leaderboard unavailable:",err));
   }catch(err){
    countEl.textContent="โหลดข้อมูลไม่สำเร็จ";
-   podiumEl.innerHTML='<div class="hunter-rank-empty">โหลดอันดับไม่สำเร็จ กรุณารีเฟรชหน้าเว็บอีกครั้ง</div>';
+   podiumEl.innerHTML='<div class="hunter-rank-empty">โหลดอันดับไม่สำเร็จ: '+voteEsc(err.message||"กรุณาลองใหม่")+'</div>';
    listEl.innerHTML="";
-   console.error("Ramen Hunter ranking:",err);
+   console.error("Ramen Hunter shop ranking:",err);
   }
  }
  function drawHunterShopRanking(){
