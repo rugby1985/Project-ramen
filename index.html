@@ -1740,5 +1740,35 @@ body{top:0!important}
   #communityCards .community-card{padding:12px !important;border-radius:10px}
 }
 
+
+/* Force community shop cards to use their natural content height */
+#communityCards.community-list{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  justify-content:flex-start !important;
+  gap:12px !important;
+  grid-template-columns:none !important;
+  grid-auto-rows:auto !important;
+  grid-auto-flow:row !important;
+}
+#communityCards.community-list > .community-card{
+  display:block !important;
+  flex:0 0 auto !important;
+  width:100% !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  align-self:stretch !important;
+  box-sizing:border-box !important;
+  padding:12px !important;
+  margin:0 !important;
+}
+#communityCards .community-card > *{max-width:100%}
+#communityCards .community-card .photo-gallery{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
+#communityCards .community-card .photo-gallery img{width:84px;height:70px;object-fit:cover}
+#communityCards .community-card .review-toggle{margin:6px 0;padding:7px 9px}
+#communityCards .community-card .pending-actions{margin-top:7px}
+
 </style>
 </body></html>
