@@ -782,14 +782,14 @@ paintMember(session);returnHunterAfterLogin(session);
    return;
   }
   podiumEl.innerHTML=top.length?top.map((x,i)=>{
-   const score=isHunters?x.shops.size:(hunterRankTab==="trending"?x.monthPeople:x.people);
+   const score=isHunters?Number(x.shops||0):(hunterRankTab==="trending"?x.monthPeople:x.people);
    const name=isHunters?"@"+x.username:x.name;
    const meta=isHunters?x.checkins.toLocaleString("th-TH")+" ครั้งเช็กอิน":(x.address||"ร้านราเมงในประเทศไทย");
    const photo=!isHunters&&x.photos[0]?'<img class="hunter-rank-podium-photo" src="'+voteEsc(x.photos[0])+'" alt="" loading="lazy">':'<div class="hunter-rank-podium-photo" style="display:grid;place-items:center;background:#f6efe4;font-size:28px">🍜</div>';
    return '<article class="hunter-rank-podium-card rank-'+(i+1)+'"><div class="hunter-rank-podium-medal">'+medals[i]+'</div>'+photo+'<div class="hunter-rank-podium-name">'+voteEsc(name)+'</div><div class="hunter-rank-podium-meta">'+voteEsc(meta)+'</div><div class="hunter-rank-podium-score">'+score.toLocaleString("th-TH")+'<small>'+(isHunters?"ร้านที่พิชิต":"คนเช็กอิน")+'</small></div></article>';
   }).join(""):'';
   listEl.innerHTML=rows.slice(3).map((x,i)=>{
-   const score=isHunters?x.shops.size:(hunterRankTab==="trending"?x.monthPeople:x.people);
+   const score=isHunters?Number(x.shops||0):(hunterRankTab==="trending"?x.monthPeople:x.people);
    const name=isHunters?"@"+x.username:x.name;
    const meta=isHunters?x.checkins.toLocaleString("th-TH")+" ครั้งเช็กอิน":(x.address||"ร้านราเมงในประเทศไทย");
    const photo=!isHunters&&x.photos[0]?'<img class="hunter-rank-thumb" src="'+voteEsc(x.photos[0])+'" alt="" loading="lazy">':'<div class="hunter-rank-thumb" style="display:grid;place-items:center;background:#f6efe4;font-size:20px">🍜</div>';
