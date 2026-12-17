@@ -776,8 +776,10 @@ paintMember(session);returnHunterAfterLogin(session);
   if(typeof render==="function")render();
   if(typeof showOnMap==="function")showOnMap(communityShops.filter(s=>s.latitude!=null&&s.longitude!=null).map(s=>({name:s.name,address:[s.area,s.province,s.address].filter(Boolean).join(" · "),lat:s.latitude,lng:s.longitude,mapsUrl:s.google_maps_url})),"ร้านที่ผ่านการอนุมัติจากชุมชน");
   const ids=communityShops.map(s=>s.id);
-  let reviews=[];
+  let reviews=[],hunterUsernameById={};
   if(ids.length){const q=await client.from("ramen_reviews").select("id,shop_id,user_id,rating,comment,reviewer_name,created_at,image_urls").in("shop_id",ids).eq("status","approved").order("created_at",{ascending:false});if(!q.error)reviews=q.data||[];}
+  const reviewUserIds=[...new Set(reviews.map(r=>r.user_id).filter(Boolean))];
+  if(reviewUserIds.length){const names=await client.from("hunter_profiles").select("user_id,username").in("user_id",reviewUserIds);if(!names.error)(names.data||[]).forEach(p=>{if(p.username)hunterUsernameById[p.user_id]=p.username;});}
   window.renderCommunityProvinceFilter=function(){
    const selected=cat;
    const visible=communityShops.filter(s=>{
@@ -789,7 +791,7 @@ paintMember(session);returnHunterAfterLogin(session);
    $("communityStatus").textContent=visible.length?(selected==="ทั้งหมด"?"แสดงเฉพาะร้านที่ผ่านการอนุมัติแล้ว":"แสดงร้านในจังหวัด"+selected):"ไม่พบร้านที่ผ่านการอนุมัติในจังหวัด"+selected;
    $("communityCards").innerHTML=visible.map(s=>{
    const rs=reviews.filter(r=>r.shop_id===s.id),latestByHunter=new Map();rs.forEach(r=>{const k=r.user_id||("legacy:"+r.id);if(!latestByHunter.has(k))latestByHunter.set(k,r);});const latestRatings=[...latestByHunter.values()],avg=latestRatings.length?(latestRatings.reduce((a,b)=>a+Number(b.rating),0)/latestRatings.length).toFixed(1):"ยังไม่มีคะแนน";
-   return '<article class="community-card" data-shop-id="'+escHtml(s.id)+'" data-approved-province="'+escHtml(s.province||"")+'"><h3>'+escHtml(s.name)+'</h3><div class="muted">📍 '+escHtml([s.area,s.province].filter(Boolean).join(" · "))+'</div>'+photoGallery(s.image_urls)+'<p>'+escHtml(s.description||"")+'</p><div class="stars">★ '+avg+' <span class="muted">('+latestRatings.length+' รีวิว)</span></div><div class="review-list">'+latestRatings.slice(0,2).map(r=>'<p><span class="stars">'+('★'.repeat(Number(r.rating)))+'</span> — '+escHtml(r.comment)+'<br><span class="muted">'+escHtml(r.reviewer_name||"สมาชิก")+'</span></p>'+photoGallery(r.image_urls)).join("")+'</div><div class="pending-actions"><button class="btn" data-checkin-shop="'+s.id+'" data-name="'+escHtml(s.name)+'" data-address="'+escHtml([s.area,s.province,s.address].filter(Boolean).join(" · "))+'" data-maps="'+escHtml(s.google_maps_url||"")+'">🍜 เช็กอิน</button>'+(s.google_maps_url?'<a class="secondary" target="_blank" rel="noopener" href="'+escHtml(s.google_maps_url)+'">แผนที่</a>':"")+'</div></article>';
+   return '<article class="community-card" data-shop-id="'+escHtml(s.id)+'" data-approved-province="'+escHtml(s.province||"")+'"><h3>'+escHtml(s.name)+'</h3><div class="muted">📍 '+escHtml([s.area,s.province].filter(Boolean).join(" · "))+'</div>'+photoGallery(s.image_urls)+'<p>'+escHtml(s.description||"")+'</p><div class="stars">★ '+avg+' <span class="muted">('+latestRatings.length+' รีวิว)</span></div><div class="review-list">'+latestRatings.slice(0,2).map(r=>'<p><span class="stars">'+('★'.repeat(Number(r.rating)))+'</span> — '+escHtml(r.comment)+'<br><span class="muted">'+escHtml(hunterUsernameById[r.user_id]?"@"+hunterUsernameById[r.user_id]:(r.reviewer_name||"สมาชิก"))+'</span></p>'+photoGallery(r.image_urls)).join("")+'</div><div class="pending-actions"><button class="btn" data-checkin-shop="'+s.id+'" data-name="'+escHtml(s.name)+'" data-address="'+escHtml([s.area,s.province,s.address].filter(Boolean).join(" · "))+'" data-maps="'+escHtml(s.google_maps_url||"")+'">🍜 เช็กอิน</button>'+(s.google_maps_url?'<a class="secondary" target="_blank" rel="noopener" href="'+escHtml(s.google_maps_url)+'">แผนที่</a>':"")+'</div></article>';
    }).join("");
   };
   window.renderCommunityProvinceFilter();
@@ -1564,14 +1566,17 @@ body{top:0!important}
    if(ids.length){
     const inIds="("+ids.join(",")+")";
     [reviews,checkins]=await Promise.all([
-     get("ramen_reviews?select=id,shop_id,rating,comment,reviewer_name,created_at,image_urls&shop_id=in."+encodeURIComponent(inIds)+"&status=eq.approved&order=created_at.desc"),
+     get("ramen_reviews?select=id,shop_id,user_id,rating,comment,reviewer_name,created_at,image_urls&shop_id=in."+encodeURIComponent(inIds)+"&status=eq.approved&order=created_at.desc"),
      get("ramen_checkins?select=id,place_id,shop_name,photo_urls,created_at&place_id=in."+encodeURIComponent(inIds))
     ]);
    }
+   const reviewUserIds=[...new Set(reviews.map(r=>r.user_id).filter(Boolean))];
+   let hunterUsernameById={};
+   if(reviewUserIds.length){const profiles=await get("hunter_profiles?select=user_id,username&user_id=in."+encodeURIComponent("("+reviewUserIds.join(",")+")"));(profiles||[]).forEach(p=>{if(p.username)hunterUsernameById[p.user_id]=p.username;});}
    count.textContent=shops.length+" ร้าน";
    status.textContent=shops.length?"แสดงร้านที่ผ่านการอนุมัติแล้ว":"ยังไม่มีร้านจากสมาชิกที่ผ่านการอนุมัติ";
    const hoursLabel=(hours)=>{if(!hours||typeof hours!=="object")return "";const labels={mon:"จ.",tue:"อ.",wed:"พ.",thu:"พฤ.",fri:"ศ.",sat:"ส.",sun:"อา."};return Object.keys(labels).filter(k=>hours[k]).map(k=>labels[k]+(hours[k].closed?" ปิด":(hours[k].open&&hours[k].close?" "+hours[k].open+"–"+hours[k].close:" เวลาไม่ระบุ"))).join(" · ");};
-   const reviewCard=(r)=>'<div class="community-review" style="border-top:1px solid #eee;padding:10px 0;margin-top:8px"><div><span class="stars">'+('★'.repeat(Number(r.rating)))+('☆'.repeat(5-Number(r.rating)))+'</span> <strong>'+Number(r.rating)+'/5</strong></div><p style="margin:5px 0">'+esc(r.comment||"")+'</p><div class="muted">โดย '+esc(r.reviewer_name||"นักล่าราเมง")+' · '+new Date(r.created_at).toLocaleDateString("th-TH")+'</div>'+(Array.isArray(r.image_urls)&&r.image_urls.length?'<div class="photo-gallery">'+r.image_urls.slice(0,3).map(u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="ภาพรีวิว" loading="lazy"></a>').join("")+'</div>':"")+'</div>';
+   const reviewCard=(r)=>'<div class="community-review" style="border-top:1px solid #eee;padding:10px 0;margin-top:8px"><div><span class="stars">'+('★'.repeat(Number(r.rating)))+('☆'.repeat(5-Number(r.rating)))+'</span> <strong>'+Number(r.rating)+'/5</strong></div><p style="margin:5px 0">'+esc(r.comment||"")+'</p><div class="muted">โดย '+esc(hunterUsernameById[r.user_id]?"@"+hunterUsernameById[r.user_id]:(r.reviewer_name||"นักล่าราเมง"))+' · '+new Date(r.created_at).toLocaleDateString("th-TH")+'</div>'+(Array.isArray(r.image_urls)&&r.image_urls.length?'<div class="photo-gallery">'+r.image_urls.slice(0,3).map(u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="ภาพรีวิว" loading="lazy"></a>').join("")+'</div>':"")+'</div>';
    cards.innerHTML=shops.map(s=>{
     const photos=Array.isArray(s.image_urls)?s.image_urls.map(u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="ภาพร้าน '+esc(s.name)+'" loading="lazy" style="width:110px;height:90px;object-fit:cover;border-radius:10px;margin:4px"></a>').join(""):"";
     const rs=reviews.filter(r=>r.shop_id===s.id),avg=rs.length?(rs.reduce((sum,r)=>sum+Number(r.rating||0),0)/rs.length).toFixed(1):"ยังไม่มีคะแนน";
