@@ -629,6 +629,8 @@ function requestNearbyLocation(){
  setNearbyStatus("กำลังขออนุญาตตำแหน่ง GPS จากมือถือ...");
  navigator.geolocation.getCurrentPosition(async pos=>{
   ramenUserLocation={lat:Number(pos.coords.latitude),lng:Number(pos.coords.longitude)};
+  window.ramenNearbyGps={lat:ramenUserLocation.lat,lng:ramenUserLocation.lng};
+  window.ramenNearbyActive=true;
   try{localStorage.setItem("rg-user-location",JSON.stringify(ramenUserLocation));}catch(e){}
   if(sort)sort.value="3";
   setNearbyStatus("ได้รับตำแหน่งแล้ว · กำลังโหลดร้านที่อนุมัติจากฐานข้อมูล...");
@@ -659,7 +661,7 @@ function ramenDistanceKm(lat1,lon1,lat2,lon2){
  return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
 document.getElementById("sort").onchange=function(){
- if(this.value!=="3"){render();return;}
+ if(this.value!=="3"){window.ramenNearbyActive=false;render();if(typeof window.renderCommunityProvinceFilter==="function")window.renderCommunityProvinceFilter();return;}
  requestNearbyLocation();
 };
 document.getElementById("openAdd").onclick=()=>document.getElementById("communityShopModal").classList.add("open");
@@ -929,17 +931,18 @@ paintMember(session);returnHunterAfterLogin(session);
   if(reviewUserIds.length){const names=await client.from("hunter_profiles").select("user_id,username").in("user_id",reviewUserIds);if(!names.error)(names.data||[]).forEach(p=>{if(p.username)hunterUsernameById[p.user_id]=p.username;});}
   window.renderCommunityProvinceFilter=function(){
    const selected=cat;
-   const nearbyMode=document.getElementById("sort")?.value==="3";
+   const nearbyMode=window.ramenNearbyActive===true||document.getElementById("sort")?.value==="3";
+   const nearbyGps=window.ramenNearbyGps||ramenUserLocation;
    let visible=communityShops.filter(s=>{
     if(selected==="ทั้งหมด"||selected==="รายการโปรด")return true;
     const p=normalizeProvince(s.province||"");
     return p===normalizeProvince(selected);
    });
-   if(nearbyMode&&ramenUserLocation){
+   if(nearbyMode&&nearbyGps){
     visible=visible.filter(s=>{
      const lat=s.latitude==null?NaN:Number(s.latitude),lng=s.longitude==null?NaN:Number(s.longitude);
      if(!Number.isFinite(lat)||!Number.isFinite(lng))return false;
-     const distance=ramenDistanceKm(ramenUserLocation.lat,ramenUserLocation.lng,lat,lng);
+     const distance=ramenDistanceKm(nearbyGps.lat,nearbyGps.lng,lat,lng);
      s._nearbyDistanceKm=distance;
      return distance<=30;
     }).sort((a,b)=>a._nearbyDistanceKm-b._nearbyDistanceKm);
