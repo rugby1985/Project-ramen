@@ -534,19 +534,20 @@ function render(){
   a=[...bestByName.values()];
  }
  if(sortMode==="3"){
-  const allBeforeDistance=[...a];
-  const validWithCoords=a.filter(s=>{
-   const lat=Number(s.lat??s.latitude),lng=Number(s.lng??s.longitude);
-   return Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180&&s.lat!==null&&s.lng!==null;
-  });
-  if(ramenUserLocation&&validWithCoords.length){
-   validWithCoords.forEach(s=>s.distanceKm=ramenDistanceKm(ramenUserLocation.lat,ramenUserLocation.lng,Number(s.lat??s.latitude),Number(s.lng??s.longitude)));
-   validWithCoords.sort((x,y)=>x.distanceKm-y.distanceKm);
-   a=validWithCoords;
+  // Nearby mode uses the full approved-shop source, not the previously filtered card list.
+  const nearbySource=cat==="รายการโปรด"?favoriteShops:base;
+  const nearbyWithCoords=nearbySource.filter(s=>{
+   const rawLat=s.lat??s.latitude,rawLng=s.lng??s.longitude;
+   if(rawLat===null||rawLat===undefined||rawLng===null||rawLng===undefined||rawLat===""||rawLng==="")return false;
+   const lat=Number(rawLat),lng=Number(rawLng);
+   return Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180;
+  }).map(s=>({...s,lat:Number(s.lat??s.latitude),lng:Number(s.lng??s.longitude)}));
+  if(ramenUserLocation&&nearbyWithCoords.length){
+   nearbyWithCoords.forEach(s=>s.distanceKm=ramenDistanceKm(ramenUserLocation.lat,ramenUserLocation.lng,s.lat,s.lng));
+   nearbyWithCoords.sort((x,y)=>x.distanceKm-y.distanceKm);
+   a=nearbyWithCoords;
   }else{
-   // Never turn the whole Discover list into zero results just because location or coordinates are unavailable.
-   a=allBeforeDistance;
-   a.sort((x,y)=>String(x.name||"").localeCompare(String(y.name||""),"th"));
+   a=[...nearbySource].sort((x,y)=>String(x.name||"").localeCompare(String(y.name||""),"th"));
   }
  }
  document.getElementById("count").textContent=a.length+" ร้าน";
@@ -603,6 +604,7 @@ function setNearbyStatus(message){
 }
 function requestNearbyLocation(){
  cat="ทั้งหมด";
+ const searchBox=document.getElementById("q");if(searchBox)searchBox.value="";
  document.querySelectorAll(".chip[data-cat]").forEach(x=>x.classList.toggle("active",x.dataset.cat==="ทั้งหมด"));
  if(provinceFilter)provinceFilter.value="";
  ["ramenTypeFilter","ramenPriceFilter"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
