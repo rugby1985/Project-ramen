@@ -1,5 +1,5 @@
-const CACHE='ramen-hunter-shell-v11';
-const CORE=['/','/manifest.json','/assets/ramen-app-icon.svg','/assets/01_Rookie.png'];
+const CACHE='ramen-hunter-shell-v12';
+const CORE=['/','/hunter.html','/manifest.json','/assets/ramen-app-icon.svg','/assets/01_Rookie.png',...['ramen','hoodie','music','street','cap','onsen','sakura','summer'].map(name=>`/assets/profile-avatars/${name}.svg`)];
 
 self.addEventListener('install',event=>{
   event.waitUntil(
