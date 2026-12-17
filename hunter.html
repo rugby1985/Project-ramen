@@ -73,7 +73,60 @@ const idx=ranks.reduce((n,r,i)=>xp>=r.min?i:n,0),cur=ranks[idx],next=ranks[idx+1
 maxUnlockedIndex=idx;currentUser=user||null;currentXp=xp;currentCheckins=checkins;
 if(!Number.isInteger(selectedAvatar)||selectedAvatar<0||selectedAvatar>=ranks.length)selectedAvatar=idx;
 const chosen=ranks[selectedAvatar];
-document.getElementById("rankName").textContent=cur.name;document.getElementById("rankPill").textContent=cur.name.toUpperCase();function profileAvatarMarkup(id){const index=Math.max(0,profileAvatars.findIndex(x=>x[0]===id));const label=profileAvatars[index]?.[1]||"Tanuki";const src=ranks[index]?.art||ranks[0].art;return '<img src="'+src+'" alt="'+label+'" loading="lazy" style="display:block;width:100%;height:100%;min-height:90px;max-height:120px;object-fit:contain;object-position:center" onerror="this.onerror=null;this.src=\'/assets/01_Rookie.png\'">';}
+document.getElementById("rankName").textContent=cur.name;document.getElementById("rankPill").textContent=cur.name.toUpperCase();const profileIndex=Math.max(0,profileAvatars.findIndex(a=>a[0]===selectedProfileAvatar));const profileArt=ranks[profileIndex]?.art||ranks[0].art;document.getElementById("avatar").innerHTML='<img class="tanuki" src="'+profileArt+'" alt="ทานูกิโปรไฟล์">';document.getElementById("profileAvatarGrid").innerHTML=profileAvatars.map((a,i)=>'<button type="button" class="profile-avatar-option '+(a[0]===selectedProfileAvatar?"selected":"")'" data-avatar="'+a[0]+'" onclick="window.selectHunterProfileAvatar(this.dataset.avatar)"><span class="avatar-art"><img src="'+(ranks[i]?.art||ranks[0].art)+'" alt="'+a[1]+'" style="width:100%;height:100%;object-fit:contain"></span><small>'+a[1]+'</small></button>').join("");document.getElementById("xp").textContent=xp.toLocaleString()+" XP";
+document.getElementById("progressBar").style.width=progress+"%";document.getElementById("progressText").textContent=next?(next.min-xp).toLocaleString()+" XP เพื่อเลื่อนระดับ":"ปลดล็อกครบทุกระดับแล้ว";document.getElementById("nextRank").textContent=next?"เป้าหมายถัดไป: "+next.name:"ระดับสูงสุด";
+document.getElementById("checkins").textContent=checkins.length;
+const uniqueShops=new Set(checkins.map(x=>x.place_id).filter(Boolean)).size;
+document.getElementById("shops").textContent=uniqueShops;
+const photoCount=checkins.reduce((n,x)=>n+(Array.isArray(x.photo_urls)?x.photo_urls.length:0),0);
+const dateKey=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const daySet=new Set(checkins.map(x=>dateKey(x.created_at)));
+const dayList=[...daySet].sort();
+let streak=0;
+if(dayList.length){let cursor=new Date(dayList[dayList.length-1]+"T12:00:00");const today=dateKey(new Date()),yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);if(dayList[dayList.length-1]!==today&&dayList[dayList.length-1]!==dateKey(yesterday))cursor=null;while(cursor&&daySet.has(dateKey(cursor))){streak++;cursor.setDate(cursor.getDate()-1);}}
+const weekend=checkins.filter(x=>[0,6].includes(new Date(x.created_at).getDay())).length;
+const morning=checkins.filter(x=>new Date(x.created_at).getHours()<9).length;
+const midnight=checkins.filter(x=>new Date(x.created_at).getHours()>=22).length;
+const badgeData=[
+["📣","First Share","แชร์การ์ด Ramen Hunter ครั้งแรก",!!user?.user_metadata?.hunter_first_share_at,"Bronze"],
+["📍","First Hunt","เช็กอินร้านแรก",checkins.length>=1,"Bronze"],
+["🍜","Ramen Rookie","เช็กอิน 5 ครั้ง",checkins.length>=5,"Bronze"],
+["🔥","Noodle Lover","เช็กอิน 10 ครั้ง",checkins.length>=10,"Silver"],
+["🧭","Trail Finder","เช็กอิน 20 ครั้ง",checkins.length>=20,"Silver"],
+["🏆","Master Tracker","เช็กอิน 30 ครั้ง",checkins.length>=30,"Gold"],
+["⭐","Legendary Hunter","เช็กอิน 50 ครั้ง",checkins.length>=50,"Gold"],
+["💯","Century Hunter","เช็กอิน 100 ครั้ง",checkins.length>=100,"Diamond"],
+["🏮","One Shop Down","พิชิต 1 ร้าน",uniqueShops>=1,"Bronze"],
+["🗺️","City Explorer","พิชิต 5 ร้าน",uniqueShops>=5,"Silver"],
+["🚄","Ramen Traveler","พิชิต 10 ร้าน",uniqueShops>=10,"Gold"],
+["🌏","Grand Explorer","พิชิต 25 ร้าน",uniqueShops>=25,"Diamond"],
+["📷","Memory Keeper","อัปโหลดรูป 1 รูป",photoCount>=1,"Bronze"],
+["📸","Photo Hunter","อัปโหลดรูป 5 รูป",photoCount>=5,"Silver"],
+["🖼️","Photo Master","อัปโหลดรูป 20 รูป",photoCount>=20,"Gold"],
+["🌅","Morning Hunter","เช็กอินก่อน 09:00 น. 1 ครั้ง",morning>=1,"Silver"],
+["🌙","Midnight Hunter","เช็กอินตั้งแต่ 22:00 น. 1 ครั้ง",midnight>=1,"Silver"],
+["🎉","Weekend Warrior","เช็กอินวันเสาร์หรืออาทิตย์ 5 ครั้ง",weekend>=5,"Silver"],
+["📅","3-Day Streak","เช็กอินต่อเนื่อง 3 วัน",streak>=3,"Gold"],
+["🗓️","7-Day Streak","เช็กอินต่อเนื่อง 7 วัน",streak>=7,"Diamond"],
+["👑","30-Day Legend","เช็กอินต่อเนื่อง 30 วัน",streak>=30,"Secret"],
+["🥢","Double Dip","เช็กอิน 2 ครั้งในวันเดียว",checkins.some((x,i)=>checkins.some((y,j)=>i!==j&&dateKey(x.created_at)===dateKey(y.created_at))),"Bronze"],
+["⚡","Triple Hunter","เช็กอิน 3 ครั้งในวันเดียว",Object.values(checkins.reduce((a,x)=>(a[dateKey(x.created_at)]=(a[dateKey(x.created_at)]||0)+1,a),{})).some(n=>n>=3),"Gold"],
+["🎖️","Ashigaru Spirit","สะสม 300 XP",xp>=300,"Bronze"],
+["⚔️","Samurai Soul","สะสม 800 XP",xp>=800,"Silver"],
+["🥷","Ninja Shadow","สะสม 1,500 XP",xp>=1500,"Gold"],
+["🏯","Daimyo Master","สะสม 4,000 XP",xp>=4000,"Diamond"],
+["👺","Shogun's Legacy","สะสม 6,000 XP",xp>=6000,"Diamond"],
+["🐉","Tenno Secret","สะสม 10,000 XP",xp>=10000,"Secret"],
+["🍥","Ramen Immortal","เช็กอินครบ 200 ครั้ง",checkins.length>=200,"Secret"],
+["✨","Dragon Hunter","พิชิต 50 ร้าน",uniqueShops>=50,"Secret"]
+];
+document.getElementById("badgesCount").textContent=badgeData.filter(b=>b[3]).length;
+document.getElementById("rankGrid").innerHTML=ranks.map((r,i)=>{const selected=i===selectedAvatar;return '<button type="button" class="rank-card selectable '+(i===idx?'active ':'')+(selected?'selected':'')+'" onclick="window.selectHunterAvatar('+i+')" aria-label="เลือกรูปโปรไฟล์ '+esc(r.thai)+'"><img class="tanuki" src="'+r.art+'" alt="ทานูกิ '+esc(r.thai)+'"><strong>'+esc(r.name)+'</strong><small>'+esc(r.thai)+'</small><small>'+(selected?'✓ รูปที่ใช้อยู่':'แตะเพื่อใช้เป็นรูปโปรไฟล์')+'</small></button>';}).join("");
+document.getElementById("badgeGrid").innerHTML=badgeData.map(b=>b[3]?'<div class="badge badge-earned" style="border-color:#d9a441"><span>'+b[0]+'</span><strong>'+b[1]+'</strong><div class="muted">'+b[2]+'</div><div class="muted" style="font-size:10px;margin-top:3px">'+b[4]+'</div><div class="done">ได้รับแล้ว ✓</div></div>':'<div class="badge badge-hidden" aria-label="เหรียญตราที่ยังไม่ปลดล็อก"><span class="badge-lock">🔒</span><strong>เหรียญที่ถูกล็อก</strong><div class="muted">ทำภารกิจเพื่อปลดล็อก</div></div>').join("")+(hasBetaTesterBadge?'<div class="badge" style="border:2px solid #d6a23a;background:linear-gradient(145deg,#fff8df,#fff);box-shadow:0 5px 16px #b8892a22"><span>🎖️</span><strong>Beta Tester</strong><div class="muted">ผู้ร่วมทดสอบระบบ Ramen Hunter</div><div class="done">เหรียญรุ่นพิเศษ ✓</div></div>':"");
+const ms=[["เช็กอินร้านแรก",1],["เช็กอินครบ 5 ครั้ง",5],["เช็กอินครบ 10 ครั้ง",10],["พิชิต 20 ร้าน",20]];
+document.getElementById("missions").innerHTML=ms.map(m=>'<div class="mission"><span>'+m[0]+'</span><span class="'+(checkins.length>=m[1]?'done':'muted')+'">'+Math.min(checkins.length,m[1])+'/'+m[1]+' '+(checkins.length>=m[1]?'✓':'')+'</span></div>').join("");
+if(user&&user.id===ADMIN)document.getElementById("founderPanel").style.display="block";
+}
 function loadHunterUsername(user){
  const panel=document.getElementById("usernamePanel"),input=document.getElementById("usernameInput"),current=document.getElementById("usernameCurrent"),status=document.getElementById("usernameStatus");
  panel.style.display="block";status.textContent="กำลังโหลด Username...";
