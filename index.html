@@ -741,42 +741,24 @@ paintMember(session);returnHunterAfterLogin(session);
   if(!countEl||!podiumEl||!listEl)return;
   countEl.textContent="กำลังโหลดข้อมูลเช็กอิน...";
   try{
-   let checkins=[],from=0,batch=1000;
-   while(true){
-    const q=await client.from("ramen_checkins").select("id,user_id,place_id,shop_name,shop_address,photo_urls,created_at").order("created_at",{ascending:false}).range(from,from+batch-1);
-    if(q.error)throw q.error;
-    const part=q.data||[];checkins.push(...part);
-    if(part.length<batch)break;
-    from+=batch;
-    if(from>=20000)break;
-   }
-   const shopMap=new Map(),memberMap=new Map(),monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);
-   checkins.forEach(r=>{
-    if(!r.user_id)return;
-    const rawKey=r.place_id||[r.shop_name,r.shop_address].filter(Boolean).join("|");
-    if(!rawKey)return;
-    let s=shopMap.get(rawKey);
-    if(!s){s={key:rawKey,name:r.shop_name||"ร้านราเมง",address:r.shop_address||"",members:new Set(),monthMembers:new Set(),photos:[],lastAt:r.created_at||null};shopMap.set(rawKey,s);}
-    s.members.add(r.user_id);
-    if(r.created_at&&new Date(r.created_at)>=monthStart)s.monthMembers.add(r.user_id);
-    if(Array.isArray(r.photo_urls))r.photo_urls.forEach(u=>{if(u&&!s.photos.includes(u))s.photos.push(u);});
-    let m=memberMap.get(r.user_id);
-    if(!m){m={user_id:r.user_id,shops:new Set(),checkins:0};memberMap.set(r.user_id,m);}
-    m.shops.add(rawKey);m.checkins++;
-   });
-   hunterShopRankRows=[...shopMap.values()].map(s=>({...s,people:s.members.size,monthPeople:s.monthMembers.size})).sort((a,b)=>b.people-a.people||a.name.localeCompare(b.name,"th"));
-   const ids=[...memberMap.keys()];
-   let profiles=[];
-   for(let n=0;n<ids.length;n+=100){
-    const q=await client.from("hunter_profiles").select("user_id,username").in("user_id",ids.slice(n,n+100));
-    if(!q.error)profiles.push(...(q.data||[]));
-   }
-   const profileMap=new Map(profiles.map(p=>[p.user_id,p.username]));
-   hunterMemberRankRows=[...memberMap.values()].map(m=>({...m,username:profileMap.get(m.user_id)||"นักล่านิรนาม"})).sort((a,b)=>b.shops.size-a.shops.size||b.checkins-a.checkins);
+   // Read pre-aggregated public ranking data. The database counts distinct user_id per shop.
+   const shopResult=await client.rpc("get_ramen_hunter_shop_rankings");
+   if(shopResult.error)throw shopResult.error;
+   hunterShopRankRows=(shopResult.data||[]).map(s=>({
+    key:s.place_key,name:s.shop_name||"ร้านราเมง",address:s.shop_address||"",
+    people:Number(s.unique_members||0),monthPeople:Number(s.monthly_unique_members||0),
+    photos:s.cover_photo?[s.cover_photo]:[]
+   }));
+   const hunterResult=await client.rpc("get_hunter_leaderboard");
+   if(hunterResult.error)throw hunterResult.error;
+   hunterMemberRankRows=(hunterResult.data||[]).map(m=>({
+    user_id:m.user_id,username:m.display_name||"นักล่านิรนาม",
+    shops:Number(m.unique_shops||0),checkins:Number(m.checkins||0)
+   })).sort((a,b)=>b.shops-a.shops||b.checkins-a.checkins);
    drawHunterShopRanking();
   }catch(err){
    countEl.textContent="โหลดข้อมูลไม่สำเร็จ";
-   podiumEl.innerHTML='<div class="hunter-rank-empty">ไม่สามารถโหลดข้อมูลเช็กอินได้ กรุณาลองใหม่ภายหลัง</div>';
+   podiumEl.innerHTML='<div class="hunter-rank-empty">โหลดอันดับไม่สำเร็จ กรุณารีเฟรชหน้าเว็บอีกครั้ง</div>';
    listEl.innerHTML="";
    console.error("Ramen Hunter ranking:",err);
   }
