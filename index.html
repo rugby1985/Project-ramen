@@ -545,7 +545,8 @@ function render(){
   if(ramenUserLocation&&nearbyWithCoords.length){
    nearbyWithCoords.forEach(s=>s.distanceKm=ramenDistanceKm(ramenUserLocation.lat,ramenUserLocation.lng,s.lat,s.lng));
    nearbyWithCoords.sort((x,y)=>x.distanceKm-y.distanceKm);
-   a=nearbyWithCoords;
+   // Nearby search radius: 30 km straight-line distance from the user's GPS position.
+   a=nearbyWithCoords.filter(s=>s.distanceKm<=30);
   }else{
    a=[...nearbySource].sort((x,y)=>String(x.name||"").localeCompare(String(y.name||""),"th"));
   }
@@ -626,7 +627,7 @@ function requestNearbyLocation(){
   render();
   const count=document.getElementById("count");
   const shown=count?count.textContent:"0 ร้าน";
-  const msg=shown==="0 ร้าน"?"ได้รับตำแหน่งแล้ว แต่ยังไม่มีร้านที่มีพิกัดตรงกับตัวกรองในฐานข้อมูล":"ได้รับตำแหน่งแล้ว · กำลังแสดงร้านที่ใกล้คุณ เรียงตามระยะทาง";
+  const msg=shown==="0 ร้าน"?"ได้รับตำแหน่งแล้ว แต่ไม่พบร้านที่มีพิกัดภายในรัศมี 30 กม. จากคุณ":"ได้รับตำแหน่งแล้ว · แสดงร้านภายใน 30 กม. เรียงจากใกล้ไปไกล";
   setNearbyStatus(msg);
   if(typeof window.renderCommunityProvinceFilter==="function")window.renderCommunityProvinceFilter();
   document.getElementById("discover")?.scrollIntoView({behavior:"smooth",block:"start"});
