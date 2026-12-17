@@ -1589,7 +1589,7 @@ body{top:0!important}
     const ranked=shops.map(s=>{const rs=reviews.filter(r=>r.shop_id===s.id);return {shop:s,reviews:rs,avg:rs.length?rs.reduce((sum,r)=>sum+Number(r.rating||0),0)/rs.length:0};}).filter(x=>x.reviews.length).sort((a,b)=>b.avg-a.avg||b.reviews.length-a.reviews.length);
     voteCount.textContent=ranked.length+" ร้าน";
     voteStatus.textContent=ranked.length?"จัดอันดับจากรีวิวของสมาชิก":"ยังไม่มีคะแนนรีวิว";
-    voteBoard.innerHTML=ranked.map((x,i)=>'<article class="community-card"><h3>#'+(i+1)+' '+esc(x.shop.name)+'</h3><div class="stars">★ '+x.avg.toFixed(1)+' <span class="muted">('+x.reviews.length+' รีวิว)</span></div><div class="muted">🍜 เช็กอิน '+checkins.filter(c=>c.place_id===x.shop.id).length+' ครั้ง</div>+(x.reviews.length?'<details class="review-toggle"><summary>ดูรีวิว '+x.reviews.length+' รายการ</summary>'+x.reviews.map(reviewCard).join("")+'</details>':"")+'</article>').join("");
+    voteBoard.innerHTML=ranked.map((x,i)=>'<article class="community-card"><h3>#'+(i+1)+' '+esc(x.shop.name)+'</h3><div class="stars">★ '+x.avg.toFixed(1)+' <span class="muted">('+x.reviews.length+' รีวิว)</span></div><div class="muted">🍜 เช็กอิน '+checkins.filter(c=>c.place_id===x.shop.id).length+' ครั้ง</div>'+(x.reviews.length?'<details class="review-toggle"><summary>ดูรีวิว '+x.reviews.length+' รายการ</summary>'+x.reviews.map(reviewCard).join("")+'</details>':"")+'</article>').join("");
    }
   }catch(error){status.textContent="โหลดร้าน/รีวิวไม่สำเร็จ: "+error.message;const vs=document.getElementById("voteStatus");if(vs)vs.textContent="โหลดคะแนนไม่สำเร็จ";}
  }
