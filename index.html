@@ -1770,5 +1770,33 @@ body{top:0!important}
 #communityCards .community-card .review-toggle{margin:6px 0;padding:7px 9px}
 #communityCards .community-card .pending-actions{margin-top:7px}
 
+
+/* Uniform, compact shop cards across the directory */
+#cards.grid{align-items:stretch!important;grid-auto-rows:340px!important;gap:14px!important}
+#cards.grid>.card{height:340px!important;min-height:340px!important;max-height:340px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-sizing:border-box!important}
+#cards.grid>.card>.photo{height:150px!important;min-height:150px!important;flex:0 0 150px!important}
+#cards.grid>.card>.body{min-height:0!important;flex:1 1 auto!important;display:flex!important;flex-direction:column!important;gap:4px!important;padding:11px!important;overflow:hidden!important}
+#cards.grid>.card .desc{min-height:0!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;line-height:1.4!important;margin:4px 0!important}
+#cards.grid>.card .foot{margin-top:auto!important;padding-top:7px!important}
+#cards.grid>.card .pending-actions{margin-top:8px!important;flex-wrap:wrap}
+#communityCards.community-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:300px!important;align-items:stretch!important;gap:12px!important}
+#communityCards.community-list>.community-card{height:300px!important;min-height:300px!important;max-height:300px!important;min-width:0!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:12px!important;margin:0!important}
+#communityCards .community-card h3{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:1!important;overflow:hidden!important;margin:0 0 4px!important}
+#communityCards .community-card>.muted{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#communityCards .photo-gallery{height:76px!important;min-height:76px!important;max-height:76px!important;display:flex!important;flex-wrap:nowrap!important;overflow:hidden!important;gap:6px!important;margin:7px 0!important}
+#communityCards .photo-gallery a{flex:0 0 88px!important;height:76px!important}
+#communityCards .photo-gallery img{display:block!important;width:88px!important;height:76px!important;object-fit:cover!important}
+#communityCards .community-card>p{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;line-height:1.35!important;margin:5px 0!important}
+#communityCards .community-card .stars{margin:3px 0!important}
+#communityCards .community-card .review-toggle{margin:4px 0!important;padding:6px 8px!important}
+#communityCards .community-card .pending-actions{margin-top:auto!important;padding-top:8px!important;flex-wrap:wrap}
+@media(max-width:560px){
+#cards.grid{grid-template-columns:1fr!important;grid-auto-rows:320px!important}
+#cards.grid>.card{height:320px!important;min-height:320px!important;max-height:320px!important}
+#cards.grid>.card>.photo{height:132px!important;min-height:132px!important;flex-basis:132px!important}
+#communityCards.community-list{grid-template-columns:1fr!important;grid-auto-rows:286px!important}
+#communityCards.community-list>.community-card{height:286px!important;min-height:286px!important;max-height:286px!important}
+}
+
 </style>
 </body></html>
