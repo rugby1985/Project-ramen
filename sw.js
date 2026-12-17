@@ -1,5 +1,5 @@
-const CACHE='ramen-hunter-shell-v9';
-const CORE=['/','/manifest.json','/assets/ramen-app-icon.svg','/assets/01_Rookie.png','/assets/hunter-ranks-sprite.webp'];
+const CACHE='ramen-hunter-shell-v10';
+const CORE=['/','/manifest.json','/assets/ramen-app-icon.svg','/assets/01_Rookie.png'];
 
 self.addEventListener('install',event=>{
   event.waitUntil(
