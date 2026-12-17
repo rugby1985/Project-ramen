@@ -350,8 +350,30 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
   <div id="communityCards" class="community-list"></div>
 </section>
 
-<section class="community" id="votes">
- <div class="head"><div><div class="eyebrow" style="color:#a56e22">COMMUNITY VOTES</div><h2>คะแนนสูงสุดจากเว็บราเมง</h2><div class="muted">จัดอันดับจากคะแนนรีวิวและจำนวนสมาชิกที่ร่วมรีวิวบน RAMEN GUIDE</div></div><span class="muted" id="voteShopCount">0 ร้าน</span></div>
+<section class="community hunter-rank-section" id="votes">
+ <div class="hunter-rank-hero">
+  <div class="hunter-rank-copy">
+   <div class="eyebrow">RAMEN HUNTER · THAILAND RANKINGS</div>
+   <h2>🏆 เมนูอันดับนักล่าราเมง</h2>
+   <p>จัดอันดับร้านราเมงทั่วประเทศไทยจากสมาชิกที่เช็กอินจริง โดยนับสมาชิกไม่ซ้ำ</p>
+   <div class="hunter-rank-proof">👥 นับ 1 คน ต่อ 1 ร้าน · ไม่บวกการเช็กอินซ้ำ</div>
+  </div>
+  <img src="/assets/07_Shogun.png" alt="Ramen Hunter mascot" loading="lazy">
+ </div>
+ <div class="hunter-rank-tabs" role="tablist" aria-label="ประเภทการจัดอันดับ">
+  <button type="button" class="hunter-rank-tab active" data-rank-tab="popular">🏆 พิชิตสูงสุด</button>
+  <button type="button" class="hunter-rank-tab" data-rank-tab="trending">🔥 มาแรงเดือนนี้</button>
+  <button type="button" class="hunter-rank-tab" data-rank-tab="legend">⭐ ร้านระดับตำนาน</button>
+  <button type="button" class="hunter-rank-tab" data-rank-tab="hunters">🥷 นักล่ายอดเยี่ยม</button>
+ </div>
+ <div class="hunter-rank-summary"><span id="hunterRankCount">กำลังโหลด...</span><span id="hunterRankPeriod">ทั่วประเทศไทย</span></div>
+ <div id="hunterRankPodium" class="hunter-rank-podium" aria-live="polite"><div class="hunter-rank-empty">กำลังรวบรวมข้อมูลนักล่า...</div></div>
+ <div class="hunter-rank-list-title"><strong id="hunterRankListTitle">อันดับร้านราเมงทั่วประเทศไทย</strong><span>THAILAND TOP</span></div>
+ <div id="hunterRankList" class="hunter-rank-list"></div>
+ <p class="hunter-rank-footnote">ข้อมูลจากประวัติเช็กอินใน Ramen Hunter · นับสมาชิกที่ไม่ซ้ำกันต่อร้าน · ไม่ลบหรือแก้ไขข้อมูลเดิม</p>
+</section>
+<section class="community" id="community-votes">
+ <div class="head"><div><div class="eyebrow" style="color:#a56e22">COMMUNITY REVIEWS</div><h2>คะแนนรีวิวจากชุมชน</h2><div class="muted">จัดอันดับจากคะแนนและจำนวนสมาชิกที่ร่วมรีวิวบน RAMEN GUIDE</div></div><span class="muted" id="voteShopCount">0 ร้าน</span></div>
  <div id="voteStatus" class="status" aria-live="polite">กำลังโหลดผลโหวต...</div>
  <div id="voteBoard" class="community-list"></div>
 </section>
@@ -713,6 +735,89 @@ paintMember(session);returnHunterAfterLogin(session);
 
  let voteRows=[];
  function voteEsc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+ let hunterShopRankRows=[],hunterMemberRankRows=[],hunterRankTab="popular";
+ async function loadHunterShopRanking(){
+  const countEl=$("hunterRankCount"),podiumEl=$("hunterRankPodium"),listEl=$("hunterRankList");
+  if(!countEl||!podiumEl||!listEl)return;
+  countEl.textContent="กำลังโหลดข้อมูลเช็กอิน...";
+  try{
+   let checkins=[],from=0,batch=1000;
+   while(true){
+    const q=await client.from("ramen_checkins").select("id,user_id,place_id,shop_name,shop_address,photo_urls,created_at").order("created_at",{ascending:false}).range(from,from+batch-1);
+    if(q.error)throw q.error;
+    const part=q.data||[];checkins.push(...part);
+    if(part.length<batch)break;
+    from+=batch;
+    if(from>=20000)break;
+   }
+   const shopMap=new Map(),memberMap=new Map(),monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);
+   checkins.forEach(r=>{
+    if(!r.user_id)return;
+    const rawKey=r.place_id||[r.shop_name,r.shop_address].filter(Boolean).join("|");
+    if(!rawKey)return;
+    let s=shopMap.get(rawKey);
+    if(!s){s={key:rawKey,name:r.shop_name||"ร้านราเมง",address:r.shop_address||"",members:new Set(),monthMembers:new Set(),photos:[],lastAt:r.created_at||null};shopMap.set(rawKey,s);}
+    s.members.add(r.user_id);
+    if(r.created_at&&new Date(r.created_at)>=monthStart)s.monthMembers.add(r.user_id);
+    if(Array.isArray(r.photo_urls))r.photo_urls.forEach(u=>{if(u&&!s.photos.includes(u))s.photos.push(u);});
+    let m=memberMap.get(r.user_id);
+    if(!m){m={user_id:r.user_id,shops:new Set(),checkins:0};memberMap.set(r.user_id,m);}
+    m.shops.add(rawKey);m.checkins++;
+   });
+   hunterShopRankRows=[...shopMap.values()].map(s=>({...s,people:s.members.size,monthPeople:s.monthMembers.size})).sort((a,b)=>b.people-a.people||a.name.localeCompare(b.name,"th"));
+   const ids=[...memberMap.keys()];
+   let profiles=[];
+   for(let n=0;n<ids.length;n+=100){
+    const q=await client.from("hunter_profiles").select("user_id,username").in("user_id",ids.slice(n,n+100));
+    if(!q.error)profiles.push(...(q.data||[]));
+   }
+   const profileMap=new Map(profiles.map(p=>[p.user_id,p.username]));
+   hunterMemberRankRows=[...memberMap.values()].map(m=>({...m,username:profileMap.get(m.user_id)||"นักล่านิรนาม"})).sort((a,b)=>b.shops.size-a.shops.size||b.checkins-a.checkins);
+   drawHunterShopRanking();
+  }catch(err){
+   countEl.textContent="โหลดข้อมูลไม่สำเร็จ";
+   podiumEl.innerHTML='<div class="hunter-rank-empty">ไม่สามารถโหลดข้อมูลเช็กอินได้ กรุณาลองใหม่ภายหลัง</div>';
+   listEl.innerHTML="";
+   console.error("Ramen Hunter ranking:",err);
+  }
+ }
+ function drawHunterShopRanking(){
+  const podiumEl=$("hunterRankPodium"),listEl=$("hunterRankList"),countEl=$("hunterRankCount");
+  if(!podiumEl||!listEl||!countEl)return;
+  const medals=["🥇","🥈","🥉"];
+  let rows=[],isHunters=hunterRankTab==="hunters";
+  if(isHunters)rows=hunterMemberRankRows;
+  else if(hunterRankTab==="trending")rows=[...hunterShopRankRows].filter(x=>x.monthPeople>0).sort((a,b)=>b.monthPeople-a.monthPeople||b.people-a.people);
+  else if(hunterRankTab==="legend")rows=hunterShopRankRows.filter(x=>x.people>=5);
+  else rows=hunterShopRankRows;
+  const top=rows.slice(0,3);
+  $("hunterRankPeriod").textContent=hunterRankTab==="trending"?"ทั่วไทย · เดือนนี้":"ทั่วประเทศไทย";
+  $("hunterRankListTitle").textContent=isHunters?"อันดับนักล่าที่พิชิตหลายร้าน":"อันดับร้านราเมงทั่วประเทศไทย";
+  countEl.textContent=isHunters?rows.length.toLocaleString("th-TH")+" นักล่า":rows.length.toLocaleString("th-TH")+" ร้าน";
+  if(!rows.length){
+   podiumEl.innerHTML='<div class="hunter-rank-empty">'+(hunterRankTab==="legend"?"ยังไม่มีร้านที่มีนักล่าเช็กอินถึง 5 คน":"ยังไม่มีข้อมูลในหมวดนี้")+'</div>';
+   listEl.innerHTML="";
+   return;
+  }
+  podiumEl.innerHTML=top.length?top.map((x,i)=>{
+   const score=isHunters?x.shops.size:(hunterRankTab==="trending"?x.monthPeople:x.people);
+   const name=isHunters?"@"+x.username:x.name;
+   const meta=isHunters?x.checkins.toLocaleString("th-TH")+" ครั้งเช็กอิน":(x.address||"ร้านราเมงในประเทศไทย");
+   const photo=!isHunters&&x.photos[0]?'<img class="hunter-rank-podium-photo" src="'+voteEsc(x.photos[0])+'" alt="" loading="lazy">':'<div class="hunter-rank-podium-photo" style="display:grid;place-items:center;background:#f6efe4;font-size:28px">🍜</div>';
+   return '<article class="hunter-rank-podium-card rank-'+(i+1)+'"><div class="hunter-rank-podium-medal">'+medals[i]+'</div>'+photo+'<div class="hunter-rank-podium-name">'+voteEsc(name)+'</div><div class="hunter-rank-podium-meta">'+voteEsc(meta)+'</div><div class="hunter-rank-podium-score">'+score.toLocaleString("th-TH")+'<small>'+(isHunters?"ร้านที่พิชิต":"คนเช็กอิน")+'</small></div></article>';
+  }).join(""):'';
+  listEl.innerHTML=rows.slice(3).map((x,i)=>{
+   const score=isHunters?x.shops.size:(hunterRankTab==="trending"?x.monthPeople:x.people);
+   const name=isHunters?"@"+x.username:x.name;
+   const meta=isHunters?x.checkins.toLocaleString("th-TH")+" ครั้งเช็กอิน":(x.address||"ร้านราเมงในประเทศไทย");
+   const photo=!isHunters&&x.photos[0]?'<img class="hunter-rank-thumb" src="'+voteEsc(x.photos[0])+'" alt="" loading="lazy">':'<div class="hunter-rank-thumb" style="display:grid;place-items:center;background:#f6efe4;font-size:20px">🍜</div>';
+   return '<article class="hunter-rank-row"><span class="hunter-rank-number">'+(i+4)+'</span>'+photo+'<div class="hunter-rank-info"><strong>'+voteEsc(name)+'</strong><small>'+voteEsc(meta)+'</small></div><div class="hunter-rank-score">'+score.toLocaleString("th-TH")+'<small>'+(isHunters?"ร้าน":"คนเช็กอิน")+'</small></div></article>';
+  }).join("");
+ }
+ document.querySelectorAll("[data-rank-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+  document.querySelectorAll("[data-rank-tab]").forEach(x=>x.classList.toggle("active",x===btn));
+  hunterRankTab=btn.dataset.rankTab;drawHunterShopRanking();
+ }));
  async function loadVoteBoard(){
   const status=$("voteStatus"),board=$("voteBoard");
   if(!status||!board)return;
@@ -764,6 +869,7 @@ paintMember(session);returnHunterAfterLogin(session);
   if(error){message.textContent="บันทึกไม่สำเร็จ: "+error.message;return;}
   message.textContent="บันทึกรีวิวเรียบร้อยแล้ว";
   await loadVoteBoard();
+  loadHunterShopRanking();
   setTimeout(()=>{$("voteModal").classList.remove("open");$("voteModal").style.display="none";},500);
  });
  async function loadCommunity(){
@@ -1878,5 +1984,62 @@ body{top:0!important}
 
 
 #hunterRanking .community-card>p:has(+.photo-gallery){font-size:18px;font-weight:700;color:#a45a32;margin:14px 0}
+
+/* Ramen Hunter nationwide rankings — minimal editorial layout with game accents */
+.hunter-rank-section{overflow:hidden}
+.hunter-rank-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border:1px solid #eadbc5;border-radius:16px;background:linear-gradient(115deg,#fff9ee,#fff 65%,#f8ead6);margin-bottom:14px}
+.hunter-rank-copy{min-width:0}.hunter-rank-copy .eyebrow{color:#a56e22}
+.hunter-rank-copy h2{font-size:clamp(21px,4vw,30px);margin:6px 0;color:#29231f}
+.hunter-rank-copy p{margin:4px 0;color:#746b61;font-size:13px;line-height:1.5}
+.hunter-rank-proof{display:inline-flex;margin-top:8px;padding:6px 9px;border-radius:99px;background:#f5ead7;color:#80572b;font-size:11px;font-weight:750}
+.hunter-rank-hero img{width:94px;height:94px;object-fit:contain;flex:0 0 auto}
+.hunter-rank-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 10px;scrollbar-width:none}
+.hunter-rank-tabs::-webkit-scrollbar{display:none}
+.hunter-rank-tab{white-space:nowrap;border:1px solid #e8dfd2;background:#fff;border-radius:999px;padding:9px 13px;font:inherit;font-size:12px;color:#65594d;cursor:pointer}
+.hunter-rank-tab.active{background:#28231f;border-color:#28231f;color:#fff;font-weight:800}
+.hunter-rank-summary{display:flex;justify-content:space-between;gap:10px;color:#8b8175;font-size:11px;margin:2px 2px 12px}
+.hunter-rank-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:end;margin:8px 0 18px}
+.hunter-rank-podium-card{min-width:0;text-align:center;padding:12px 7px 11px;border:1px solid #e8dfd2;border-radius:13px;background:#fff;position:relative}
+.hunter-rank-podium-card.rank-1{background:linear-gradient(160deg,#fff5d9,#fff);border-color:#dfb34f;box-shadow:0 5px 18px #d6a94720;padding-top:18px}
+.hunter-rank-podium-card.rank-2{background:linear-gradient(160deg,#f5f6f7,#fff)}
+.hunter-rank-podium-card.rank-3{background:linear-gradient(160deg,#fff0e7,#fff)}
+.hunter-rank-podium-medal{font-size:22px;line-height:1.1}
+.hunter-rank-podium-photo{width:100%;height:76px;object-fit:cover;border-radius:8px;margin:7px 0}
+.hunter-rank-podium-name{font-weight:850;font-size:12px;line-height:1.35;overflow-wrap:anywhere;min-height:32px}
+.hunter-rank-podium-meta{font-size:10px;color:#82796e;margin-top:4px;line-height:1.35}
+.hunter-rank-podium-score{font-size:14px;font-weight:900;color:#a65a31;margin-top:7px}
+.hunter-rank-podium-score small{font-size:10px;font-weight:600;color:#887b6c}
+.hunter-rank-list-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 2px 9px}
+.hunter-rank-list-title strong{font-size:15px}
+.hunter-rank-list-title span{font-size:9px;letter-spacing:1.4px;color:#a58b68;font-weight:900}
+.hunter-rank-list{display:grid;gap:8px}
+.hunter-rank-row{display:grid;grid-template-columns:28px 54px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 11px;border:1px solid #ece6dc;background:#fff;border-radius:11px;min-width:0}
+.hunter-rank-number{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#f3eee6;color:#665b50;font-weight:850;font-size:12px}
+.hunter-rank-thumb{width:54px;height:50px;object-fit:cover;border-radius:8px;background:#f4efe8}
+.hunter-rank-info{min-width:0}.hunter-rank-info strong{display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.hunter-rank-info small{display:block;color:#8b8175;font-size:10px;margin-top:3px;overflow-wrap:anywhere}
+.hunter-rank-score{text-align:right;white-space:nowrap;color:#a65330;font-size:13px;font-weight:900}
+.hunter-rank-score small{display:block;color:#938779;font-size:9px;font-weight:600}
+.hunter-rank-empty{grid-column:1/-1;text-align:center;padding:25px 12px;border:1px dashed #e5d9c8;border-radius:12px;color:#8b8175;background:#fff}
+.hunter-rank-footnote{font-size:10px;line-height:1.5;color:#938779;margin:12px 2px 0}
+@media(max-width:560px){
+ .hunter-rank-section{padding:13px!important}
+ .hunter-rank-hero{padding:13px;gap:5px}
+ .hunter-rank-hero img{width:72px;height:72px}
+ .hunter-rank-copy p{font-size:11px}
+ .hunter-rank-proof{font-size:10px}
+ .hunter-rank-tab{padding:8px 11px;font-size:11px}
+ .hunter-rank-podium{gap:6px}
+ .hunter-rank-podium-card{padding:9px 5px}
+ .hunter-rank-podium-card.rank-1{padding-top:14px}
+ .hunter-rank-podium-photo{height:64px}
+ .hunter-rank-podium-name{font-size:11px}
+ .hunter-rank-podium-meta{font-size:9px}
+ .hunter-rank-podium-score{font-size:12px}
+ .hunter-rank-row{grid-template-columns:25px 46px minmax(0,1fr) auto;gap:7px;padding:8px}
+ .hunter-rank-thumb{width:46px;height:44px}
+ .hunter-rank-info strong{font-size:12px}
+ .hunter-rank-score{font-size:11px}
+}
 </style>
 </body></html>
