@@ -742,12 +742,13 @@ paintMember(session);returnHunterAfterLogin(session);
   countEl.textContent="กำลังโหลดข้อมูลเช็กอิน...";
   try{
    // Read pre-aggregated public ranking data. The database counts distinct user_id per shop.
-   const shopResult=await client.rpc("get_ramen_hunter_shop_rankings");
+   const shopResult=await client.rpc("ramen_hunter_rankings_v2");
    if(shopResult.error)throw shopResult.error;
-   hunterShopRankRows=(shopResult.data||[]).map(s=>({
-    key:s.place_key,name:s.shop_name||"ร้านราเมง",address:s.shop_address||"",
-    people:Number(s.unique_members||0),monthPeople:Number(s.monthly_unique_members||0),
-    photos:s.cover_photo?[s.cover_photo]:[]
+   const shopData=Array.isArray(shopResult.data)?shopResult.data:[];
+   hunterShopRankRows=shopData.map(s=>({
+    key:s.shop_key,name:s.name||"ร้านราเมง",address:s.location||"",
+    people:Number(s.hunters||0),monthPeople:Number(s.hunters_this_month||0),
+    photos:s.image_url?[s.image_url]:[]
    }));
    const hunterResult=await client.rpc("get_hunter_leaderboard");
    if(hunterResult.error)throw hunterResult.error;
