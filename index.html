@@ -1208,6 +1208,8 @@ paintMember(session);returnHunterAfterLogin(session);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshApprovedCommunity();});
   window.addEventListener("focus",refreshApprovedCommunity);
  loadVoteBoard();
+ loadHunterShopRanking();
+ document.addEventListener('ramen-checkin-updated',loadHunterShopRanking);
  document.addEventListener("ramen-google-results",()=>loadVoteBoard());
 })();
 </script>
@@ -1580,7 +1582,7 @@ body{top:0!important}
     urls.push(db.storage.from('ramen-photos').getPublicUrl(path).data.publicUrl);
    }
    const payload={user_id:user.id,place_id:placeId,shop_name:f.elements.shop_name.value,shop_address:f.elements.shop_address.value,maps_url:f.elements.maps_url.value,photo_urls:urls};
-   const {error}=await db.from('ramen_checkins').insert(payload);if(error)throw error;
+   const {error}=await db.from('ramen_checkins').insert(payload);if(error)throw error;document.dispatchEvent(new Event('ramen-checkin-updated'));
    const shopId=f.elements.place_id.value;
    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(shopId))throw new Error('ร้านนี้ยังไม่อยู่ในฐานข้อมูลร้านที่ยืนยันแล้ว จึงบันทึกเช็กอินได้ แต่ยังส่งคะแนนเข้าระบบรีวิวไม่ได้');
    const {error:reviewError}=await db.from('ramen_reviews').insert({shop_id:shopId,rating:Number(f.elements.rating.value),comment:f.elements.comment.value.trim(),reviewer_name:user.user_metadata?.display_name||user.email||'สมาชิก',user_id:user.id,status:'approved',image_urls:urls});
