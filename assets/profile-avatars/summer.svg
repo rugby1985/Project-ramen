@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="58" fill="#fff3d7"/>
+<circle cx="256" cy="260" r="190" fill="#e4ad45" opacity=".13"/>
+<path d="M128 205 111 99q-4-37 31-18l91 72m151 52 17-106q4-37-31-18l-91 72" fill="#8b5b3e" stroke="#49352b" stroke-width="15" stroke-linejoin="round"/>
+<path d="M145 225q0-125 111-125t111 125v110q0 102-111 102T145 335z" fill="#bd8a62" stroke="#49352b" stroke-width="15"/>
+<path d="M148 268q-38-35-50 10-8 37 37 57m229-67q38-35 50 10 8 37-37 57" fill="#49352b"/>
+<path d="M171 263q34-42 75-5-12 49-52 48-29-1-23-43m95-5q41-37 75 5 6 42-23 43-40 1-52-48" fill="#f4e7d4"/>
+<ellipse cx="219" cy="278" rx="12" ry="17" fill="#2b211d"/><ellipse cx="293" cy="278" rx="12" ry="17" fill="#2b211d"/>
+<ellipse cx="256" cy="323" rx="28" ry="21" fill="#f4e7d4"/><path d="M246 320q10-11 20 0-10 14-20 0" fill="#49352b"/>
+<path d="M256 342q-13 18-29 0m29 0q13 18 29 0" fill="none" stroke="#49352b" stroke-width="7" stroke-linecap="round"/>
+<path d="M192 386q64 39 128 0" fill="none" stroke="#49352b" stroke-width="10" stroke-linecap="round"/>
+<path d="M145 190q100-126 222 0z" fill="#e5b34c" stroke="#9a7130" stroke-width="8"/><path d="M130 190q126-44 252 0-18 38-126 38t-126-38z" fill="#c88b35"/>
+<text x="256" y="476" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#49352b">Summer Hunter</text>
+</svg>
