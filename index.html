@@ -584,7 +584,49 @@ function showFavorites(){
 document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));b.classList.add("active");cat=b.dataset.cat;const pf=document.getElementById("provinceFilter");if(pf)pf.value=["ทั้งหมด","รายการโปรด"].includes(cat)?"":cat;render();if(typeof window.renderCommunityProvinceFilter==="function")window.renderCommunityProvinceFilter();});
 const provinceFilter=document.getElementById("provinceFilter");if(provinceFilter)provinceFilter.onchange=()=>{cat=provinceFilter.value||"ทั้งหมด";document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x.dataset.cat===cat||(cat==="ทั้งหมด"&&x.dataset.cat==="ทั้งหมด")));render();if(typeof window.renderCommunityProvinceFilter==="function")window.renderCommunityProvinceFilter();};
 ["ramenTypeFilter","ramenPriceFilter"].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener("change",()=>{render();if(typeof window.renderCommunityProvinceFilter==="function")window.renderCommunityProvinceFilter();});});
-const nearbyBtn=document.getElementById("nearbyBtn");if(nearbyBtn)nearbyBtn.onclick=()=>{cat="ทั้งหมด";document.querySelectorAll(".chip[data-cat]").forEach(x=>x.classList.toggle("active",x.dataset.cat==="ทั้งหมด"));if(provinceFilter)provinceFilter.value="";const typeFilter=document.getElementById("ramenTypeFilter"),priceFilter=document.getElementById("ramenPriceFilter");if(typeFilter)typeFilter.value="";if(priceFilter)priceFilter.value="";const sort=document.getElementById("sort");if(sort){sort.value="3";sort.dispatchEvent(new Event("change"));}else{const status=document.getElementById("status");if(status)status.textContent="ไม่พบตัวเลือกเรียงร้าน กรุณารีเฟรชหน้าเว็บ";}};
+function setNearbyStatus(message){
+ const discoverStatus=document.getElementById("discoverLocationStatus");
+ const mapStatus=document.getElementById("mapStatus");
+ const status=document.getElementById("status");
+ [discoverStatus,mapStatus,status].filter(Boolean).forEach(el=>el.textContent=message);
+}
+function requestNearbyLocation(){
+ cat="ทั้งหมด";
+ document.querySelectorAll(".chip[data-cat]").forEach(x=>x.classList.toggle("active",x.dataset.cat==="ทั้งหมด"));
+ if(provinceFilter)provinceFilter.value="";
+ ["ramenTypeFilter","ramenPriceFilter"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+ const sort=document.getElementById("sort");
+ if(sort)sort.value="3";
+ if(!window.isSecureContext){
+  setNearbyStatus("การขอตำแหน่งต้องเปิดเว็บไซต์ผ่าน HTTPS กรุณาเปิดลิงก์ Ramen Hunter ที่ปลอดภัย");
+  return;
+ }
+ if(!navigator.geolocation){
+  setNearbyStatus("อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับการระบุตำแหน่ง กรุณาเปิดด้วย Chrome");
+  return;
+ }
+ setNearbyStatus("กำลังขออนุญาตตำแหน่ง GPS จากมือถือ...");
+ navigator.geolocation.getCurrentPosition(pos=>{
+  ramenUserLocation={lat:Number(pos.coords.latitude),lng:Number(pos.coords.longitude)};
+  try{localStorage.setItem("rg-user-location",JSON.stringify(ramenUserLocation));}catch(e){}
+  if(sort)sort.value="3";
+  render();
+  const count=document.getElementById("count");
+  const shown=count?count.textContent:"0 ร้าน";
+  const msg=shown==="0 ร้าน"?"ได้รับตำแหน่งแล้ว แต่ยังไม่มีร้านที่มีพิกัดตรงกับตัวกรองในฐานข้อมูล":"ได้รับตำแหน่งแล้ว · กำลังแสดงร้านที่ใกล้คุณ เรียงตามระยะทาง";
+  setNearbyStatus(msg);
+  if(typeof window.renderCommunityProvinceFilter==="function")window.renderCommunityProvinceFilter();
+  document.getElementById("discover")?.scrollIntoView({behavior:"smooth",block:"start"});
+ },err=>{
+  let msg="ไม่สามารถรับตำแหน่งได้ กรุณาลองใหม่";
+  if(err.code===1)msg="คุณยังไม่ได้อนุญาต Location กรุณากดอนุญาตตำแหน่งให้เว็บไซต์ใน Chrome";
+  else if(err.code===2)msg="มือถือระบุตำแหน่งไม่ได้ กรุณาเปิด GPS/ตำแหน่ง และลองอีกครั้ง";
+  else if(err.code===3)msg="การขอตำแหน่งใช้เวลานานเกินไป กรุณาเปิด GPS แล้วกดใกล้ฉันอีกครั้ง";
+  setNearbyStatus(msg);
+ },{enableHighAccuracy:true,timeout:30000,maximumAge:0});
+}
+const nearbyBtn=document.getElementById("nearbyBtn");
+if(nearbyBtn)nearbyBtn.addEventListener("click",requestNearbyLocation);
 function ramenDistanceKm(lat1,lon1,lat2,lon2){
  const rad=v=>v*Math.PI/180,R=6371,dLat=rad(lat2-lat1),dLon=rad(lon2-lon1);
  const a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
@@ -592,19 +634,7 @@ function ramenDistanceKm(lat1,lon1,lat2,lon2){
 }
 document.getElementById("sort").onchange=function(){
  if(this.value!=="3"){render();return;}
- const sort=this,status=document.getElementById("status");
- if(!navigator.geolocation){status.textContent="อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง";sort.value="0";render();return;}
- status.textContent="กำลังอัปเดตตำแหน่งปัจจุบัน เพื่อเรียงร้านที่ใกล้ที่สุด...";
- navigator.geolocation.getCurrentPosition(pos=>{
-  ramenUserLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};
-  localStorage.setItem("rg-user-location",JSON.stringify(ramenUserLocation));
-  render();
-  const count=document.getElementById("count").textContent;
-  status.textContent=count==="0 ร้าน"?"ร้านที่แสดงไม่มีพิกัดสำหรับคำนวณระยะทาง":"อัปเดตตำแหน่งแล้ว · เรียงร้านตามระยะทางจริงจากตำแหน่งปัจจุบัน";
- },err=>{
-  status.textContent=err.code===1?"ยังไม่ได้รับอนุญาต Location กรุณาอนุญาตตำแหน่งเพื่อใช้การเรียงใกล้ฉัน":"อัปเดตตำแหน่งไม่สำเร็จ กรุณาลองใหม่";
-  sort.value="0";render();
- },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+ requestNearbyLocation();
 };
 document.getElementById("openAdd").onclick=()=>document.getElementById("communityShopModal").classList.add("open");
 // Direct share link: open the add-shop form automatically for anyone visiting /?add=1
