@@ -57,7 +57,7 @@ const db=window.supabase.createClient(SUPABASE_URL,KEY);
 let selectedAvatar=0,maxUnlockedIndex=0,currentUser=null,currentXp=0,currentCheckins=[],hasBetaTesterBadge=false,currentUsername="";
 const profileAvatars=[["ramen","Ramen Lover"],["hoodie","Hoodie Hunter"],["music","Music Hunter"],["street","Street Hunter"],["cap","Cap Hunter"],["onsen","Onsen Tanuki"],["sakura","Sakura Hunter"],["summer","Summer Hunter"]];
 let selectedProfileAvatar="ramen";
-const profileSprite="/assets/hunter-ranks-sprite.webp?v=20261217-avatars2";
+const profileSprite="/assets/hunter-ranks-sprite.webp?v=20261217-profilefix3";
 function profileSpriteStyle(index){const x=(index%4)*100/3,y=Math.floor(index/4)*100;return "background-image:url('"+profileSprite+"');background-size:400% 200%;background-position:"+x+"% "+y+"%;background-repeat:no-repeat";}
 
 const ranks=[
