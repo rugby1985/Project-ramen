@@ -2046,7 +2046,13 @@ body{top:0!important}
  }
  function scoreOf(x,isHunters){return isHunters?x.shops:(tab==="trending"?x.month:x.people);}
  function ranked(rows,isHunters){
-  return rows.map((x,i)=>({x:x,rank:i>0&&scoreOf(x,isHunters)===scoreOf(rows[i-1],isHunters)?null:i+1}));
+  let lastRank=0,lastScore=null;
+  return rows.map((x,i)=>{
+   const score=scoreOf(x,isHunters);
+   if(i===0||score!==lastScore)lastRank=i+1;
+   lastScore=score;
+   return {x:x,rank:lastRank};
+  });
  }
  function render(){
   const count=$("hunterRankCount"),podium=$("hunterRankPodium"),list=$("hunterRankList");
@@ -2064,13 +2070,13 @@ body{top:0!important}
   }
   const medalFor=r=>r===1?"🥇":r===2?"🥈":r===3?"🥉":"";
   podium.innerHTML=rankedRows.slice(0,3).map(item=>{
-   const x=item.x,rank=item.rank|| (rankedRows[rankedRows.indexOf(item)-1]?.rank||1),name=isHunters?"@"+x.username:x.name;
+   const x=item.x,rank=item.rank,name=isHunters?"@"+x.username:x.name;
    const score=scoreOf(x,isHunters),meta=isHunters?x.checkins+" ครั้งเช็กอิน":(x.address||"ประเทศไทย");
    const photo=!isHunters&&x.photo?'<img class="hunter-rank-podium-photo" src="'+esc(x.photo)+'" alt="" loading="lazy">':'<div class="hunter-rank-podium-photo" style="display:grid;place-items:center;background:#f6efe4;font-size:28px">🍜</div>';
    return '<article class="hunter-rank-podium-card rank-'+rank+'"><div class="hunter-rank-podium-medal">'+(medalFor(rank)||("#"+rank))+'</div>'+photo+'<div class="hunter-rank-podium-name">'+esc(name)+'</div><div class="hunter-rank-podium-meta">'+esc(meta)+'</div><div class="hunter-rank-podium-score">'+score.toLocaleString("th-TH")+'<small>'+(isHunters?"ร้านที่พิชิต":"คนเช็กอิน")+'</small></div></article>';
   }).join("");
   list.innerHTML=rankedRows.slice(3).map(item=>{
-   const x=item.x,idx=rankedRows.indexOf(item),rank=item.rank||rankedRows[idx-1].rank||idx+1;
+   const x=item.x,rank=item.rank;
    const name=isHunters?"@"+x.username:x.name,score=scoreOf(x,isHunters);
    const meta=isHunters?x.checkins+" ครั้งเช็กอิน":(x.address||"ประเทศไทย");
    const photo=!isHunters&&x.photo?'<img class="hunter-rank-thumb" src="'+esc(x.photo)+'" alt="" loading="lazy">':'<div class="hunter-rank-thumb" style="display:grid;place-items:center;background:#f6efe4;font-size:20px">🍜</div>';
