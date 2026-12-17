@@ -484,6 +484,7 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 const seed=[];
+var communityShops=[];
 let cat="ทั้งหมด";
 let ramenMap=null,mapMarkers=[],ramenUserLocation=(()=>{try{const p=JSON.parse(localStorage.getItem("rg-user-location")||"null");return p&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lng))?{lat:Number(p.lat),lng:Number(p.lng)}:null;}catch(e){return null;}})();
 let added=JSON.parse(localStorage.getItem("rg-added")||"[]"),favs=JSON.parse(localStorage.getItem("rg-favs")||"[]"),favoriteShops=JSON.parse(localStorage.getItem("rg-favorite-shops")||"[]");
@@ -633,7 +634,6 @@ initRamenMap();
   client.auth.onAuthStateChange((_event,session)=>paint(session?.user?.id===ADMIN_UID));
   window.addEventListener("storage",()=>client.auth.getSession().then(({data})=>paint(data.session?.user?.id===ADMIN_UID)).catch(()=>paint(false)));
  }
- let communityShops=[];
  let currentUser=null;
  const $=id=>document.getElementById(id);
  let memberNameRequest=0;
