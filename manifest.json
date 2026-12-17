@@ -12,10 +12,10 @@
   "theme_color": "#171714",
   "icons": [
     {
-      "src": "/assets/01_Rookie.png",
-      "sizes": "any",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "/assets/ramen-app-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }
