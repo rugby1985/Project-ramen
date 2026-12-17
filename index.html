@@ -614,7 +614,22 @@ initRamenMap();
  let communityShops=[];
  let currentUser=null;
  const $=id=>document.getElementById(id);
- function paintMember(session){currentUser=session?.user||null;const link=$("memberMenu");if(link)link.textContent=currentUser?"สมาชิก: "+(currentUser.user_metadata?.display_name||currentUser.email?.split("@")[0]||"บัญชี")+" · ออกจากระบบ":"เข้าสู่ระบบด้วย Google";}
+ let memberNameRequest=0;
+ async function paintMember(session){
+  currentUser=session?.user||null;
+  const user=currentUser,request=++memberNameRequest,link=$("memberMenu");
+  if(!link)return;
+  if(!user){link.textContent="เข้าสู่ระบบด้วย Google";return;}
+  link.textContent="สมาชิก: กำลังโหลด Username...";
+  let username="";
+  try{
+   const {data,error}=await client.from("hunter_profiles").select("username").eq("user_id",user.id).maybeSingle();
+   if(!error)username=data?.username||"";
+  }catch(e){}
+  if(request!==memberNameRequest||currentUser?.id!==user.id)return;
+  const display=username?"@"+username:(user.user_metadata?.display_name||user.email?.split("@")[0]||"บัญชี");
+  link.textContent="สมาชิก: "+display+" · ออกจากระบบ";
+ }
  function openMemberModal(){if(currentUser)return;const modal=$("memberModal");modal.classList.add("open");modal.style.display="flex";$("memberMessage").textContent="";}
  $("memberMenu")?.addEventListener("click",async ev=>{ev.preventDefault();if(currentUser){if(confirm("ต้องการออกจากระบบสมาชิกหรือไม่?")){const {error}=await client.auth.signOut();if(error)alert("ออกจากระบบไม่สำเร็จ: "+error.message);else paintMember(null);}return;}openMemberModal();});
  $("memberGoogle")?.addEventListener("click",async()=>{const button=$("memberGoogle"),msg=$("memberMessage");button.disabled=true;msg.textContent="กำลังเชื่อมต่อ Google...";try{
