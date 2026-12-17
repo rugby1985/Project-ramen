@@ -622,6 +622,8 @@ function requestNearbyLocation(){
   if(err.code===1)msg="คุณยังไม่ได้อนุญาต Location กรุณากดอนุญาตตำแหน่งให้เว็บไซต์ใน Chrome";
   else if(err.code===2)msg="มือถือระบุตำแหน่งไม่ได้ กรุณาเปิด GPS/ตำแหน่ง และลองอีกครั้ง";
   else if(err.code===3)msg="การขอตำแหน่งใช้เวลานานเกินไป กรุณาเปิด GPS แล้วกดใกล้ฉันอีกครั้ง";
+  if(sort)sort.value="0";
+  render();
   setNearbyStatus(msg);
  },{enableHighAccuracy:true,timeout:30000,maximumAge:0});
 }
