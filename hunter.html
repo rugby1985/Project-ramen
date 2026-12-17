@@ -15,10 +15,11 @@ main{max-width:1050px;margin:26px auto;padding:0 16px 48px}.hero{background:line
 .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.badge{background:#fff9ef;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}.badge span{font-size:28px;display:block}.badge strong{font-size:12px}
 .mission{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #f4eadb}.mission:last-child{border:0}.done{color:#21834a;font-weight:800}.msg{padding:18px;text-align:center;color:var(--muted)}button{border:0;border-radius:9px;padding:10px 15px;background:#fff;color:#8c3b29;font-weight:800;cursor:pointer}.login{background:#fff4e4}
 @media(max-width:650px){.hero{grid-template-columns:1fr auto;padding:18px}.avatar{width:78px;height:78px;font-size:43px}.ranks{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(3,1fr)}.badges{grid-template-columns:repeat(2,1fr)}}
-.badge-hidden{opacity:.55;filter:grayscale(1);border:1px dashed var(--line)!important;background:var(--surface)!important}.badge-lock{height:36px;display:grid;place-items:center;font-size:23px;filter:grayscale(1)}.badge-hidden strong{color:var(--muted)}.badge-pick{display:block;margin:8px auto 0;font-size:11px;padding:6px 9px;background:#f8edda;color:#81521c}</style></head><body>
+.badge-hidden{opacity:.55;filter:grayscale(1);border:1px dashed var(--line)!important;background:var(--surface)!important}.badge-lock{height:36px;display:grid;place-items:center;font-size:23px;filter:grayscale(1)}.badge-hidden strong{color:var(--muted)}.badge-pick{display:block;margin:8px auto 0;font-size:11px;padding:6px 9px;background:#f8edda;color:#81521c}.username-panel h2{margin:0 0 5px}.username-form{display:flex;gap:9px;align-items:stretch;margin-top:12px}.username-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;text-transform:lowercase}.username-form button{background:#17364a;color:#fff;white-space:nowrap}.username-current{font-weight:900;color:#b44a2e;font-size:18px}.username-help{font-size:12px;color:var(--muted);margin-top:7px}.username-status{font-size:13px;min-height:20px;margin-top:8px;color:#21834a}@media(max-width:480px){.username-form{flex-direction:column}.username-form button{width:100%}}</style></head><body>
 <header><a class="brand" href="/">🍜 RAMEN <b>THAI</b> · HUNTER</a><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><a class="back" href="/ramen-passport.html">📕 พาสปอร์ตนักล่า</a><a class="back" href="/hunter-cards.html">🎴 สมุดสะสมการ์ด</a><a class="back" href="/">← กลับหน้าค้นหาร้าน</a></div></header>
 <main>
 <section class="hero"><div><div class="kicker">RAMEN HUNTER · MEMBER PROFILE</div><h1>เส้นทางนักล่าราเมง</h1><p id="memberName">กำลังตรวจสอบสมาชิก...</p><div class="pill" id="rankPill">ROOKIE HUNTER</div></div><div class="avatar" id="avatar">🍜</div></section>
+<section class="panel username-panel" id="usernamePanel" style="display:none"><div class="row"><div><h2>🏷️ Username นักล่า</h2><div class="muted">ตั้งชื่อที่เพื่อนสมาชิกจะเห็นแทนอีเมลของคุณ</div></div><span class="pill">MEMBER ID</span></div><div class="muted" style="margin-top:12px">Username ปัจจุบัน</div><div class="username-current" id="usernameCurrent">@ยังไม่ได้ตั้งชื่อ</div><form class="username-form" id="usernameForm"><input id="usernameInput" type="text" name="username" placeholder="เช่น ramen_hunter34" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" autocapitalize="none" spellcheck="false" required><button id="usernameSave" type="submit">บันทึก Username</button></form><div class="username-help">ใช้ภาษาอังกฤษ a-z ตัวเลข 0-9 หรือ _ เท่านั้น ความยาว 3–20 ตัว และไม่สามารถซ้ำกับสมาชิกคนอื่น</div><div class="username-status" id="usernameStatus" role="status" aria-live="polite"></div></section>
 <section class="panel" id="loginPanel"><div class="row"><div><strong>เข้าสู่ระบบเพื่อดูโปรไฟล์นักล่า</strong><div class="muted">ใช้บัญชีสมาชิก RamenThai เดิมของคุณ</div></div><button id="hunterLoginBtn" onclick="window.location.href='/?member=1&return=%2Fhunter.html'">เข้าสู่ระบบด้วย Google</button></div><div class="muted" id="loginHint" style="margin-top:8px"></div></section>
 <section class="panel" id="hunterPassportShortcut"><div class="row"><div><h2 style="margin:0">📕 พาสปอร์ตนักล่า</h2><div class="muted">สะสมตราประทับจากร้านราเมงที่คุณพิชิต ร้านไม่ซ้ำรับตราได้หนึ่งดวง</div></div><a href="/ramen-passport.html" style="display:inline-block;background:#17364a;color:#fff;padding:11px 15px;border-radius:10px;font-weight:800">เปิดพาสปอร์ต →</a></div></section>
 <section class="panel"><div class="row"><div><div class="muted">ยศปัจจุบัน</div><div class="rank" id="rankName">Rookie Hunter</div></div><div style="text-align:right"><div class="muted">คะแนนประสบการณ์</div><strong style="font-size:25px" id="xp">0 XP</strong></div></div><div class="progress"><span id="progressBar" style="width:0%"></span></div><div class="row muted"><span id="progressText">เริ่มต้นการล่าราเมง</span><span id="nextRank">เป้าหมายถัดไป: Ashigaru</span></div>
@@ -53,7 +54,7 @@ main{max-width:1050px;margin:26px auto;padding:0 16px 48px}.hero{background:line
 (function(){
 const SUPABASE_URL="https://qyibdzjevcwxlofvtrdd.supabase.co",KEY="sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1",ADMIN="0d5b6117-555e-439e-af51-b0745597115d";
 const db=window.supabase.createClient(SUPABASE_URL,KEY);
-let selectedAvatar=0,maxUnlockedIndex=0,currentUser=null,currentXp=0,currentCheckins=[],hasBetaTesterBadge=false;
+let selectedAvatar=0,maxUnlockedIndex=0,currentUser=null,currentXp=0,currentCheckins=[],hasBetaTesterBadge=false,currentUsername="";
 const ranks=[
 {name:"Rookie Hunter",thai:"มือใหม่",icon:"🍜",min:0,art:"/assets/01_Rookie.png"},
 {name:"Ashigaru Hunter",thai:"อาชิงารุ · พลทหาร",icon:"🛡️",min:300,art:"/assets/02_Ashigaru.png"},
@@ -124,13 +125,36 @@ const ms=[["เช็กอินร้านแรก",1],["เช็กอิ�
 document.getElementById("missions").innerHTML=ms.map(m=>'<div class="mission"><span>'+m[0]+'</span><span class="'+(checkins.length>=m[1]?'done':'muted')+'">'+Math.min(checkins.length,m[1])+'/'+m[1]+' '+(checkins.length>=m[1]?'✓':'')+'</span></div>').join("");
 if(user&&user.id===ADMIN)document.getElementById("founderPanel").style.display="block";
 }
+async function loadHunterUsername(user){
+ const panel=document.getElementById("usernamePanel"),input=document.getElementById("usernameInput"),current=document.getElementById("usernameCurrent"),status=document.getElementById("usernameStatus");
+ panel.style.display="block";status.textContent="กำลังโหลด Username...";
+ const {data,error}=await db.from("hunter_profiles").select("username").eq("user_id",user.id).maybeSingle();
+ if(error){status.textContent="โหลด Username ไม่สำเร็จ กรุณาลองใหม่";return;}
+ currentUsername=data?.username||"";input.value=currentUsername;
+ current.textContent=currentUsername?"@"+currentUsername:"ยังไม่ได้ตั้งชื่อ";
+ document.getElementById("memberName").textContent=currentUsername?"@"+currentUsername:(user.user_metadata?.display_name||user.email||"นักล่าราเมง");
+ status.textContent=currentUsername?"ตั้ง Username แล้ว สามารถแก้ไขได้":"กรุณาตั้ง Username เพื่อให้สมาชิกเห็นชื่อแทนอีเมล";
+}
+document.getElementById("usernameForm").addEventListener("submit",async function(event){
+ event.preventDefault();
+ const input=document.getElementById("usernameInput"),button=document.getElementById("usernameSave"),status=document.getElementById("usernameStatus");
+ const username=input.value.trim().toLowerCase();
+ if(!/^[a-z0-9_]{3,20}$/.test(username)){status.textContent="กรุณาใช้ a-z, 0-9 หรือ _ ความยาว 3–20 ตัว";return;}
+ if(!currentUser){status.textContent="กรุณาเข้าสู่ระบบก่อน";return;}
+ button.disabled=true;status.textContent="กำลังบันทึก Username...";
+ const {error}=await db.from("hunter_profiles").upsert({user_id:currentUser.id,username},{onConflict:"user_id"});
+ button.disabled=false;
+ if(error){status.textContent=error.code==="23505"?"Username นี้มีสมาชิกใช้แล้ว กรุณาเลือกชื่ออื่น":("บันทึกไม่สำเร็จ: "+(error.message||"กรุณาลองใหม่"));return;}
+ currentUsername=username;document.getElementById("usernameCurrent").textContent="@"+username;document.getElementById("memberName").textContent="@"+username;
+ status.textContent="บันทึก Username สำเร็จแล้ว ✓";
+});
 async function init(){
 const {data:{user}}=await db.auth.getUser();
-if(!user){document.getElementById("memberName").textContent="ยังไม่ได้เข้าสู่ระบบ";document.getElementById("loginHint").textContent="หลังเข้าสู่ระบบแล้วกลับมาหน้านี้เพื่อดูคะแนนและยศ";render(0,[],null);return;}
-document.getElementById("loginPanel").style.display="none";document.getElementById("memberName").textContent=user.user_metadata?.display_name||user.email||"นักล่าราเมง";
+if(!user){document.getElementById("memberName").textContent="ยังไม่ได้เข้าสู่ระบบ";document.getElementById("loginHint").textContent="หลังเข้าสู่ระบบแล้วกลับมาหน้านี้เพื่อดูคะแนนและยศ";document.getElementById("usernamePanel").style.display="none";render(0,[],null);return;}
+document.getElementById("loginPanel").style.display="none";currentUser=user;await loadHunterUsername(user);
 const savedAvatar=Number(user.user_metadata?.hunter_avatar);selectedAvatar=Number.isInteger(savedAvatar)&&savedAvatar>=0&&savedAvatar<ranks.length?savedAvatar:0;
 const {data,error}=await db.from("ramen_checkins").select("id,place_id,created_at,photo_urls").eq("user_id",user.id).order("created_at",{ascending:false});
-if(error){document.getElementById("memberName").textContent+=" · โหลดข้อมูลไม่สำเร็จ";render(0,[],user);return;}
+if(error){render(0,[],user);return;}
 const rows=data||[];const showcase=await db.from("hunter_badge_showcase").select("badge_codes").eq("user_id",user.id).maybeSingle();shownBadgeCodes=new Set(showcase.data?.badge_codes||[]);const badge=await db.from("beta_tester_badges").select("badge_code").eq("user_id",user.id).maybeSingle();hasBetaTesterBadge=!badge.error&&!!badge.data;render(rows.length*100,rows,user);
 }
 window.toggleHunterBadge=async function(code){return; /* disabled: badges are displayed automatically */
