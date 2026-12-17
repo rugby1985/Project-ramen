@@ -628,10 +628,13 @@ function requestNearbyLocation(){
   return;
  }
  setNearbyStatus("กำลังขออนุญาตตำแหน่ง GPS จากมือถือ...");
- navigator.geolocation.getCurrentPosition(pos=>{
+ navigator.geolocation.getCurrentPosition(async pos=>{
   ramenUserLocation={lat:Number(pos.coords.latitude),lng:Number(pos.coords.longitude)};
   try{localStorage.setItem("rg-user-location",JSON.stringify(ramenUserLocation));}catch(e){}
   if(sort)sort.value="3";
+  setNearbyStatus("ได้รับตำแหน่งแล้ว · กำลังโหลดร้านที่อนุมัติจากฐานข้อมูล...");
+  try{if(typeof window.refreshRamenCommunityShops==="function")await window.refreshRamenCommunityShops();}
+  catch(loadError){setNearbyStatus("รับตำแหน่งแล้ว แต่โหลดร้านจากฐานข้อมูลไม่สำเร็จ กรุณาลองใหม่");}
   render();
   const count=document.getElementById("count");
   const shown=count?count.textContent:"0 ร้าน";
@@ -942,6 +945,8 @@ paintMember(session);returnHunterAfterLogin(session);
   window.renderCommunityProvinceFilter();
 
  }
+ // Let the nearby GPS action await a fresh approved-shop query before rendering.
+ window.refreshRamenCommunityShops=loadCommunity;
  function openReview(id,name){if(!currentUser){openMemberModal();$("memberMessage").textContent="กรุณาสมัครสมาชิกหรือเข้าสู่ระบบก่อนเขียนรีวิว";return;}const form=$("communityReviewForm");const shopField=form.querySelector('[name="shop_id"]');if(!shopField){$("reviewSubmitMessage").textContent="ระบบรีวิวยังไม่พร้อม กรุณารีเฟรชหน้าเว็บ";return;}shopField.value=id;$("reviewShopTitle").textContent="รีวิว: "+name;$("communityReviewForm").elements.shop_id.value=id;$("communityReviewForm").elements.google_place_id.value="";$("communityReviewForm").elements.google_place_name.value="";$("communityReviewForm").elements.google_place_address.value="";$("reviewSubmitMessage").textContent="";$("communityReviewModal").classList.add("open");}
  // Interactive community shop location picker
  let shopPickerMap=null,shopPickerMarker=null;
