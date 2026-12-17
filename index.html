@@ -2026,4 +2026,78 @@ body{top:0!important}
  .hunter-rank-score{font-size:11px}
 }
 </style>
+
+<script id="ranking-standalone-fix-v2">
+/* Independent ranking renderer: does not depend on the main app IIFE. */
+(()=>{
+ const URL="https://qyibdzjevcwxlofvtrdd.supabase.co";
+ const KEY="sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1";
+ const $=id=>document.getElementById(id);
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let shops=[],hunters=[],tab="popular";
+ const headers={apikey:KEY,Authorization:"Bearer "+KEY};
+ async function get(path,opts={}){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+  try{
+   const res=await fetch(URL+"/rest/v1/"+path,{...opts,headers:{...headers,...(opts.headers||{})},signal:controller.signal,cache:"no-store"});
+   const body=await res.text();
+   if(!res.ok)throw new Error("HTTP "+res.status+" · "+body.slice(0,220));
+   return body?JSON.parse(body):[];
+  }finally{clearTimeout(timer);}
+ }
+ function render(){
+  const count=$("hunterRankCount"),podium=$("hunterRankPodium"),list=$("hunterRankList");
+  if(!count||!podium||!list)return;
+  const isHunters=tab==="hunters";
+  let rows=isHunters?hunters:tab==="trending"?shops.filter(x=>x.month>0).sort((a,b)=>b.month-a.month||b.people-a.people):tab==="legend"?shops.filter(x=>x.people>=5):shops;
+  $("hunterRankPeriod").textContent=tab==="trending"?"ทั่วไทย · เดือนนี้":"ทั่วประเทศไทย";
+  $("hunterRankListTitle").textContent=isHunters?"อันดับนักล่าที่พิชิตหลายร้าน":"อันดับร้านราเมงทั่วประเทศไทย";
+  count.textContent=rows.length.toLocaleString("th-TH")+(isHunters?" นักล่า":" ร้าน");
+  if(!rows.length){
+   podium.innerHTML='<div class="hunter-rank-empty">'+(tab==="legend"?"ยังไม่มีร้านที่มีนักล่าเช็กอินถึง 5 คน":tab==="trending"?"เดือนนี้ยังไม่มีเช็กอิน":"ยังไม่มีข้อมูลในหมวดนี้")+'</div>';
+   list.innerHTML="";return;
+  }
+  const medals=["🥇","🥈","🥉"];
+  podium.innerHTML=rows.slice(0,3).map((x,i)=>{
+   const name=isHunters?"@"+x.username:x.name;
+   const score=isHunters?x.shops:(tab==="trending"?x.month:x.people);
+   const meta=isHunters?x.checkins+" ครั้งเช็กอิน":(x.address||"ประเทศไทย");
+   const photo=!isHunters&&x.photo?'<img class="hunter-rank-podium-photo" src="'+esc(x.photo)+'" alt="" loading="lazy">':'<div class="hunter-rank-podium-photo" style="display:grid;place-items:center;background:#f6efe4;font-size:28px">🍜</div>';
+   return '<article class="hunter-rank-podium-card rank-'+(i+1)+'"><div class="hunter-rank-podium-medal">'+medals[i]+'</div>'+photo+'<div class="hunter-rank-podium-name">'+esc(name)+'</div><div class="hunter-rank-podium-meta">'+esc(meta)+'</div><div class="hunter-rank-podium-score">'+score.toLocaleString("th-TH")+'<small>'+(isHunters?"ร้านที่พิชิต":"คนเช็กอิน")+'</small></div></article>';
+  }).join("");
+  list.innerHTML=rows.slice(3).map((x,i)=>{
+   const name=isHunters?"@"+x.username:x.name,score=isHunters?x.shops:(tab==="trending"?x.month:x.people);
+   const meta=isHunters?x.checkins+" ครั้งเช็กอิน":(x.address||"ประเทศไทย");
+   const photo=!isHunters&&x.photo?'<img class="hunter-rank-thumb" src="'+esc(x.photo)+'" alt="" loading="lazy">':'<div class="hunter-rank-thumb" style="display:grid;place-items:center;background:#f6efe4;font-size:20px">🍜</div>';
+   return '<article class="hunter-rank-row"><span class="hunter-rank-number">'+(i+4)+'</span>'+photo+'<div class="hunter-rank-info"><strong>'+esc(name)+'</strong><small>'+esc(meta)+'</small></div><div class="hunter-rank-score">'+score.toLocaleString("th-TH")+'<small>'+(isHunters?"ร้าน":"คนเช็กอิน")+'</small></div></article>';
+  }).join("");
+ }
+ async function init(){
+  const count=$("hunterRankCount"),podium=$("hunterRankPodium");
+  if(!count||!podium)return;
+  count.textContent="กำลังเชื่อมต่อฐานข้อมูล...";
+  try{
+   const data=await get("ramen_hunter_rankings_public?select=shop_key,name,location,hunters,hunters_this_month,image_url&order=hunters.desc,name.asc");
+   shops=data.map(s=>({name:s.name||"ร้านราเมง",address:s.location||"",people:Number(s.hunters||0),month:Number(s.hunters_this_month||0),photo:s.image_url||""}));
+   render();
+   get("rpc/get_hunter_leaderboard",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(data=>{
+    hunters=(data||[]).map(m=>({username:m.display_name||"นักล่านิรนาม",shops:Number(m.unique_shops||0),checkins:Number(m.checkins||0)})).sort((a,b)=>b.shops-a.shops||b.checkins-a.checkins);
+    if(tab==="hunters")render();
+   }).catch(err=>console.warn("Member ranking unavailable:",err));
+  }catch(err){
+   count.textContent="เชื่อมต่อข้อมูลไม่สำเร็จ";
+   podium.innerHTML='<div class="hunter-rank-empty">โหลดอันดับไม่สำเร็จ · '+esc(err.message||"กรุณารีเฟรชหน้าเว็บ")+'</div>';
+   $("hunterRankList").innerHTML="";
+   console.error("Standalone Ramen Hunter ranking:",err);
+  }
+ }
+ document.querySelectorAll("[data-rank-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+  tab=btn.dataset.rankTab;
+  document.querySelectorAll("[data-rank-tab]").forEach(b=>b.classList.toggle("active",b===btn));
+  render();
+ }));
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
+
 </body></html>
