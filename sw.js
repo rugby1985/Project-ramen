@@ -1,4 +1,4 @@
-const CACHE='ramen-hunter-shell-v15';
+const CACHE='ramen-hunter-shell-v16';
 const CORE=['/','/hunter.html','/manifest.json','/assets/ramen-app-icon.svg','/hunter.html','/assets/01_Rookie.png','/assets/tanuki-originals-8.webp',...['ramen','hoodie','music','street','cap','onsen','sakura','summer'].map(name=>`/assets/profile-avatars/${name}.svg`)];
 
 self.addEventListener('install',event=>{
@@ -20,7 +20,25 @@ self.addEventListener('activate',event=>{
 self.addEventListener('fetch',event=>{
   const request=event.request;
   const url=new URL(request.url);
-  if(request.method!=='GET'||url.origin!==self.location.origin)return;
+  if(request.method!=='GET')return;
+
+  // Cache public Ramen Hunter photos on each device so repeat visits do not
+  // request the same immutable photo from Supabase Storage again.
+  const isRamenPhoto=url.origin==='https://qyibdzjevcwxlofvtrdd.supabase.co' &&
+    url.pathname.startsWith('/storage/v1/object/public/ramen-photos/');
+  if(isRamenPhoto){
+    event.respondWith((async()=>{
+      const cache=await caches.open('ramen-hunter-photos-v1');
+      const cached=await cache.match(request);
+      if(cached)return cached;
+      const response=await fetch(request);
+      if(response.ok&&response.type!=='opaque')await cache.put(request,response.clone());
+      return response;
+    })());
+    return;
+  }
+
+  if(url.origin!==self.location.origin)return;
 
   if(request.mode==='navigate'){
     // Admin pages must always come from the latest deployment.
