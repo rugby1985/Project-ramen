@@ -49,14 +49,59 @@
  }
  let hunterProgressRows=[];
  async function loadVisitorStats(){
-  const box=$("visitorStats");box.textContent="กำลังโหลดสถิติ...";
+  const box=$("visitorStats");
+  box.innerHTML='<div class="analytics-loading">กำลังโหลดสถิติ...</div>';
   const {data,error}=await db.rpc("admin_get_ramen_visitor_stats");
-  if(error){box.textContent="โหลดสถิติไม่สำเร็จ: "+error.message;return;}
-  const daily=data.daily||[],pages=data.pages||[];
-  box.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0">'+
-   [['วันนี้',data.today],['เดือนนี้',data.month],['ยอดสะสม (ผู้เข้าชม-วัน)',data.total]].map(([label,value])=>'<div class="item"><div class="muted">'+label+'</div><strong style="font-size:26px">'+Number(value||0).toLocaleString("th-TH")+'</strong></div>').join('')+
-   '</div><h4>ผู้เข้าชมย้อนหลัง 14 วัน</h4><div style="display:grid;gap:7px">'+(daily.length?daily.map(d=>'<div style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:7px 2px"><span>'+new Date(d.date+"T00:00:00").toLocaleDateString("th-TH")+'</span><strong>'+Number(d.visitors).toLocaleString("th-TH")+'</strong></div>').join(''):'<div class="muted">ยังไม่มีข้อมูล</div>')+'</div><h4 style="margin-top:20px">หน้าที่ได้รับความนิยมในเดือนนี้</h4>'+(pages.length?pages.map(p=>'<div style="display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #eee;padding:8px 2px"><span style="overflow-wrap:anywhere">'+String(p.path).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</span><strong>'+Number(p.visitors).toLocaleString("th-TH")+'</strong></div>').join(''):'<div class="muted">ยังไม่มีข้อมูล</div>')+
-  '<p class="muted" style="margin-top:15px">หมายเหตุ: ผู้ใช้หลายคนที่ใช้ IP เดียวกันจะถูกรวมเป็นคนเดียว และ IP ที่เปลี่ยนอาจถูกนับซ้ำได้</p>';
+  if(error){box.innerHTML='<div class="analytics-error">โหลดสถิติไม่สำเร็จ: '+esc(error.message)+'</div>';return;}
+  const daily=Array.isArray(data?.daily)?data.daily:[],pages=Array.isArray(data?.pages)?data.pages:[];
+  const num=v=>Number(v||0).toLocaleString("th-TH");
+  const safePath=v=>String(v||"/").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const pageName=p=>{
+   const path=String(p||"/").split("?")[0].replace(/\\/+$/,"")||"/";
+   const names={"/":"หน้าแรก","/index.html":"หน้าแรก","/hunter.html":"นักล่าราเมง","/hunter-leaderboard.html":"อันดับนักล่า","/hunter-gallery.html":"แกลเลอรีนักล่า","/hunter-cards.html":"การ์ดนักล่า","/ramen-passport.html":"พาสปอร์ตราเมง","/owner.html":"พื้นที่เจ้าของร้าน","/admin.html":"หน้าผู้ดูแล"};
+   return names[path]||path;
+  };
+  const max=Math.max(1,...daily.map(d=>Number(d.visitors||0)));
+  const chart=daily.length?daily.map(d=>{
+   const v=Number(d.visitors||0),pct=Math.max(v>0?3:0,Math.round(v/max*100));
+   const date=new Date(d.date+"T00:00:00").toLocaleDateString("th-TH",{day:"numeric",month:"short"});
+   return '<div class="analytics-bar-row"><span class="analytics-date">'+date+'</span><div class="analytics-track"><i style="width:'+pct+'%"></i></div><strong>'+num(v)+'</strong></div>';
+  }).join(""):'<div class="analytics-empty">ยังไม่มีข้อมูลรายวัน</div>';
+  const pageRows=pages.length?pages.map((p,i)=>'<div class="analytics-page-row"><span class="analytics-rank">'+(i+1)+'</span><div class="analytics-page-name"><strong>'+esc(pageName(p.path))+'</strong><small>'+safePath(p.path)+'</small></div><strong class="analytics-page-value">'+num(p.visitors)+'</strong></div>').join(""):'<div class="analytics-empty">ยังไม่มีข้อมูลหน้าที่ได้รับความนิยม</div>';
+  box.innerHTML='<style>'+
+   '#visitorStats{color:#292722}#visitorStats .analytics-loading,#visitorStats .analytics-empty{padding:14px;color:#827c72;font-size:13px}'+
+   '#visitorStats .analytics-error{padding:12px;border-radius:10px;background:#fff1ef;color:#a33;font-size:13px}'+
+   '#visitorStats .analytics-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}'+
+   '#visitorStats .analytics-stat{min-width:0;padding:13px 14px;border:1px solid #eee9e1;border-radius:12px;background:#fff}'+
+   '#visitorStats .analytics-stat span{display:block;color:#827c72;font-size:12px;margin-bottom:5px}'+
+   '#visitorStats .analytics-stat strong{font-size:clamp(20px,4vw,27px);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}'+
+   '#visitorStats .analytics-section{margin-top:17px;padding:15px;border:1px solid #eee9e1;border-radius:12px;background:#fff}'+
+   '#visitorStats .analytics-section h4{font-size:14px;margin:0 0 12px}'+
+   '#visitorStats .analytics-caption{font-size:11px;color:#928b80;font-weight:400;margin-left:5px}'+
+   '#visitorStats .analytics-chart{display:grid;gap:9px}'+
+   '#visitorStats .analytics-bar-row{display:grid;grid-template-columns:58px minmax(30px,1fr) 34px;gap:8px;align-items:center;font-size:12px}'+
+   '#visitorStats .analytics-date{color:#777166;white-space:nowrap}'+
+   '#visitorStats .analytics-track{height:8px;border-radius:20px;background:#f1eee9;overflow:hidden}'+
+   '#visitorStats .analytics-track i{display:block;height:100%;border-radius:20px;background:#c75a28}'+
+   '#visitorStats .analytics-bar-row strong,#visitorStats .analytics-page-value{font-variant-numeric:tabular-nums;text-align:right;font-size:12px}'+
+   '#visitorStats .analytics-page-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #f1eee9}'+
+   '#visitorStats .analytics-rank{width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:#f7f2ec;color:#8b5b3d;display:grid;place-items:center;font-size:11px;font-weight:700}'+
+   '#visitorStats .analytics-page-name{min-width:0;flex:1}'+
+   '#visitorStats .analytics-page-name strong,#visitorStats .analytics-page-name small{display:block;overflow-wrap:anywhere}'+
+   '#visitorStats .analytics-page-name strong{font-size:13px;font-weight:700}'+
+   '#visitorStats .analytics-page-name small{font-size:10px;color:#a29b90;margin-top:2px}'+
+   '#visitorStats .analytics-page-value{font-size:13px}'+
+   '#visitorStats .analytics-note{font-size:11px;line-height:1.6;color:#928b80;margin:12px 2px 0}'+
+   '@media(max-width:480px){#visitorStats .analytics-summary{gap:6px}#visitorStats .analytics-stat{padding:11px 9px}#visitorStats .analytics-stat span{font-size:11px}#visitorStats .analytics-section{padding:12px}}'+
+  '</style>'+
+  '<div class="analytics-summary">'+
+   '<div class="analytics-stat"><span>ผู้เข้าชมวันนี้</span><strong>'+num(data?.today)+'</strong></div>'+
+   '<div class="analytics-stat"><span>ผู้เข้าชมเดือนนี้</span><strong>'+num(data?.month)+'</strong></div>'+
+   '<div class="analytics-stat"><span>สะสม (คน-วัน)</span><strong>'+num(data?.total)+'</strong></div>'+
+  '</div>'+
+  '<section class="analytics-section"><h4>ผู้เข้าชมย้อนหลัง 14 วัน <span class="analytics-caption">รายวัน</span></h4><div class="analytics-chart">'+chart+'</div></section>'+
+  '<section class="analytics-section"><h4>หน้าที่ได้รับความนิยม <span class="analytics-caption">เดือนนี้ · ผู้เข้าชม</span></h4>'+pageRows+'</section>'+
+  '<p class="analytics-note">ข้อมูลนี้นับผู้เข้าชมแบบไม่ระบุตัวตน โดยรวมผู้ใช้ที่ใช้ IP เดียวกันเป็นคนเดียวต่อวัน ยอดสะสมแสดงเป็นคน-วัน ไม่ใช่จำนวนสมาชิกทั้งหมด</p>';
  }
  async function loadHunterProgress(){
   const box=$("hunterResetMembers");box.textContent="กำลังโหลดรายชื่อนักล่า...";
