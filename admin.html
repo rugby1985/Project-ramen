@@ -33,7 +33,7 @@
  try{const saved=localStorage.getItem("ramen_admin_email");if(saved)$("email").value=saved;}catch(e){}
  $("email").addEventListener("input",()=>{try{localStorage.setItem("ramen_admin_email",$("email").value.trim());}catch(e){}});
  if(!window.supabase||!window.supabase.createClient){setState("","เชื่อมต่อระบบไม่ได้");$("loginMsg").textContent="โหลดระบบเข้าสู่ระบบไม่สำเร็จ กรุณารีเฟรชหน้า";return;}
- const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const coverChoices=new Map();
  async function renderRows(id,result,kind){
   const el=$(id);if(result.error){el.textContent="โหลดข้อมูลไม่ได้: "+result.error.message;return;}
