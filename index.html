@@ -801,7 +801,7 @@ paintMember(session);returnHunterAfterLogin(session);
   bitmap.close?.();
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.78));
   if(!blob)throw new Error("บีบอัดรูปไม่สำเร็จ กรุณาลองใหม่");
-  return new File([blob],(file.name||"ramen-photo").replace(/\\.[^.]+$/,"")+".webp",{type:"image/webp",lastModified:Date.now()});
+  return new File([blob],(file.name||"ramen-photo").replace(/\.[^.]+$/,"")+".webp",{type:"image/webp",lastModified:Date.now()});
  }
  function activateLazyShopPhotos(root){
   if(!root)return;
