@@ -681,7 +681,7 @@ initRamenMap();
  const SUPABASE_KEY="sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1";
  const ADMIN_UID="0d5b6117-555e-439e-af51-b0745597115d";
  if(!window.supabase||!window.supabase.createClient){throw new Error("โหลด Supabase JS ไม่สำเร็จ");}
- const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});window.ramenSupabaseClient=client;
+ const client=window.ramenSupabaseClient||window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});window.ramenSupabaseClient=client;
  const adminNav=document.getElementById("adminMenuLink");
  if(adminNav){
   const style=document.createElement("style");
@@ -1266,7 +1266,7 @@ paintMember(session);returnHunterAfterLogin(session);
  client.auth.getSession().then(({data})=>updateAdminUI(data.session));
 
  const adminModal=document.getElementById("adminModal");
- document.getElementById("adminMenuLink").addEventListener("click",event=>{event.preventDefault();adminModal.classList.add("open");});
+ document.getElementById("adminMenuLink").addEventListener("click",async event=>{event.preventDefault();const message=document.getElementById("adminMessage");if(message)message.textContent="กำลังตรวจสอบบัญชีผู้ดูแล...";try{const {data,error}=await client.auth.getSession();if(error)throw error;await updateAdminUI(data.session);adminModal.classList.add("open");if(data.session?.user?.id===ADMIN_UID&&message)message.textContent="";}catch(error){if(message)message.textContent="ตรวจสอบสถานะไม่สำเร็จ: "+(error?.message||error);adminModal.classList.add("open");}});
  document.getElementById("closeAdminModal").addEventListener("click",()=>adminModal.classList.remove("open"));
  adminModal.addEventListener("click",event=>{if(event.target===adminModal)adminModal.classList.remove("open");});
 
@@ -1329,7 +1329,7 @@ paintMember(session);returnHunterAfterLogin(session);
 /* RAMEN_ADMIN_CLASSIC_HANDLER */
 (function(){
 if(!window.supabase||!window.supabase.createClient){console.error("Supabase UMD missing");return;}
-const db=window.supabase.createClient("https://qyibdzjevcwxlofvtrdd.supabase.co","sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1");
+const db=window.ramenSupabaseClient||window.supabase.createClient("https://qyibdzjevcwxlofvtrdd.supabase.co","sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const ADMIN="0d5b6117-555e-439e-af51-b0745597115d";
 const $=id=>document.getElementById(id);
 const status=s=>{const m=$("adminMessage");if(m)m.textContent=s;};
