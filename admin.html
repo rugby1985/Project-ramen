@@ -63,6 +63,7 @@ setTimeout(()=>{
   if(message)message.textContent=error?.message||"โหลดระบบไม่สำเร็จ";
   return;
  }
+ try {
  (function(){
  const SUPABASE_URL="https://qyibdzjevcwxlofvtrdd.supabase.co";
  const SUPABASE_KEY="sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1";
@@ -528,5 +529,11 @@ document.addEventListener("submit",async e=>{const f=e.target.closest("[data-sho
   $("loginMsg").textContent=error?.message||"ตรวจสอบสถานะไม่สำเร็จ กรุณากดเข้าสู่ระบบอีกครั้ง";
  });
 })();
+ } catch(error) {
+  const connection=document.getElementById("connection"),label=document.getElementById("connectionText"),message=document.getElementById("loginMsg");
+  if(connection)connection.className="state";
+  if(label)label.textContent="ระบบผู้ดูแลเกิดข้อผิดพลาด";
+  if(message)message.textContent="รายละเอียด: "+(error?.message||String(error));
+ }
 })();
 </script><script src="/language.js"></script></body></html>
