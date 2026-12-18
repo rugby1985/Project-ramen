@@ -459,7 +459,7 @@ nav { gap: 18px; color: rgb(102, 102, 102); }
 <label>คะแนนดาว *
 <select name="rating" required=""></select></label>
 <label>รีวิว *<textarea name="comment" minlength="3" maxlength="2000" rows="4" required=""></textarea></label>
-<label>รูปภาพประกอบรีวิว (สูงสุด 3 รูป)<input name="review_photos" type="file" accept="image/jpeg,image/png,image/webp" multiple=""></label><div class="upload-help">JPG, PNG หรือ WebP · ไม่เกิน 5 MB ต่อรูป</div>
+<label>รูปภาพประกอบรีวิว (สูงสุด 2 รูป)<input name="review_photos" type="file" accept="image/jpeg,image/png,image/webp" multiple=""></label><div class="upload-help">JPG, PNG หรือ WebP · ไม่เกิน 5 MB ต่อรูป</div>
 <div class="rowbtn"><button type="button" class="select" id="closeCommunityReview">ยกเลิก</button><button class="btn">ส่งรีวิว</button></div>
 <div id="reviewSubmitMessage" class="status"></div>
 </form></div></div>
@@ -1206,7 +1206,7 @@ paintMember(session);returnHunterAfterLogin(session);
   if(!currentUser){$("reviewSubmitMessage").textContent="กรุณาเข้าสู่ระบบด้วย Google ก่อนส่งรีวิว";openMemberModal();return;}
   const payload={user_id:currentUser.id,shop_id:f.get("shop_id")||null,google_place_id:f.get("google_place_id")||null,google_place_name:f.get("google_place_name")||null,google_place_address:f.get("google_place_address")||null,rating:Number(f.get("rating")),comment:f.get("comment").trim(),reviewer_name:f.get("reviewer_name").trim()||null,status:"approved"};
   $("reviewSubmitMessage").textContent="กำลังอัปโหลดรูปและส่งรีวิว...";
-  try{payload.image_urls=await uploadPhotos(e.target.elements.review_photos,"reviews",3);const {error}=await client.from("ramen_reviews").insert(payload);if(error)throw error;$("reviewSubmitMessage").textContent="ส่งรีวิวและรูปภาพเรียบร้อยแล้ว เผยแพร่บนเว็บไซต์ทันที";e.target.reset();setTimeout(()=>$("communityReviewModal").classList.remove("open"),1800);}catch(error){$("reviewSubmitMessage").textContent="ส่งรีวิวไม่สำเร็จ: "+error.message;}
+  try{payload.image_urls=await uploadPhotos(e.target.elements.review_photos,"reviews",2);const {error}=await client.from("ramen_reviews").insert(payload);if(error)throw error;$("reviewSubmitMessage").textContent="ส่งรีวิวและรูปภาพเรียบร้อยแล้ว เผยแพร่บนเว็บไซต์ทันที";e.target.reset();setTimeout(()=>$("communityReviewModal").classList.remove("open"),1800);}catch(error){$("reviewSubmitMessage").textContent="ส่งรีวิวไม่สำเร็จ: "+error.message;}
  };
  async function loadPending(){
   const [shops,reviews]=await Promise.all([
@@ -1363,7 +1363,19 @@ document.addEventListener("click",async function(ev){
  if(!form)return;
  const msg=document.getElementById("reviewSubmitMessage");
  const modal=document.getElementById("communityReviewModal");
- const db=window.supabase.createClient("https://qyibdzjevcwxlofvtrdd.supabase.co","sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1");
+ const db=window.supabase.createClient("https://qyibdzjevcwxlofvtrdd.supabase.co","sb_publishable_aY5W4GoDosApF7GkpIc6Q_TJOyCZi1");
+ async function compressReviewPhoto(file){
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,1280/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext("2d",{alpha:false});
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.78));
+  if(!blob)throw new Error("บีบอัดรูปไม่สำเร็จ");
+  return new File([blob],(file.name||"review").replace(/\\.[^.]+$/,"")+".webp",{type:"image/webp"});
+ }
  form.addEventListener("submit",async function(event){
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -1382,14 +1394,15 @@ document.addEventListener("click",async function(ev){
    if(!rating||rating<1||rating>5)throw new Error("กรุณาเลือกคะแนนดาว");
    if(!shopId&&!placeId)throw new Error("ไม่พบข้อมูลร้าน กรุณาปิดแล้วกดเขียนรีวิวจากร้านอีกครั้ง");
    const files=Array.from(form.elements.review_photos?.files||[]);
-   if(files.length>3)throw new Error("เลือกภาพได้ไม่เกิน 3 รูป");
+   if(files.length>2)throw new Error("เลือกภาพได้ไม่เกิน 2 รูป");
    const urls=[];
    for(const file of files){
     if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("รองรับเฉพาะ JPG, PNG และ WebP");
     if(file.size>5*1024*1024)throw new Error("รูปภาพต้องมีขนาดไม่เกิน 5 MB ต่อรูป");
-    const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";
-    const path="reviews/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
-    const up=await db.storage.from("ramen-photos").upload(path,file,{contentType:file.type,upsert:false});
+    const optimized=await compressReviewPhoto(file);
+    if(optimized.size>1024*1024)throw new Error("รูป "+file.name+" หลังบีบอัดยังเกิน 1 MB กรุณาเลือกรูปที่เล็กกว่า");
+    const path="reviews/"+Date.now()+"-"+Math.random().toString(36).slice(2)+".webp";
+    const up=await db.storage.from("ramen-photos").upload(path,optimized,{contentType:"image/webp",cacheControl:"31536000",upsert:false});
     if(up.error)throw up.error;
     const pub=db.storage.from("ramen-photos").getPublicUrl(path);
     urls.push(pub.data.publicUrl);
@@ -1595,7 +1608,7 @@ body{top:0!important}
  function modal(){
   let m=document.getElementById('ramenCheckinModal');if(m)return m;
   m=document.createElement('div');m.className='modal';m.id='ramenCheckinModal';
-  m.innerHTML='<div class="dialog"><h2 id="checkinTitle">📸 เช็กอินร้านราเมง</h2><p class="muted">เช็กอินจะเผยแพร่ทันที ไม่ต้องรออนุมัติ อัปโหลดรูปได้สูงสุด 3 รูป</p><form id="ramenCheckinForm"><input type="hidden" name="place_id"><input type="hidden" name="shop_name"><input type="hidden" name="shop_address"><input type="hidden" name="maps_url"><label>ให้คะแนนร้าน *</label><input type="hidden" name="rating" value=""><div class="checkin-star-picker" role="radiogroup" aria-label="ให้คะแนนร้าน 1 ถึง 5 ดาว" style="display:flex;align-items:center;gap:10px;margin:8px 0 5px"><button type="button" data-rating-star="1" role="radio" aria-checked="false" aria-label="1 ดาว" style="border:0;background:transparent;padding:2px;font-size:36px;line-height:1;color:#c9c9c9;cursor:pointer">★</button><button type="button" data-rating-star="2" role="radio" aria-checked="false" aria-label="2 ดาว" style="border:0;background:transparent;padding:2px;font-size:36px;line-height:1;color:#c9c9c9;cursor:pointer">★</button><button type="button" data-rating-star="3" role="radio" aria-checked="false" aria-label="3 ดาว" style="border:0;background:transparent;padding:2px;font-size:36px;line-height:1;color:#c9c9c9;cursor:pointer">★</button><button type="button" data-rating-star="4" role="radio" aria-checked="false" aria-label="4 ดาว" style="border:0;background:transparent;padding:2px;font-size:36px;line-height:1;color:#c9c9c9;cursor:pointer">★</button><button type="button" data-rating-star="5" role="radio" aria-checked="false" aria-label="5 ดาว" style="border:0;background:transparent;padding:2px;font-size:36px;line-height:1;color:#c9c9c9;cursor:pointer">★</button><span id="checkinRatingLabel" class="muted" style="font-size:13px;margin-left:4px">แตะเพื่อให้คะแนน</span></div><label>รีวิวประสบการณ์ *</label><textarea name="comment" required minlength="3" maxlength="2000" rows="3" placeholder="รสชาติ น้ำซุป เส้น และบริการ" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:7px;margin:6px 0 12px"></textarea><label>รูปถ่ายร้านหรือราเมง<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label><div class="upload-help">JPG, PNG หรือ WebP · ไม่เกิน 5 MB ต่อรูป · สูงสุด 3 รูป · รีวิวจะแสดงบนเว็บไซต์ทันที</div><div class="rowbtn"><button type="button" class="select" id="checkinCancel">ยกเลิก</button><button type="submit" class="btn" id="checkinSubmit">ยืนยันเช็กอิน</button></div><div class="status" id="checkinMessage" role="status"></div></form></div>';
+  m.innerHTML='<div class="dialog"><h2 id="checkinTitle">📸 เช็กอินร้านราเมง</h2><p class="muted">เช็กอินจะเผยแพร่ทันที ไม่ต้องรออนุมัติ อัปโหลดรูปได้สูงสุด 2 รูป</p><form id="ramenCheckinForm"><input type="hidden" name="place_id"><input type="hidden" name="shop_name"><input type="hidden" name="shop_address"><input type="hidden" name="maps_url"><label>ให้คะแนนร้าน *</label><input type="hidden" name="rating" value=""><div class="checkin-star-picker" role="radiogroup" aria-label="ให้คะแนนร้าน 1 ถึง 5 ดาว" style="display:flex;align-items:center;gap:10px;margin:8px 0 5px"><button type="button" data-rating-star="1" role="radio" aria-checked="false" aria-label="1 ดาว" style="border:0;background:transparent;padding:2px;font-size:36px;line-height:1;color:#c9c9c9;cursor:pointer">★</button><button type="button" data-rating-star="2" role="radio" aria-checked="false" aria-label="2 ดาว" style="border:0;background:transparent;padding:2px;font-size:36px;line-height:1;color:#c9c9c9;cursor:pointer">★</button><button type="button" data-rating-star="3" role="radio" aria-checked="false" aria-label="3 ดาว" style="border:0;background:transparent;padding:2px;font-size:36px;line-height:1;color:#c9c9c9;cursor:pointer">★</button><button type="button" data-rating-star="4" role="radio" aria-checked="false" aria-label="4 ดาว" style="border:0;background:transparent;padding:2px;font-size:36px;line-height:1;color:#c9c9c9;cursor:pointer">★</button><button type="button" data-rating-star="5" role="radio" aria-checked="false" aria-label="5 ดาว" style="border:0;background:transparent;padding:2px;font-size:36px;line-height:1;color:#c9c9c9;cursor:pointer">★</button><span id="checkinRatingLabel" class="muted" style="font-size:13px;margin-left:4px">แตะเพื่อให้คะแนน</span></div><label>รีวิวประสบการณ์ *</label><textarea name="comment" required minlength="3" maxlength="2000" rows="3" placeholder="รสชาติ น้ำซุป เส้น และบริการ" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:7px;margin:6px 0 12px"></textarea><label>รูปถ่ายร้านหรือราเมง<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label><div class="upload-help">JPG, PNG หรือ WebP · ไม่เกิน 5 MB ต่อรูป · สูงสุด 2 รูป · ระบบบีบอัดเป็น WebP ก่อนบันทึก · รีวิวจะแสดงบนเว็บไซต์ทันที</div><div class="rowbtn"><button type="button" class="select" id="checkinCancel">ยกเลิก</button><button type="submit" class="btn" id="checkinSubmit">ยืนยันเช็กอิน</button></div><div class="status" id="checkinMessage" role="status"></div></form></div>';
   document.body.appendChild(m);
   m.addEventListener('click',e=>{if(e.target===m)m.style.display='none';});
   m.querySelector('#checkinCancel').onclick=()=>{m.style.display='none';};
@@ -1651,6 +1664,18 @@ body{top:0!important}
    alert('เปิดหน้าเช็กอินไม่สำเร็จ: '+(error?.message||String(error)));
   }
  };
+ async function compressCheckinPhoto(file){
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,1280/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.78));
+  if(!blob)throw new Error('บีบอัดรูปไม่สำเร็จ');
+  return new File([blob],(file.name||'checkin').replace(/\\.[^.]+$/,'')+'.webp',{type:'image/webp'});
+ }
  async function saveCheckin(e){
   e.preventDefault();
   const f=e.currentTarget,m=modal(),b=m.querySelector('#checkinSubmit'),msg=m.querySelector('#checkinMessage');
@@ -1667,14 +1692,15 @@ body{top:0!important}
    const placeId=shopId||('community:'+encodeURIComponent(f.elements.shop_name.value+'|'+f.elements.shop_address.value));
    const isUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(shopId);
    const files=[...f.elements.photos.files];
-   if(files.length>3)throw new Error('เลือกภาพได้ไม่เกิน 3 รูป');
+   if(files.length>2)throw new Error('เลือกภาพได้ไม่เกิน 2 รูป');
    const urls=[];
    for(const file of files){
     if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('รองรับเฉพาะ JPG, PNG และ WebP');
     if(file.size>5*1024*1024)throw new Error('รูปภาพต้องมีขนาดไม่เกิน 5 MB');
-    const ext=file.type==='image/jpeg'?'jpg':file.type.split('/')[1];
-    const path='checkins/'+user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
-    const up=await db.storage.from('ramen-photos').upload(path,file,{contentType:file.type,upsert:false});
+    const optimized=await compressCheckinPhoto(file);
+    if(optimized.size>1024*1024)throw new Error('รูป '+file.name+' หลังบีบอัดยังเกิน 1 MB กรุณาเลือกรูปที่เล็กกว่า');
+    const path='checkins/'+user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.webp';
+    const up=await db.storage.from('ramen-photos').upload(path,optimized,{contentType:'image/webp',cacheControl:'31536000',upsert:false});
     if(up.error)throw up.error;
     urls.push(db.storage.from('ramen-photos').getPublicUrl(path).data.publicUrl);
    }
