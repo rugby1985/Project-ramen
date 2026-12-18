@@ -10,7 +10,38 @@
  }catch(e){}
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';"></script>
+<script>
+window.__ramenLoadSupabase = function(){
+ return new Promise(async (resolve,reject)=>{
+  if(window.supabase?.createClient){resolve();return;}
+  const status=document.getElementById("connectionText"),msg=document.getElementById("loginMsg");
+  const sources=[
+   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
+   "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"
+  ];
+  for(const src of sources){
+   if(status)status.textContent="กำลังเชื่อมต่อระบบเข้าสู่ระบบ...";
+   const ok=await new Promise(done=>{
+    const s=document.createElement("script");let settled=false;
+    const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);s.onload=s.onerror=null;done(value);};
+    const timer=setTimeout(()=>{s.remove();finish(false);},6000);
+    s.onload=()=>finish(!!window.supabase?.createClient);
+    s.onerror=()=>finish(false);s.src=src;document.head.appendChild(s);
+   });
+   if(ok){resolve();return;}
+  }
+  reject(new Error("โหลดระบบเข้าสู่ระบบไม่สำเร็จ ทั้งสองแหล่ง กรุณาตรวจสอบอินเทอร์เน็ตหรือเปิดผ่าน Chrome"));
+ });
+};
+setTimeout(()=>{
+ const t=document.getElementById("connectionText");
+ if(t && /กำลังโหลดระบบ|กำลังเชื่อมต่อ/.test(t.textContent)){
+  t.textContent="ระบบใช้เวลาโหลดนานกว่าปกติ";
+  const m=document.getElementById("loginMsg");
+  if(m)m.textContent="กำลังพยายามเชื่อมต่อระบบอีกครั้ง โปรดรอสักครู่";
+ }
+},14000);
+</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f1eb;color:#242321;font-family:Arial,"Noto Sans Thai",sans-serif}.top{background:#fff;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e7e2da}.brand{font-weight:900;letter-spacing:2px}.brand b{color:#c75a28}.top a{color:#333;text-decoration:none}.wrap{max-width:1050px;margin:36px auto;padding:0 18px}.head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}h1{font-size:28px;margin:0 0 6px}.muted{color:#777}.state{display:inline-flex;align-items:center;gap:8px;background:#fff;padding:9px 14px;border-radius:30px;border:1px solid #ddd;font-size:14px}.dot{width:10px;height:10px;border-radius:50%;background:#999}.state.online .dot{background:#16a34a;box-shadow:0 0 0 4px #16a34a22}.state.busy .dot{background:#e6a23c}.panel{background:white;border:1px solid #e8e3db;border-radius:16px;padding:24px;margin-top:22px;box-shadow:0 8px 28px #3322110b}.login{max-width:480px;margin:42px auto}.field{display:block;margin:15px 0;color:#555;font-size:14px}.field input{display:block;width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;margin-top:7px;font-size:16px}.btn{border:0;border-radius:9px;padding:11px 17px;background:#c75a28;color:white;font-weight:700;cursor:pointer}.btn:disabled{opacity:.5}.secondary{background:#eee;color:#333}.msg{min-height:24px;margin-top:12px;color:#a33}.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}.tab{border:0;padding:10px 14px;border-radius:9px;background:#eee;cursor:pointer}.tab.active{background:#c75a28;color:#fff}.item{border:1px solid #eee;border-radius:12px;padding:15px;margin:12px 0}.cover-shop{border:1px solid #e9e3d9;border-radius:14px;padding:16px;margin:14px 0;background:#fff}.cover-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;margin-top:12px}.cover-choice{border:2px solid #e8e3db;border-radius:10px;padding:6px;background:#fff;text-align:left;cursor:pointer;min-width:0}.cover-choice img{width:100%;height:105px;object-fit:cover;border-radius:6px;display:block}.cover-choice.selected{border-color:#c75a28;background:#fff7f2}.cover-choice small{display:block;padding:5px 2px;font-size:12px;color:#6b5545}.cover-preview{display:flex;gap:14px;align-items:center;margin:12px 0}.cover-preview img{width:115px;height:90px;object-fit:cover;border-radius:9px}.cover-note{font-size:12px;color:#777;margin-top:7px}.shop-edit-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.shop-edit-form label{font-size:13px;color:#665}.shop-edit-form input,.shop-edit-form textarea{display:block;width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin-top:5px;font:inherit}.shop-edit-form textarea{min-height:75px;resize:vertical}.shop-edit-form .wide{grid-column:1/-1}.cover-upload-box{margin:14px 0;padding:13px;border:1px dashed #d7c7b8;border-radius:12px;background:#fffaf5}.cover-upload-box input[type=file]{display:block;width:100%;margin:10px 0;padding:10px;background:#fff;border:1px solid #e5ded4;border-radius:9px}.cover-upload-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}.cover-upload-preview img{width:100%;height:85px;object-fit:cover;border-radius:8px}.cover-upload-message{font-size:13px;margin-top:8px;color:#786d63}.shop-photo-tools{padding:12px;border:1px dashed #d7c7b8;border-radius:10px;background:#fffaf5}.shop-photo-file-picker{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:10px 0;padding:12px;border:1px solid #c75a28;border-radius:10px;background:#fff;color:#a34b2a;font-weight:700;text-align:left;cursor:default}.shop-photo-file-picker input[type=file]{position:static!important;display:block!important;inset:auto!important;width:100%!important;height:auto!important;min-height:46px;margin:0!important;padding:10px!important;opacity:1!important;visibility:visible!important;border:1px solid #e5ded4!important;border-radius:8px!important;background:#fff!important;color:#333!important;font:inherit!important;cursor:pointer!important;z-index:auto!important;touch-action:manipulation}.shop-photo-file-picker:active{background:#fff1e8}.shop-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:9px;margin-top:10px}.shop-photo-tile{border:1px solid #e7e1da;border-radius:9px;padding:7px;background:#fff}.shop-photo-tile img{width:100%;height:88px;object-fit:cover;border-radius:6px;display:block}.shop-photo-tile label{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:12px}.shop-photo-hint{font-size:12px;color:#786d63;margin-top:7px}@media(max-width:560px){.shop-edit-form{grid-template-columns:1fr}.shop-edit-form .wide{grid-column:auto}}.item p{white-space:pre-wrap}.actions{display:flex;gap:8px;margin-top:12px}.empty{color:#888;padding:14px}.hidden{display:none!important}@media(max-width:600px){.wrap{margin:20px auto}.panel{padding:17px}h1{font-size:23px}}
 </style></head><body>
@@ -23,7 +54,16 @@
 <div id="shopsView" class="hidden"><h3>ร้านที่รออนุมัติ</h3><div id="pendingShops" class="empty">กำลังโหลด...</div></div><div id="coversView" class="hidden"><h3>เลือกรูปหน้าปกร้าน</h3><p class="muted">เลือกรูปหน้าร้านหรือรูปจากรีวิว แล้วกดบันทึก รูปที่เลือกจะถูกนำไปแสดงเป็นรูปแรกของร้าน</p><div id="coverShops" class="empty">กำลังโหลด...</div></div><div id="checkinsView" class="hidden"><h3>ประวัติการเช็กอิน</h3><p class="muted">ผู้ดูแลสามารถลบรายการเช็กอินได้ การลบจะมีผลต่อจำนวนเช็กอินและอันดับร้านที่ถูกพิชิต</p><div id="allCheckins" class="empty">กำลังโหลด...</div></div><div id="testersView" class="hidden"><h3>🎖️ มอบเหรียญ Beta Tester</h3><p class="muted">ค้นหาสมาชิก แล้วมอบหรือถอนเหรียญรุ่นผู้ร่วมทดสอบระบบ</p><input id="testerSearch" type="search" placeholder="ค้นหาชื่อหรืออีเมล" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;font-size:15px"><div id="testerMembers" class="empty">กำลังโหลดรายชื่อสมาชิก...</div></div>
 <div id="usernameRequestsView" class="hidden"><h3>🏷️ คำขอเปลี่ยน Username</h3><p class="muted">ตรวจสอบคำขอจากสมาชิก และอนุมัติหรือปฏิเสธการเปลี่ยนชื่อ</p><div id="usernameRequests" class="empty">กดเมนูเพื่อโหลดคำขอ...</div></div><div id="analyticsView" class="hidden"><h3>📊 สถิติผู้เข้าชมเว็บไซต์</h3><p class="muted">นับ 1 IP เป็น 1 ผู้เข้าชมต่อวัน · ไม่จัดเก็บ IP จริง</p><div id="visitorStats" class="empty">กดเมนูเพื่อโหลดสถิติ...</div></div><div id="hunterResetView" class="hidden"><h3>♻️ รีเซ็ตค่านักล่าราเมง</h3><p class="muted">รีเซ็ต XP จำนวนร้านที่พิชิต ประวัติเช็กอิน มาสคอต และเหรียญที่แสดงบนโปรไฟล์ของสมาชิกที่เลือก รีวิวและบัญชีสมาชิกจะไม่ถูกลบ</p><input id="hunterResetSearch" type="search" placeholder="ค้นหาชื่อหรืออีเมลสมาชิก" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;font-size:15px"><div id="hunterResetMembers" class="empty">กำลังโหลดรายชื่อ...</div></div><div id="dashboardMsg" class="msg"></div></section></main>
 <script>
-(function(){
+(async function(){
+ try{await window.__ramenLoadSupabase();}
+ catch(error){
+  const connection=document.getElementById("connection"),label=document.getElementById("connectionText"),message=document.getElementById("loginMsg");
+  if(connection)connection.className="state";
+  if(label)label.textContent="เชื่อมต่อระบบไม่ได้";
+  if(message)message.textContent=error?.message||"โหลดระบบไม่สำเร็จ";
+  return;
+ }
+ (function(){
  const SUPABASE_URL="https://qyibdzjevcwxlofvtrdd.supabase.co";
  const SUPABASE_KEY="sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1";
  const ADMIN_UID="0d5b6117-555e-439e-af51-b0745597115d";
@@ -487,5 +527,6 @@ document.addEventListener("submit",async e=>{const f=e.target.closest("[data-sho
   setState("","พร้อมเข้าสู่ระบบ");
   $("loginMsg").textContent=error?.message||"ตรวจสอบสถานะไม่สำเร็จ กรุณากดเข้าสู่ระบบอีกครั้ง";
  });
+})();
 })();
 </script><script src="/language.js"></script></body></html>
