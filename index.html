@@ -1266,7 +1266,7 @@ paintMember(session);returnHunterAfterLogin(session);
  client.auth.getSession().then(({data})=>updateAdminUI(data.session));
 
  const adminModal=document.getElementById("adminModal");
- document.getElementById("adminMenuLink").addEventListener("click",async event=>{event.preventDefault();const message=document.getElementById("adminMessage");if(message)message.textContent="กำลังตรวจสอบบัญชีผู้ดูแล...";try{const {data,error}=await client.auth.getSession();if(error)throw error;await updateAdminUI(data.session);adminModal.classList.add("open");if(data.session?.user?.id===ADMIN_UID&&message)message.textContent="";}catch(error){if(message)message.textContent="ตรวจสอบสถานะไม่สำเร็จ: "+(error?.message||error);adminModal.classList.add("open");}});
+ document.getElementById("adminMenuLink").addEventListener("click",event=>{event.preventDefault();window.location.assign("/admin.html");});
  document.getElementById("closeAdminModal").addEventListener("click",()=>adminModal.classList.remove("open"));
  adminModal.addEventListener("click",event=>{if(event.target===adminModal)adminModal.classList.remove("open");});
 
