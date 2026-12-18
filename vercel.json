@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/vendor/supabase.js",
+      "destination": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"
+    }
+  ]
+}
