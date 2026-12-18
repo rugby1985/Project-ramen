@@ -564,8 +564,9 @@ function render(){
  const id=s.id||"",img=s.photoUrl||"";
  const placeLink=s.mapsUrl||"";
  const branchDetails=s.shoryuBranches&&s.shoryuBranches.length>1?'<details class="branch-details"><summary>🏬 มี '+s.shoryuBranches.length+' สาขา · กดเพื่อดูสาขาทั้งหมด</summary><div class="branch-list">'+s.shoryuBranches.map(branch=>'<div class="branch-item"><strong>'+esc(branch.name)+'</strong><div class="muted">📍 '+esc(branch.city||"")+'</div><span class="stars">★ '+(branch.rating==null?"—":Number(branch.rating).toFixed(1))+' ('+Number(branch.ratingCount||0).toLocaleString("th-TH")+' รีวิว)</span><a target="_blank" rel="noopener" href="'+esc(branch.mapsUrl||("https://www.google.com/maps/search/"+encodeURIComponent(branch.name+" "+branch.city)))+'">เปิดแผนที่ ↗</a></div>').join("")+'</div></details>':"";
- return '<article class="card"><div class="photo" style="background-image:url('+img+')"><span class="tag">'+(s.communitySource?"สมาชิกแนะนำ":esc(s.cat||"ร้านราเมง"))+'</span><button class="fav" onclick="favorite(\''+esc(id)+'\')">'+(favs.includes(id)?'♥':'♡')+'</button></div><div class="body"><h3>'+esc(s.name)+'</h3><div class="muted">📍 '+esc((s.area?s.area+" · ":"")+s.city)+'</div><p class="desc">'+esc(s.desc||"ร้านราเมงจากชุมชน")+'</p>'+branchDetails+'<div class="foot"><span>'+(sortMode==="2"||sortMode==="3"?"#"+(index+1):"")+'</span><span>'+(sortMode==="3"?"📍 "+(s.distanceKm<1?Math.round(s.distanceKm*1000)+" ม.":s.distanceKm.toFixed(1)+" กม.")+(s.outsideNearbyRadius?" · นอกระยะ 30 กม.":""):(esc(s.price||"")))+'</span></div><div class="pending-actions"><button class="btn hunter-checkin-btn" type="button" onclick="window.openRamenCheckin(this)" data-place-id="'+esc(s.placeId||"")+'" data-place-name="'+esc(s.name)+'" data-place-address="'+esc(s.city)+'" data-maps-url="'+esc(placeLink)+'">🍜 ล่าราเมง</button><a target="_blank" rel="noopener" href="'+esc(placeLink)+'">ดูแผนที่ ↗</a></div></div></article>'
+ return '<article class="card"><div class="photo" data-photo-bg="'+esc(img)+'"><span class="tag">'+(s.communitySource?"สมาชิกแนะนำ":esc(s.cat||"ร้านราเมง"))+'</span><button class="fav" onclick="favorite(\''+esc(id)+'\')">'+(favs.includes(id)?'♥':'♡')+'</button></div><div class="body"><h3>'+esc(s.name)+'</h3><div class="muted">📍 '+esc((s.area?s.area+" · ":"")+s.city)+'</div><p class="desc">'+esc(s.desc||"ร้านราเมงจากชุมชน")+'</p>'+branchDetails+'<div class="foot"><span>'+(sortMode==="2"||sortMode==="3"?"#"+(index+1):"")+'</span><span>'+(sortMode==="3"?"📍 "+(s.distanceKm<1?Math.round(s.distanceKm*1000)+" ม.":s.distanceKm.toFixed(1)+" กม.")+(s.outsideNearbyRadius?" · นอกระยะ 30 กม.":""):(esc(s.price||"")))+'</span></div><div class="pending-actions"><button class="btn hunter-checkin-btn" type="button" onclick="window.openRamenCheckin(this)" data-place-id="'+esc(s.placeId||"")+'" data-place-name="'+esc(s.name)+'" data-place-address="'+esc(s.city)+'" data-maps-url="'+esc(placeLink)+'">🍜 ล่าราเมง</button><a target="_blank" rel="noopener" href="'+esc(placeLink)+'">ดูแผนที่ ↗</a></div></div></article>'
  }).join(""):'<div class="empty">'+(sortMode==="3"?"ไม่พบร้านราเมงภายในรัศมี 30 กม. จากตำแหน่งของคุณ":"ไม่พบร้านที่ตรงกับตัวกรอง ลองค้นหาคำอื่นหรือเลือก “ทั้งหมด”")+'</div>';
+ activateLazyShopPhotos(document.getElementById("cards"));
 }
 function favorite(id){
  if(!id)return;
@@ -778,16 +779,48 @@ paintMember(session);returnHunterAfterLogin(session);
   const files=Array.from(input?.files||[]);
   if(files.length>max)throw new Error("เลือกภาพได้ไม่เกิน "+max+" รูป");
   const urls=[];
-  for(const file of files){
-   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("รองรับเฉพาะ JPG, PNG และ WebP");
-   if(file.size>5*1024*1024)throw new Error("รูป "+file.name+" มีขนาดเกิน 5 MB");
-   const ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];
-   const path=folder+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
-   const {error}=await client.storage.from(PHOTO_BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+  for(const original of files){
+   if(!["image/jpeg","image/png","image/webp"].includes(original.type))throw new Error("รองรับเฉพาะ JPG, PNG และ WebP");
+   if(original.size>5*1024*1024)throw new Error("รูป "+original.name+" มีขนาดเกิน 5 MB");
+   const file=await compressRamenPhoto(original);
+   const path=folder+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+".webp";
+   const {error}=await client.storage.from(PHOTO_BUCKET).upload(path,file,{cacheControl:"31536000",upsert:false,contentType:"image/webp"});
    if(error)throw error;
    urls.push(client.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl);
   }
   return urls;
+ }
+ async function compressRamenPhoto(file){
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,1280/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext("2d",{alpha:false});
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close?.();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.78));
+  if(!blob)throw new Error("บีบอัดรูปไม่สำเร็จ กรุณาลองใหม่");
+  return new File([blob],(file.name||"ramen-photo").replace(/\\.[^.]+$/,"")+".webp",{type:"image/webp",lastModified:Date.now()});
+ }
+ function activateLazyShopPhotos(root){
+  if(!root)return;
+  const photos=root.querySelectorAll("[data-photo-bg]");
+  if(!("IntersectionObserver" in window)){
+   photos.forEach(el=>{const url=el.dataset.photoBg;if(url)el.style.backgroundImage="url("+JSON.stringify(url)+")";el.removeAttribute("data-photo-bg");});
+   return;
+  }
+  if(!window.ramenPhotoObserver){
+   window.ramenPhotoObserver=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+     if(!entry.isIntersecting)return;
+     const el=entry.target,url=el.dataset.photoBg;
+     if(url){el.style.backgroundImage="url("+JSON.stringify(url)+")";el.removeAttribute("data-photo-bg");}
+     window.ramenPhotoObserver.unobserve(el);
+    });
+   },{rootMargin:"200px 0px"});
+  }
+  photos.forEach(el=>window.ramenPhotoObserver.observe(el));
  }
  function photoGallery(urls){
   if(!Array.isArray(urls)||!urls.length)return "";
