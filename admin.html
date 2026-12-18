@@ -376,17 +376,33 @@ document.addEventListener("submit",async e=>{const f=e.target.closest("[data-sho
    else{state.own=next;state.urls=next;state.selected=chosen;save.textContent="บันทึกแล้ว ✓";await load();}
   }
  });
- function showSession(session){
-  if(session&&session.user.id===ADMIN_UID){
-   $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("identity").textContent="เข้าสู่ระบบแล้ว: "+session.user.email;setState("online","ออนไลน์ · เข้าสู่ระบบแล้ว");load();
+ function showSession(sessionOrUser){
+  const user=sessionOrUser?.user||sessionOrUser;
+  if(user&&user.id===ADMIN_UID){
+   $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");
+   $("identity").textContent="เข้าสู่ระบบแล้ว: "+(user.email||"ผู้ดูแล");
+   setState("online","ออนไลน์ · เข้าสู่ระบบแล้ว");
+   Promise.resolve().then(()=>load()).catch(e=>{$("dashboardMsg").textContent="เข้าสู่ระบบแล้ว แต่โหลดข้อมูลไม่สำเร็จ: "+(e?.message||e);});
   }else{
-   $("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");setState("","ออฟไลน์ · ยังไม่ได้เข้าสู่ระบบ");
+   $("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");
+   setState("","ออฟไลน์ · ยังไม่ได้เข้าสู่ระบบ");
   }
  }
  $("loginBtn").addEventListener("click",async()=>{
   $("loginBtn").disabled=true;$("loginMsg").textContent="กำลังเข้าสู่ระบบ...";setState("busy","กำลังเข้าสู่ระบบ");
-  try{const email=$("email").value.trim(),password=$("password").value;if(!email||!password)throw Error("กรุณากรอกอีเมลและรหัสผ่าน");const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(data.user.id!==ADMIN_UID){await db.auth.signOut();throw Error("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล");}try{localStorage.setItem("ramen_admin_email",email);}catch(e){}$("loginMsg").textContent="";showSession(data.session);
-  }catch(e){$("loginMsg").textContent="เข้าสู่ระบบไม่สำเร็จ: "+e.message;setState("","ออฟไลน์ · เข้าสู่ระบบไม่สำเร็จ");}finally{$("loginBtn").disabled=false;}
+  try{
+   const email=$("email").value.trim(),password=$("password").value;
+   if(!email||!password)throw Error("กรุณากรอกอีเมลและรหัสผ่าน");
+   const {data,error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   if(!data.user||data.user.id!==ADMIN_UID){await db.auth.signOut();throw Error("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล");}
+   try{localStorage.setItem("ramen_admin_email",email);}catch(e){}
+   $("loginMsg").textContent="";
+   showSession(data.session||data.user);
+  }catch(e){
+   $("loginMsg").textContent="เข้าสู่ระบบไม่สำเร็จ: "+(e?.message||String(e));
+   setState("","ออฟไลน์ · เข้าสู่ระบบไม่สำเร็จ");
+  }finally{$("loginBtn").disabled=false;}
  });
  $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();showSession(null);$("password").value="";});
  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["reviews","shops","covers","testers","usernameRequests","checkins","hunterReset","analytics"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==b.dataset.view));if(b.dataset.view==="testers")loadTesterMembers();if(b.dataset.view==="usernameRequests")loadUsernameRequests();if(b.dataset.view==="hunterReset")loadHunterProgress();if(b.dataset.view==="analytics")loadVisitorStats();}));
@@ -460,7 +476,16 @@ document.addEventListener("submit",async e=>{const f=e.target.closest("[data-sho
   if(error){alert("ทำรายการไม่สำเร็จ: "+error.message);target.disabled=false;return;}
   await loadTesterMembers();
  });
- db.auth.onAuthStateChange((_event,session)=>{if(session?.user?.id===ADMIN_UID)showSession(session);});
- db.auth.getSession().then(({data,error})=>{if(error){setState("","ออฟไลน์");$("loginMsg").textContent=error.message;}else showSession(data.session);});
+ db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session?.user?.id===ADMIN_UID)showSession(session);});
+ Promise.race([
+  db.auth.getSession(),
+  new Promise((_,reject)=>setTimeout(()=>reject(new Error("ตรวจสอบสถานะนานเกินไป กรุณากดเข้าสู่ระบบอีกครั้ง")),8000))
+ ]).then(({data,error})=>{
+  if(error)throw error;
+  showSession(data.session);
+ }).catch(error=>{
+  setState("","พร้อมเข้าสู่ระบบ");
+  $("loginMsg").textContent=error?.message||"ตรวจสอบสถานะไม่สำเร็จ กรุณากดเข้าสู่ระบบอีกครั้ง";
+ });
 })();
 </script><script src="/language.js"></script></body></html>
