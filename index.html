@@ -1374,7 +1374,7 @@ document.addEventListener("click",async function(ev){
   ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.78));
   if(!blob)throw new Error("บีบอัดรูปไม่สำเร็จ");
-  return new File([blob],(file.name||"review").replace(/\\.[^.]+$/,"")+".webp",{type:"image/webp"});
+  return new File([blob],(file.name||"review").replace(/\.[^.]+$/,"")+".webp",{type:"image/webp"});
  }
  form.addEventListener("submit",async function(event){
   event.preventDefault();
@@ -1674,7 +1674,7 @@ body{top:0!important}
   ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.78));
   if(!blob)throw new Error('บีบอัดรูปไม่สำเร็จ');
-  return new File([blob],(file.name||'checkin').replace(/\\.[^.]+$/,'')+'.webp',{type:'image/webp'});
+  return new File([blob],(file.name||'checkin').replace(/\.[^.]+$/,'')+'.webp',{type:'image/webp'});
  }
  async function saveCheckin(e){
   e.preventDefault();
