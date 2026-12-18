@@ -1748,7 +1748,7 @@ body{top:0!important}
 (() => {
  const form=document.getElementById("communityShopForm");
  if(!form || !window.supabase?.createClient) return;
- const db=window.supabase.createClient("https://qyibdzjevcwxlofvtrdd.supabase.co","sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1");
+ const db=window.ramenSupabaseClient||window.supabase.createClient("https://qyibdzjevcwxlofvtrdd.supabase.co","sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  form.addEventListener("submit", async (event) => {
   event.preventDefault();
   event.stopImmediatePropagation();
