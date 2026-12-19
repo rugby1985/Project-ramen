@@ -73,29 +73,46 @@ setTimeout(()=>{
  if(!window.supabase||!window.supabase.createClient){setState("","เชื่อมต่อระบบไม่ได้");$("loginMsg").textContent="โหลดระบบเข้าสู่ระบบไม่สำเร็จ กรุณารีเฟรชหน้า";return;}
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  // Bind authentication before dashboard setup so later UI errors cannot disable login.
- $("loginBtn").addEventListener("click",async()=>{
+ // Use the Auth HTTP endpoint directly, then persist the returned session with Supabase JS.
+ // This avoids a stalled SDK password helper while keeping normal Supabase session handling.
+ const submitAdminLogin=async()=>{
   const button=$("loginBtn");
+  if(button.disabled)return;
   button.disabled=true;
-  $("loginMsg").textContent="กำลังเข้าสู่ระบบ...";
+  $("loginMsg").textContent="กำลังตรวจสอบบัญชีผู้ดูแล...";
   setState("busy","กำลังเข้าสู่ระบบ");
   try{
    const email=$("email").value.trim(),password=$("password").value;
    if(!email||!password)throw Error("กรุณากรอกอีเมลและรหัสผ่าน");
-   const result=await db.auth.signInWithPassword({email,password});
-   if(result.error)throw result.error;
-   const user=result.data?.user;
-   if(!user||user.id!==ADMIN_UID){
-    await db.auth.signOut();
-    throw Error("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล");
-   }
+   const controller=new AbortController();
+   const timeout=setTimeout(()=>controller.abort(),15000);
+   let response,payload;
+   try{
+    response=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{
+     method:"POST",
+     headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
+     body:JSON.stringify({email,password}),
+     signal:controller.signal
+    });
+    payload=await response.json().catch(()=>({}));
+   }finally{clearTimeout(timeout);}
+   if(!response.ok)throw Error(payload.msg||payload.message||payload.error_description||payload.error||("Auth HTTP "+response.status));
+   if(!payload.access_token||!payload.refresh_token||!payload.user)throw Error("ระบบยืนยันตัวตนส่งข้อมูล Session กลับมาไม่ครบ");
+   if(payload.user.id!==ADMIN_UID)throw Error("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล");
+   const saved=await db.auth.setSession({access_token:payload.access_token,refresh_token:payload.refresh_token});
+   if(saved.error)throw saved.error;
    try{localStorage.setItem("ramen_admin_email",email);}catch(e){}
    $("loginMsg").textContent="";
-   showSession(result.data.session||user);
+   showSession(saved.data.session||payload.user);
   }catch(e){
-   $("loginMsg").textContent="เข้าสู่ระบบไม่สำเร็จ: "+(e?.message||String(e));
+   const message=e?.name==="AbortError"?"เชื่อมต่อระบบยืนยันตัวตนนานเกิน 15 วินาที กรุณาลองอีกครั้ง":(e?.message||String(e));
+   $("loginMsg").textContent="เข้าสู่ระบบไม่สำเร็จ: "+message;
    setState("","ออฟไลน์ · เข้าสู่ระบบไม่สำเร็จ");
   }finally{button.disabled=false;}
- });
+ };
+ $("loginBtn").addEventListener("click",submitAdminLogin);
+ $("password").addEventListener("keydown",event=>{if(event.key==="Enter")submitAdminLogin();});
+
  const coverChoices=new Map();
  async function renderRows(id,result,kind){
   const el=$(id);if(result.error){el.textContent="โหลดข้อมูลไม่ได้: "+result.error.message;return;}
