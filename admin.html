@@ -57,29 +57,17 @@
   try{
    const email=$("email").value.trim(),password=$("password").value;
    if(!email||!password)throw Error("กรุณากรอกอีเมลและรหัสผ่าน");
-   const controller=new AbortController();
-   const timeout=setTimeout(()=>controller.abort(),15000);
-   let response,payload;
-   try{
-    response=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{
-     method:"POST",
-     headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
-     body:JSON.stringify({email,password}),
-     signal:controller.signal
-    });
-    payload=await response.json().catch(()=>({}));
-   }finally{clearTimeout(timeout);}
-   if(!response.ok)throw Error(payload.msg||payload.message||payload.error_description||payload.error||("Auth HTTP "+response.status));
-   if(!payload.access_token||!payload.refresh_token||!payload.user)throw Error("ระบบยืนยันตัวตนส่งข้อมูล Session กลับมาไม่ครบ");
-   if(payload.user.id!==ADMIN_UID)throw Error("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล");
-   const saved=await db.auth.setSession({access_token:payload.access_token,refresh_token:payload.refresh_token});
-   if(saved.error)throw saved.error;
+   const {data,error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   if(data.user?.id!==ADMIN_UID){
+    await db.auth.signOut();
+    throw Error("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล");
+   }
    try{localStorage.setItem("ramen_admin_email",email);}catch(e){}
    $("loginMsg").textContent="";
-   showSession(saved.data.session||payload.user);
+   showSession(data.session||data.user);
   }catch(e){
-   const message=e?.name==="AbortError"?"เชื่อมต่อระบบยืนยันตัวตนนานเกิน 15 วินาที กรุณาลองอีกครั้ง":(e?.message||String(e));
-   $("loginMsg").textContent="เข้าสู่ระบบไม่สำเร็จ: "+message;
+   $("loginMsg").textContent="เข้าสู่ระบบไม่สำเร็จ: "+(e?.message||String(e));
    setState("","ออฟไลน์ · เข้าสู่ระบบไม่สำเร็จ");
   }finally{button.disabled=false;}
  };
