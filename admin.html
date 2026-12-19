@@ -72,6 +72,30 @@ setTimeout(()=>{
  $("email").addEventListener("input",()=>{try{localStorage.setItem("ramen_admin_email",$("email").value.trim());}catch(e){}});
  if(!window.supabase||!window.supabase.createClient){setState("","เชื่อมต่อระบบไม่ได้");$("loginMsg").textContent="โหลดระบบเข้าสู่ระบบไม่สำเร็จ กรุณารีเฟรชหน้า";return;}
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ // Bind authentication before dashboard setup so later UI errors cannot disable login.
+ $("loginBtn").addEventListener("click",async()=>{
+  const button=$("loginBtn");
+  button.disabled=true;
+  $("loginMsg").textContent="กำลังเข้าสู่ระบบ...";
+  setState("busy","กำลังเข้าสู่ระบบ");
+  try{
+   const email=$("email").value.trim(),password=$("password").value;
+   if(!email||!password)throw Error("กรุณากรอกอีเมลและรหัสผ่าน");
+   const result=await db.auth.signInWithPassword({email,password});
+   if(result.error)throw result.error;
+   const user=result.data?.user;
+   if(!user||user.id!==ADMIN_UID){
+    await db.auth.signOut();
+    throw Error("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล");
+   }
+   try{localStorage.setItem("ramen_admin_email",email);}catch(e){}
+   $("loginMsg").textContent="";
+   showSession(result.data.session||user);
+  }catch(e){
+   $("loginMsg").textContent="เข้าสู่ระบบไม่สำเร็จ: "+(e?.message||String(e));
+   setState("","ออฟไลน์ · เข้าสู่ระบบไม่สำเร็จ");
+  }finally{button.disabled=false;}
+ });
  const coverChoices=new Map();
  async function renderRows(id,result,kind){
   const el=$(id);if(result.error){el.textContent="โหลดข้อมูลไม่ได้: "+result.error.message;return;}
@@ -426,22 +450,7 @@ document.addEventListener("submit",async e=>{const f=e.target.closest("[data-sho
    setState("","ออฟไลน์ · ยังไม่ได้เข้าสู่ระบบ");
   }
  }
- $("loginBtn").addEventListener("click",async()=>{
-  $("loginBtn").disabled=true;$("loginMsg").textContent="กำลังเข้าสู่ระบบ...";setState("busy","กำลังเข้าสู่ระบบ");
-  try{
-   const email=$("email").value.trim(),password=$("password").value;
-   if(!email||!password)throw Error("กรุณากรอกอีเมลและรหัสผ่าน");
-   const {data,error}=await db.auth.signInWithPassword({email,password});
-   if(error)throw error;
-   if(!data.user||data.user.id!==ADMIN_UID){await db.auth.signOut();throw Error("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล");}
-   try{localStorage.setItem("ramen_admin_email",email);}catch(e){}
-   $("loginMsg").textContent="";
-   showSession(data.session||data.user);
-  }catch(e){
-   $("loginMsg").textContent="เข้าสู่ระบบไม่สำเร็จ: "+(e?.message||String(e));
-   setState("","ออฟไลน์ · เข้าสู่ระบบไม่สำเร็จ");
-  }finally{$("loginBtn").disabled=false;}
- });
+ // Login handler is bound immediately after client creation above.
  $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();showSession(null);$("password").value="";});
  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["reviews","shops","covers","testers","usernameRequests","checkins","hunterReset","analytics"].forEach(v=>$(v+"View").classList.toggle("hidden",v!==b.dataset.view));if(b.dataset.view==="testers")loadTesterMembers();if(b.dataset.view==="usernameRequests")loadUsernameRequests();if(b.dataset.view==="hunterReset")loadHunterProgress();if(b.dataset.view==="analytics")loadVisitorStats();}));
  document.addEventListener("click",async ev=>{
