@@ -122,7 +122,7 @@
   const num=v=>Number(v||0).toLocaleString("th-TH");
   const safePath=v=>String(v||"/").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const pageName=p=>{
-   const path=String(p||"/").split("?")[0].replace(/\\/+$/,"")||"/";
+   const path=String(p||"/").split("?")[0].replace(/\/+$/,"")||"/";
    const names={"/":"หน้าแรก","/index.html":"หน้าแรก","/hunter.html":"นักล่าราเมง","/hunter-leaderboard.html":"อันดับนักล่า","/hunter-gallery.html":"แกลเลอรีนักล่า","/hunter-cards.html":"การ์ดนักล่า","/ramen-passport.html":"พาสปอร์ตราเมง","/owner.html":"พื้นที่เจ้าของร้าน","/admin.html":"หน้าผู้ดูแล"};
    return names[path]||path;
   };
