@@ -15,7 +15,7 @@ window.__ramenLoadSupabase = function(){
  return new Promise(async (resolve,reject)=>{
   if(window.supabase?.createClient){resolve();return;}
   const status=document.getElementById("connectionText"),msg=document.getElementById("loginMsg");
-  const sources=["/vendor/supabase.js"];
+  const sources=["/vendor/supabase.js","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js","https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"];
   for(const src of sources){
    if(status)status.textContent="กำลังเชื่อมต่อระบบเข้าสู่ระบบ...";
    const ok=await new Promise(done=>{
