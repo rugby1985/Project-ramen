@@ -17,7 +17,7 @@
 </style></head><body>
 <header class="top"><div class="brand">RAMEN <b>GUIDE</b> · ADMIN</div><div><a href="/admin-owner-claims.html">ตรวจสอบเจ้าของร้าน</a>　<a href="/">← กลับหน้าเว็บไซต์</a></div></header>
 <main class="wrap"><div class="head"><div><h1>พื้นที่ผู้ดูแล</h1><div class="muted">จัดการร้านราเมงและตรวจสอบรีวิวจากสมาชิก</div></div><div id="connection" class="state busy"><span class="dot"></span><span id="connectionText">กำลังโหลดระบบเข้าสู่ระบบ</span></div></div>
-<section id="loginPanel" class="panel login"><h2>เข้าสู่ระบบผู้ดูแล</h2><label class="field">อีเมลผู้ดูแล<input id="email" type="email" autocomplete="username" placeholder="อีเมล"></label><label class="field">รหัสผ่าน<input id="password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน"></label><button id="loginBtn" class="btn">เข้าสู่ระบบด้วยอีเมลและรหัสผ่าน</button><div style="display:flex;align-items:center;gap:10px;margin:18px 0;color:#888;font-size:13px"><span style="height:1px;background:#e5e5e5;flex:1"></span>หรือ<span style="height:1px;background:#e5e5e5;flex:1"></span></div><a id="adminGoogleBtn" class="btn secondary" href="https://qyibdzjevcwxlofvtrdd.supabase.co/auth/v1/authorize?provider=google&redirect_to=https%3A%2F%2Framen-guide-thailand.vercel.app%2Fadmin.html&apikey=sb_publishable_aY5Ww4GoDosApF7GkpIc6Q_TJOyCZi1" style="width:100%;min-height:48px;border:1px solid #dadce0;background:#fff;color:#333;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none"><span style="font-weight:900;color:#4285f4;font-size:19px">G</span> เข้าสู่ระบบด้วย Google</a><div id="loginMsg" class="msg" role="status"></div></section>
+<section id="loginPanel" class="panel login"><h2>เข้าสู่ระบบผู้ดูแล</h2><label class="field">อีเมลผู้ดูแล<input id="email" type="email" autocomplete="username" placeholder="อีเมล"></label><label class="field">รหัสผ่าน<input id="password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน"></label><button id="loginBtn" class="btn">เข้าสู่ระบบด้วยอีเมลและรหัสผ่าน</button><div style="display:flex;align-items:center;gap:10px;margin:18px 0;color:#888;font-size:13px"><span style="height:1px;background:#e5e5e5;flex:1"></span>หรือ<span style="height:1px;background:#e5e5e5;flex:1"></span></div><a id="adminGoogleBtn" class="btn secondary" href="#" style="width:100%;min-height:48px;border:1px solid #dadce0;background:#fff;color:#333;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none"><span style="font-weight:900;color:#4285f4;font-size:19px">G</span> เข้าสู่ระบบด้วย Google</a><div id="loginMsg" class="msg" role="status"></div></section>
 <section id="dashboard" class="panel hidden"><div class="head"><div><strong id="identity">เข้าสู่ระบบแล้ว</strong><div class="muted">สถานะบัญชีผู้ดูแล: ออนไลน์</div></div><button id="logoutBtn" class="btn secondary">ออกจากระบบ</button></div>
 <div class="admin-quick-links" style="margin:14px 0 18px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/promo-poster.html">📣 จัดการโปสเตอร์ / QR</a><a class="btn" href="/admin-image-optimizer.html" style="background:#263b50">🖼️ ลดขนาดรูปเก่า</a><a class="btn" href="/admin-wiki.html" style="background:#263b50">📚 คลังข้อมูล Ramen Hunter Wiki</a></div><div class="tabs"><button class="tab active" data-view="reviews">จัดการรีวิว</button><button class="tab" data-view="shops">ร้านที่รออนุมัติ</button><button class="tab" data-view="covers">แก้ไขข้อมูลร้าน</button><button class="tab" data-view="testers">เหรียญผู้ทดสอบ</button><button class="tab" data-view="usernameRequests">คำขอเปลี่ยน Username</button><button class="tab" data-view="checkins">จัดการเช็กอิน</button><button class="tab" data-view="hunterReset">รีเซ็ตนักล่า</button><button class="tab" data-view="analytics">📊 สถิติผู้เข้าชม</button></div>
 <div id="reviewsView"><h3>รีวิวทั้งหมด · เผยแพร่อัตโนมัติ</h3><div id="allReviews" class="empty">กำลังโหลด...</div></div>
@@ -44,7 +44,7 @@
  try{const saved=localStorage.getItem("ramen_admin_email");if(saved)$("email").value=saved;}catch(e){}
  $("email").addEventListener("input",()=>{try{localStorage.setItem("ramen_admin_email",$("email").value.trim());}catch(e){}});
  if(!window.supabase||!window.supabase.createClient){setState("","เชื่อมต่อระบบไม่ได้");$("loginMsg").textContent="โหลดระบบเข้าสู่ระบบไม่สำเร็จ กรุณารีเฟรชหน้า";return;}
- const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
  // Bind authentication before dashboard setup so later UI errors cannot disable login.
  // Use the Auth HTTP endpoint directly, then persist the returned session with Supabase JS.
  // This avoids a stalled SDK password helper while keeping normal Supabase session handling.
@@ -84,6 +84,29 @@
   }finally{button.disabled=false;}
  };
  $("loginBtn").addEventListener("click",submitAdminLogin);
+ $("adminGoogleBtn").addEventListener("click",async event=>{
+  event.preventDefault();
+  const button=$("adminGoogleBtn");
+  button.style.pointerEvents="none";
+  $("loginMsg").textContent="กำลังเชื่อมต่อ Google...";
+  setState("busy","กำลังเข้าสู่ระบบด้วย Google");
+  try{
+   const {data,error}=await db.auth.signInWithOAuth({
+    provider:"google",
+    options:{
+     redirectTo:window.location.origin+"/admin.html",
+     queryParams:{prompt:"select_account"}
+    }
+   });
+   if(error)throw error;
+   if(!data?.url)throw Error("ระบบไม่ได้ส่งลิงก์เข้าสู่ระบบ Google กลับมา");
+   window.location.assign(data.url);
+  }catch(error){
+   $("loginMsg").textContent="เปิด Google ไม่สำเร็จ: "+(error?.message||String(error));
+   setState("","พร้อมเข้าสู่ระบบ");
+   button.style.pointerEvents="";
+  }
+ });
  // Google login uses a direct OAuth link so it works even while the Supabase SDK is still loading.
  $("password").addEventListener("keydown",event=>{if(event.key==="Enter")submitAdminLogin();});
 
