@@ -40,7 +40,7 @@
  const ADMIN_UID="0d5b6117-555e-439e-af51-b0745597115d";
  const $=id=>document.getElementById(id);
  const setState=(state,label)=>{$("connection").className="state "+state;$("connectionText").textContent=label;};
- try{await window.__ramenLoadSupabase?.();}catch(loadError){setState("","เชื่อมต่อระบบไม่ได้");$("loginMsg").textContent=loadError?.message||"โหลดระบบเข้าสู่ระบบไม่สำเร็จ";return;}
+ // Supabase SDK is already loaded by the awaited loader at the top of this async script.
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  try{const saved=localStorage.getItem("ramen_admin_email");if(saved)$("email").value=saved;}catch(e){}
  $("email").addEventListener("input",()=>{try{localStorage.setItem("ramen_admin_email",$("email").value.trim());}catch(e){}});
