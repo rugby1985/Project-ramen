@@ -289,19 +289,21 @@ document.addEventListener("click",async e=>{
  }
  const btn=e.target instanceof Element?e.target.closest("[data-shop-photo-browser]"):null;
  if(!btn)return;
- // An installed Android PWA may be recreated when the system gallery returns.
- // Open this same Admin page in full Chrome; select and upload the photo there.
- const u=new URL(location.href);
- u.searchParams.set("photo_picker_shop",btn.getAttribute("data-shop-photo-browser")||"");
- location.href="intent://"+u.host+u.pathname+u.search+"#Intent;scheme=https;package=com.android.chrome;end";
+ // Stay inside the installed app. Do not launch an external browser intent.
+ const form=btn.closest("form[data-shop-edit]");
+ const input=form?.querySelector('input[name="shop_photos"]');
+ if(!input)return;
+ const status=input.closest(".shop-photo-tools")?.querySelector("[data-shop-photo-diagnostic]");
+ if(status)status.textContent="กำลังเปิดคลังรูปภาพ...";
+ try{input.click();}catch(err){if(status)status.textContent="เปิดตัวเลือกรูปไม่สำเร็จ: "+(err?.message||String(err));}
 },true);
 const isStandalone=window.matchMedia?.("(display-mode: standalone)").matches||navigator.standalone===true;
 document.querySelectorAll(".shop-photo-browser-fallback").forEach(el=>{
  el.style.display=isStandalone?"inline-flex":"none";
- if(isStandalone)el.textContent="เปิด Chrome เพื่อเพิ่มรูป (แนะนำ)";
+ if(isStandalone)el.textContent="เลือกภาพจากมือถือ";
 });
 document.querySelectorAll(".shop-photo-file-picker").forEach(el=>{
- if(isStandalone)el.style.display="none";
+ el.style.display=isStandalone?"none":"";
 });
 document.querySelectorAll(".shop-photo-chrome-fallback").forEach(el=>{el.style.display="none";});
 window.addEventListener("focus",()=>setTimeout(()=>{
