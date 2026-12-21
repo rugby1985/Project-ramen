@@ -298,13 +298,8 @@ document.addEventListener("click",async e=>{
  try{input.click();}catch(err){if(status)status.textContent="เปิดตัวเลือกรูปไม่สำเร็จ: "+(err?.message||String(err));}
 },true);
 const isStandalone=window.matchMedia?.("(display-mode: standalone)").matches||navigator.standalone===true;
-document.querySelectorAll(".shop-photo-browser-fallback").forEach(el=>{
- el.style.display=isStandalone?"inline-flex":"none";
- if(isStandalone)el.textContent="เลือกภาพจากมือถือ";
-});
-document.querySelectorAll(".shop-photo-file-picker").forEach(el=>{
- el.style.display=isStandalone?"none":"";
-});
+document.querySelectorAll(".shop-photo-browser-fallback").forEach(el=>{el.style.display="none";});
+document.querySelectorAll(".shop-photo-file-picker").forEach(el=>{el.style.display="";});
 document.querySelectorAll(".shop-photo-chrome-fallback").forEach(el=>{el.style.display="none";});
 window.addEventListener("focus",()=>setTimeout(()=>{
  syncShopPhotoSelection();
