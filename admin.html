@@ -289,9 +289,14 @@ document.addEventListener("click",async e=>{
  }
  const btn=e.target instanceof Element?e.target.closest("[data-shop-photo-browser]"):null;
  if(!btn)return;
- const u=new URL(location.href);
- u.searchParams.set("photo_picker_shop",btn.getAttribute("data-shop-photo-browser")||"");
- location.href="intent://ramen-guide-thailand.vercel.app"+u.pathname+u.search+"#Intent;scheme=https;package=com.android.chrome;end";
+ // Keep the user in the same Admin document. Launching Chrome through an
+ // intent:// URL loses the selected FileList when Android returns to the PWA.
+ const form=btn.closest("form[data-shop-edit]");
+ const input=form?.querySelector('input[name="shop_photos"]');
+ if(!input)return;
+ const status=input.closest(".shop-photo-tools")?.querySelector("[data-shop-photo-diagnostic]");
+ if(status)status.textContent="กำลังเปิดตัวเลือกรูปภาพของ Android...";
+ try{input.click();}catch(err){if(status)status.textContent="เปิดตัวเลือกรูปไม่สำเร็จ: "+(err?.message||String(err));}
 },true);
 const isStandalone=window.matchMedia?.("(display-mode: standalone)").matches||navigator.standalone===true;
 document.querySelectorAll(".shop-photo-browser-fallback").forEach(el=>{el.style.display=isStandalone?"inline-flex":"none";});
