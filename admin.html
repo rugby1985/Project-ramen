@@ -365,12 +365,26 @@ document.addEventListener("submit",async e=>{const f=e.target.closest("[data-sho
   try{const active=document.querySelector(".tab.active");sessionStorage.setItem(ADMIN_VIEW_KEY,JSON.stringify({tab:active?.dataset.view||"reviews",scroll:window.scrollY,open:[...document.querySelectorAll(".shop-edit-details[open]")].map(x=>x.closest("[data-cover-card]")?.dataset.coverCard).filter(Boolean)}));}catch(e){}
  }
  function restoreAdminView(){
-  try{const raw=sessionStorage.getItem(ADMIN_VIEW_KEY);if(!raw)return;const state=JSON.parse(raw),tab=document.querySelector('.tab[data-view="'+state.tab+'"]');if(tab&&!tab.classList.contains("active"))tab.click();if(Array.isArray(state.open))state.open.forEach(id=>{const card=document.querySelector('[data-cover-card="'+CSS.escape(String(id))+'"]'),details=card?.querySelector(".shop-edit-details");if(details)details.open=true;});requestAnimationFrame(()=>window.scrollTo(0,Math.max(0,Number(state.scroll)||0)));}catch(e){}
+  // Restore the tab and scroll only when Android has recreated this page
+  // after the photo picker hand-off. A generic window focus (keyboard,
+  // tapping fields, switching apps) must never move the user's scroll.
+  try{
+   const marker=JSON.parse(localStorage.getItem(SHOP_PHOTO_RETURN_KEY)||"null");
+   if(!marker||marker.path!=="/admin.html"||Date.now()-Number(marker.at||0)>10*60*1000)return;
+   const raw=sessionStorage.getItem(ADMIN_VIEW_KEY);if(!raw)return;
+   const state=JSON.parse(raw),tab=document.querySelector('.tab[data-view="'+state.tab+'"]');
+   if(tab&&!tab.classList.contains("active"))tab.click();
+   if(Array.isArray(state.open))state.open.forEach(id=>{
+    const card=document.querySelector('[data-cover-card="'+CSS.escape(String(id))+'"]');
+    const details=card?.querySelector(".shop-edit-details");if(details)details.open=true;
+   });
+   requestAnimationFrame(()=>window.scrollTo(0,Math.max(0,Number(state.scroll)||0)));
+   localStorage.removeItem(SHOP_PHOTO_RETURN_KEY);
+  }catch(e){}
  }
  window.addEventListener("pagehide",saveAdminView);
  window.addEventListener("pageshow",restoreAdminView);
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveAdminView();});
- window.addEventListener("focus",()=>setTimeout(restoreAdminView,180));
  // Capture the gallery result at window level for Android in-app WebViews.
  window.addEventListener("change",ev=>{
   const input=ev.target instanceof Element?ev.target.closest("[data-cover-upload]"):null;if(!input)return;
